@@ -1,0 +1,26 @@
+#!/bin/sh
+ECHO=$(env which echo)
+
+if [ -z "${WDIR}" ] 
+then
+    WDIR="/opt/hachdev/buildsystem/uca-linux"
+fi
+
+BUILDDIR="${WDIR}/build"
+FIRST_TIME=0
+cd ${WDIR}/sources/poky
+if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
+	FIRST_TIME=1
+fi
+
+. ./oe-init-build-env ${BUILDDIR} >/dev/null
+
+echo ""
+echo "HACH provides the following image recipes for uca-linux project:"
+echo "   * hach-image-gui: Based on Variscite fsl-image-qt5"
+echo ""
+
+if [ $FIRST_TIME -eq 1 ]; then
+	mkdir -p conf
+	cp ../sources/meta-uca-public/buildconf/*.conf conf/
+fi
