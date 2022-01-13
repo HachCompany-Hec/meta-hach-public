@@ -1,0 +1,11 @@
+[Match]
+Name=ethernet1
+Type=ethernet
+
+[Network]
+Address=192.168.5.1/24
+DHCPServer=yes
+
+[DHCPServer]
+PoolOffset=128
+PoolSize=32
