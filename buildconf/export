@@ -16,8 +16,10 @@ fi
 . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
 echo ""
-echo "HACH provides the following image recipes for uca-linux project:"
-echo "   * hach-image-gui: Based on Variscite fsl-image-qt5"
+echo "HACH provides the following image with all open source softwares for UCA Linux Platform."
+echo ""
+echo "   * hach-docker-image: Based on Toradex Torizon Core OS."
+echo "     -----------------                                   "
 echo ""
 
 if [ $FIRST_TIME -eq 1 ]; then
