@@ -1,4 +1,4 @@
-# Allow root logic.
+# Allow root login.
 do_install_append () {
     sed -i 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin yes/' ${D}${sysconfdir}/ssh/sshd_config*
 }
