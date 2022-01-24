@@ -14,4 +14,5 @@ IMAGE_INSTALL += " \
     tcpdump \
     tzdata \
     libgpiod \
+    libgpiod-tools \
 "
