@@ -13,4 +13,5 @@ IMAGE_INSTALL += " \
     iperf3 \
     tcpdump \
     tzdata \
+    libgpiod \
 "
