@@ -9,9 +9,9 @@
 
 # Option 1 - Power off (Mainly for production, where after flashing the board, we will shutdown the board and send this
 #            board to production floor to integrate this board in to physical product box. It will be rebooted there.
-#poweroff --poweroff
+poweroff -f
 
 # Option 2 - Development purpose, we will reboot instantly once flash is done.
 #
-reboot -f
+#reboot -f
 exit 0
