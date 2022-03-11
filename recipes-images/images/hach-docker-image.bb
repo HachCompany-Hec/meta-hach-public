@@ -10,7 +10,7 @@ LICENSE = "MIT"
 #
 # https://developer.toradex.com/knowledge-base/toradex-easy-installer-detailed-manual#Auto_Installation
 #
-# TEZI_AUTO_INSTALL -- Define here (meta-toradex-bsp-common/classes/image_type_tezi.bbclass)
+# TEZI_AUTO_INSTALL -- Defined here (meta-toradex-bsp-common/classes/image_type_tezi.bbclass)
 #                      So set this flag to TRUE in our image recipe so that at the end of do_rootfs function call for
 #                      this image, TEZI BBCLASS will append this flag to Torizon Image build after our image is build
 #                      completely.
