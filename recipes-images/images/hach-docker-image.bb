@@ -26,4 +26,6 @@ IMAGE_INSTALL += " \
     tzdata \
     libgpiod \
     libgpiod-tools \
+    \
+    stress-ng \
 "
