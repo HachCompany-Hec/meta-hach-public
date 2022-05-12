@@ -15,7 +15,7 @@ pipeline {
                 script {
                     def yoctoBranch
                     dir('tmp') {
-                        // Check for a branch in uca-linux_docker matching this branch of uca_monorepo (env.BRANCH_NAME)
+                        // Check for a branch in uca-linux_manifest matching this branch of uca-linux_meta_public (env.BRANCH_NAME)
                         yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
                                                                     remote: env.DOWNSTREAM_SCM_URL,
                                                                     credentialsId: 'b17fa885-a323-4530-ada0-132c84508fd0',
