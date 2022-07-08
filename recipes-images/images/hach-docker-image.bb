@@ -28,4 +28,6 @@ IMAGE_INSTALL += " \
     libgpiod-tools \
     \
     stress-ng \
+    iotedge-cli \
+    iotedge-daemon \
 "
