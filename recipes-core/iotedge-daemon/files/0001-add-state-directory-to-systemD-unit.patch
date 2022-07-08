@@ -1,0 +1,24 @@
+From 640bf7272f928594b8cc3f5605e072caa71e2487 Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Thu, 7 Jul 2022 09:13:51 -0700
+Subject: [PATCH] add state directory to systemD unit
+
+---
+ contrib/systemd/debian/iotedge.service | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/contrib/systemd/debian/iotedge.service b/contrib/systemd/debian/iotedge.service
+index 6cbbbe7..19e76c9 100644
+--- a/contrib/systemd/debian/iotedge.service
++++ b/contrib/systemd/debian/iotedge.service
+@@ -14,6 +14,7 @@ Restart=on-failure
+ RestartPreventExitStatus=153
+ User=iotedge
+ Group=iotedge
++StateDirectory=iotedge
+ 
+ [Install]
+ WantedBy=multi-user.target
+-- 
+2.25.1
+
