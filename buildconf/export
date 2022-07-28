@@ -8,7 +8,7 @@ fi
 
 BUILDDIR="${WDIR}/build"
 FIRST_TIME=0
-cd ${WDIR}/layers/openembedded-core
+cd ${WDIR}/sources/poky
 if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
 	FIRST_TIME=1
 fi
@@ -16,13 +16,11 @@ fi
 . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
 echo ""
-echo "HACH provides the following image with all open source softwares for UCA Linux Platform."
-echo ""
-echo "   * hach-docker-image: Based on Toradex Torizon Core OS."
-echo "     -----------------                                   "
+echo "HACH provides the following image recipes for Caisson:"
+echo "   * hach-docker-image: TBD"
 echo ""
 
 if [ $FIRST_TIME -eq 1 ]; then
 	mkdir -p conf
-	cp ../layers/meta-uca-public/buildconf/*.conf conf/
+	cp ../sources/meta-uca-public/buildconf/*.conf conf/
 fi

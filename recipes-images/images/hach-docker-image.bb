@@ -1,23 +1,66 @@
-SUMMARY = "HACH Docker image"
-DESCRIPTION = "HACH Docker image based on Toradex's TorizonCore Linux OS with no containers pre-provisioned."
+# Copyright (C) 2015 Freescale Semiconductor
+# Released under the MIT license (see COPYING.MIT for the terms)
 
-# Set License MIT since this is intended to be PUBLIC on GitHub to comply with Open Source Software licenses we uses
-# for this image.
+DESCRIPTION = "NXP Image to validate i.MX machines. \
+This image contains everything used to test i.MX machines including GUI, \
+demos and lots of applications. This creates a very large image, not \
+suitable for production."
 LICENSE = "MIT"
 
-# Set this flag to TRUE so that easy installer can be installed automatically on target with out human intervention and
-# VNC connection.
-#
-# https://developer.toradex.com/knowledge-base/toradex-easy-installer-detailed-manual#Auto_Installation
-#
-# TEZI_AUTO_INSTALL -- Defined here (meta-toradex-bsp-common/classes/image_type_tezi.bbclass)
-#                      So set this flag to TRUE in our image recipe so that at the end of do_rootfs function call for
-#                      this image, TEZI BBCLASS will append this flag to Torizon Image build after our image is build
-#                      completely.
-TEZI_AUTO_INSTALL = "true"
+inherit core-image features_check
 
-# Inherit from Toradex torizon core docker image.
-require recipes-images/images/torizon-core-docker.bb
+REQUIRED_DISTRO_FEATURES += "virtualization"
+
+### WARNING: This image is NOT suitable for production use and is intended
+###          to provide a way for users to reproduce the image used during
+###          the validation process of i.MX BSP releases.
+
+# Add machine learning for certain SoCs
+ML_PKGS                   ?= ""
+ML_PKGS:mx8                = "packagegroup-var-ml"
+
+IMAGE_FEATURES += " \
+    splash \
+    ssh-server-openssh \
+    hwcodecs \
+    debug-tweaks \
+    tools-debug \
+    tools-testapps \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
+       bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
+                                                       '', d), d)} \
+"
+ERPC_COMPS ?= ""
+ERPC_COMPS_append_mx7ulp = "packagegroup-imx-erpc"
+
+HANTRO_PKGS = ""
+HANTRO_PKGS_mx8mm = "imx-vpu-hantro-daemon"
+HANTRO_PKGS_mx8mp = "imx-vpu-hantro-daemon"
+HANTRO_PKGS_mx8mq = "imx-vpu-hantro-daemon"
+
+CORE_IMAGE_EXTRA_INSTALL += " \
+	packagegroup-core-full-cmdline \
+	packagegroup-tools-bluetooth \
+	packagegroup-imx-tools-audio \
+	packagegroup-fsl-tools-gpu-external \
+	packagegroup-fsl-tools-testapps \
+	packagegroup-fsl-tools-benchmark \
+	packagegroup-fsl-gstreamer1.0 \
+	packagegroup-fsl-gstreamer1.0-full \
+	packagegroup-imx-isp \
+	${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
+	${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
+	${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
+	   bb.utils.contains('DISTRO_FEATURES',     'x11', 'packagegroup-core-x11-sato-games', \
+							 '', d), d)} \
+	nodejs \
+	screen \
+	tcf-agent \
+	openssh-sftp-server \
+	libgpiod \
+	libgpiod-tools \
+	${ML_PKGS} \
+"
 
 # HACH Specific - ALL open source components.
 IMAGE_INSTALL += " \
@@ -31,3 +74,25 @@ IMAGE_INSTALL += " \
     iotedge-cli \
     iotedge-daemon \
 "
+
+# only for Android enabled machines
+IMAGE_INSTALL:append:imxgpu3d = " \
+	android-tools \
+	android-tools-adbd \
+	android-tools-fstools \
+"
+
+# only for DRM enabled machines
+IMAGE_INSTALL:append:imxdrm = " \
+	libdrm-tests \
+"
+
+CORE_IMAGE_EXTRA_INSTALL:append:mx8 = "\
+    packagegroup-fsl-tools-gpu \
+"
+
+systemd_disable_vt () {
+    rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service
+}
+
+IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contains('DISTRO_FEATURES', 'systemd', True, False, d) and bb.utils.contains('USE_VT', '0', True, False, d) else ''} "
