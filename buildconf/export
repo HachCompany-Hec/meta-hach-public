@@ -16,8 +16,8 @@ fi
 . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
 echo ""
-echo "HACH provides the following image recipes for Caisson:"
-echo "   * hach-docker-image: TBD"
+echo "HACH provides the following image recipe for Caisson:"
+echo "   * hach-caisson-image"
 echo ""
 
 if [ $FIRST_TIME -eq 1 ]; then
