@@ -13,8 +13,6 @@ IMAGE_FEATURES += " \
     splash \
     ssh-server-openssh \
     hwcodecs \
-    debug-tweaks \
-    tools-debug \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
                                                        '', d), d)} \
@@ -24,10 +22,7 @@ ERPC_COMPS_append_mx7ulp = "packagegroup-imx-erpc"
 
 CORE_IMAGE_EXTRA_INSTALL += " \
 	packagegroup-core-full-cmdline \
-	packagegroup-fsl-tools-gpu-external \
-	packagegroup-imx-isp \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
-	tcf-agent \
 "
 
 # HACH Specific - ALL open source components.
@@ -41,10 +36,6 @@ IMAGE_INSTALL += " \
     stress-ng \
     iotedge-cli \
     iotedge-daemon \
-"
-
-CORE_IMAGE_EXTRA_INSTALL:append:mx8 = "\
-    packagegroup-fsl-tools-gpu \
 "
 
 systemd_disable_vt () {
