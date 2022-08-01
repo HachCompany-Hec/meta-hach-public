@@ -1,0 +1,17 @@
+[Unit]
+Description=ifplugd daemon
+After=network-online.target
+
+[Service]
+Type=simple
+Restart=no
+TimeoutSec=5min
+IgnoreSIGPIPE=no
+KillMode=process
+GuessMainPID=no
+RemainAfterExit=yes
+SuccessExitStatus=5 6
+ExecStart=/usr/sbin/ifplugd -nfwI -u0 -d0 -i %i
+
+[Install]
+WantedBy=multi-user.target

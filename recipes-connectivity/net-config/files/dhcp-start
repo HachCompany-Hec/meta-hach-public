@@ -1,0 +1,5 @@
+#!/bin/sh
+
+if [[ $IFACE == "eth1" ]]; then
+        udhcpd /etc/udhcpd.conf
+fi
