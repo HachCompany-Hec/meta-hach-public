@@ -22,7 +22,7 @@ if [[ -e ${YOCTO_ROOT}/sources/meta-boot2qt ]] ; then
 else
 	readonly BSP_TYPE="YOCTO"
 	readonly YOCTO_BUILD=${YOCTO_ROOT}/build
-	readonly YOCTO_DEFAULT_IMAGE=hach-image-gui
+	readonly YOCTO_DEFAULT_IMAGE=hach-caisson-image
 fi
 echo "BSP type: ${BSP_TYPE}"
 
