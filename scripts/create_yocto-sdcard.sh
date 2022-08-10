@@ -18,15 +18,15 @@ readonly YOCTO_ROOT="${SCRIPT_POINT}/../../.."
 if [[ -e ${YOCTO_ROOT}/sources/meta-boot2qt ]] ; then
 	readonly BSP_TYPE="B2QT"
 	readonly YOCTO_BUILD=${YOCTO_ROOT}/build-${MACHINE}
-	readonly YOCTO_DEFAULT_IMAGE=b2qt-embedded-qt5-image
+	readonly YOCTO_DEFAULT_IMAGE=b2qt-embedded-qt6-image
 else
 	readonly BSP_TYPE="YOCTO"
 	readonly YOCTO_BUILD=${YOCTO_ROOT}/build
-	readonly YOCTO_DEFAULT_IMAGE=hach-image-gui
+	readonly YOCTO_DEFAULT_IMAGE=hach-caisson-image
 fi
 echo "BSP type: ${BSP_TYPE}"
 
-readonly YOCTO_SCRIPTS_PATH=${SCRIPT_POINT}/../../meta-variscite-imx/scripts/var_mk_yocto_sdcard/variscite_scripts
+readonly YOCTO_SCRIPTS_PATH=${SCRIPT_POINT}/../../meta-variscite-sdk/scripts/var_mk_yocto_sdcard/variscite_scripts
 readonly YOCTO_IMGS_PATH=${YOCTO_BUILD}/tmp/deploy/images/${MACHINE}
 
 # Sizes are in MiB
@@ -46,17 +46,17 @@ function check_device()
 {
 	# Check that parameter is a valid block device
 	if [ ! -b "$1" ]; then
-		echo "$1 is not a valid block device, exiting"
-		exit 1
-	fi
+          echo "$1 is not a valid block device, exiting"
+	  exit 1
+        fi
 
 	local dev=$(basename $1)
 
 	# Check that /sys/block/$dev exists
 	if [ ! -d /sys/block/$dev ]; then
-		echo "Directory /sys/block/${dev} missing, exiting"
-		exit 1
-	fi
+	  echo "Directory /sys/block/${dev} missing, exiting"
+	  exit 1
+        fi
 
 	# Get device parameters
 	local removable=$(cat /sys/block/${dev}/removable)
@@ -65,25 +65,25 @@ function check_device()
 
 	# Non-removable SD card readers require additional check
 	if [ "${removable}" != "1" ]; then
-		local drive=$(udisksctl info -b /dev/${dev}|grep "Drive:"|cut -d"'" -f 2)
-		local mediaremovable=$(gdbus call --system --dest org.freedesktop.UDisks2 \
+          local drive=$(udisksctl info -b /dev/${dev}|grep "Drive:"|cut -d"'" -f 2)
+          local mediaremovable=$(gdbus call --system --dest org.freedesktop.UDisks2 \
 				  --object-path ${drive} --method org.freedesktop.DBus.Properties.Get \
 				  org.freedesktop.UDisks2.Drive MediaRemovable)
-		if [[ "${mediaremovable}" = *"true"* ]]; then
-			removable=1
-		fi
+	  if [[ "${mediaremovable}" = *"true"* ]]; then
+	    removable=1
+	  fi
 	fi
 
 	# Check that device is either removable or loop
 	if [ "$removable" != "1" -a $(stat -c '%t' /dev/$dev) != ${LOOP_MAJOR} ]; then
-		echo "$1 is not a removable device, exiting"
-		exit 1
-	fi
+          echo "$1 is not a removable device, exiting"
+	  exit 1
+        fi
 
 	# Check that device is attached
 	if [ ${size_bytes} -eq 0 ]; then
-		echo "$1 is not attached, exiting"
-		exit 1
+          echo "$1 is not attached, exiting"
+          exit 1
 	fi
 
 	# Check that device has a valid size
@@ -99,7 +99,7 @@ echo "================================================"
 
 help() {
 	bn=`basename $0`
-	echo " Usage: MACHINE=<imx6ul-var-dart|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart> $bn <options> device_node"
+	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart> $bn <options> device_node"
 	echo
 	echo " options:"
 	echo " -h		display this Help message"
@@ -107,7 +107,6 @@ help() {
 	echo " -a		Automatically set the rootfs partition size to fill the SD card (leaving spare ${SPARE_SIZE}MiB)"
 	echo " -r ROOTFS_NAME	select an alternative Rootfs for recovery images"
 	echo " 		(default: \"${YOCTO_RECOVERY_ROOTFS_PATH}/${YOCTO_DEFAULT_IMAGE}-\${MACHINE}\")"
-	echo " -n TEXT_FILE	add a release Notes text file"
 	echo
 }
 
@@ -130,28 +129,44 @@ case $MACHINE in
 		IMXBOOT_TARGET=flash_evk
 		;;
 	"imx8qm-var-som")
-		IMXBOOT_TARGET=flash
+		IMXBOOT_TARGET=flash_spl
 		;;
 	"imx8qxp-var-som")
-		IMXBOOT_TARGET=flash
+		IMXBOOT_TARGET=flash_spl
+		;;
+	"imx8qxpb0-var-som")
+		IMXBOOT_TARGET=flash_spl
 		;;
 	"imx6ul-var-dart")
 		FAT_VOLNAME=BOOT-VAR6UL
+		SD_BLOCK_DEV=mmcblk0
+		;;
+	"imx7-var-som")
+		FAT_VOLNAME=BOOT-VARMX7
+		SD_BLOCK_DEV=mmcblk0
+		;;
+	"var-som-mx6")
+		FAT_VOLNAME=BOOT-VARMX6
+		SD_BLOCK_DEV=mmcblk1
 		;;
 	*)
 		help
 		exit 1
 esac
 
-if [[ $MACHINE = "imx6ul-var-dart" ]]; then
+if [[ $MACHINE = "var-som-mx6" || $MACHINE = "imx6ul-var-dart" || $MACHINE = "imx7-var-som" ]]; then
 	BOOTLOAD_RESERVE_SIZE=4
 	BOOT_ROM_SIZE=12
 	HAS_UBI_IMAGES=1
+fi
+
+if [[ $MACHINE = "imx6ul-var-dart" || $MACHINE = "imx7-var-som" ]]; then
 	HAS_DESKTOP_ICONS=1
 fi
 
-if [[ $MACHINE = "imx8qxp-var-som" || $MACHINE = "imx8qm-var-som" || \
-	$MACHINE = "imx8mn-var-som" || $MACHINE = "imx8mp-var-dart" ]]; then
+if [[ $MACHINE = "imx8qxp-var-som" || $MACHINE = "imx8qxpb0-var-som" || \
+	  $MACHINE = "imx8qm-var-som" || $MACHINE = "imx8mn-var-som" || \
+	  $MACHINE = "imx8mp-var-dart" ]]; then
 	BOOTLOADER_OFFSET=32
 fi
 
@@ -167,18 +182,15 @@ cal_only=0
 
 while [ "$moreoptions" = 1 -a $# -gt 0 ]; do
 	case $1 in
-		-h) help; exit 3 ;;
-		-s) cal_only=1 ;;
-		-a) AUTO_FILL_SD=1 ;;
-		-r) shift;
+	    -h) help; exit 3 ;;
+	    -s) cal_only=1 ;;
+	    -a) AUTO_FILL_SD=1 ;;
+	    -r) shift;
 			YOCTO_RECOVERY_ROOTFS_MASK_PATH=`readlink -e "${1}.tar.gz"`;
 			YOCTO_RECOVERY_ROOTFS_PATH=`dirname ${YOCTO_RECOVERY_ROOTFS_MASK_PATH}`
 			YOCTO_RECOVERY_ROOTFS_BASE_IN_NAME=`basename ${1}`
-			;;
-		-n) shift;
-			RELEASE_NOTES_FILE=${1}
-			;;
-		*)  moreoptions=0; node=$1 ;;
+	    ;;
+	    *)  moreoptions=0; node=$1 ;;
 	esac
 	[ "$moreoptions" = 0 ] && [ $# -gt 1 ] && help && exit 1
 	[ "$moreoptions" = 1 ] && shift
@@ -237,9 +249,9 @@ function delete_device
 
 function ceildiv
 {
-	local num=$1
-	local div=$2
-	echo $(( (num + div - 1) / div ))
+    local num=$1
+    local div=$2
+    echo $(( (num + div - 1) / div ))
 }
 
 function create_parts
@@ -346,6 +358,24 @@ function install_yocto
 	sync
 }
 
+function set_fw_env_config_to_sd
+{
+	sed -i "/mtd/ s/^#*/#/" ${P2_MOUNT_DIR}/etc/fw_env.config
+	sed -i "s/#*\/dev\/mmcblk./\/dev\/${SD_BLOCK_DEV}/" ${P2_MOUNT_DIR}/etc/fw_env.config
+}
+
+function set_fw_utils_to_sd_on_sd_card
+{
+	# Adjust u-boot-fw-utils for SD on the SD card
+	if [[ `readlink ${P2_MOUNT_DIR}/etc/u-boot-initial-env` != "u-boot-initial-env-sd" ]]; then
+		ln -sf u-boot-initial-env-sd ${P2_MOUNT_DIR}/etc/u-boot-initial-env
+	fi
+
+	if [[ -f ${P2_MOUNT_DIR}/etc/fw_env.config ]]; then
+		set_fw_env_config_to_sd
+	fi
+}
+
 function copy_images
 {
 	echo
@@ -370,6 +400,8 @@ function copy_images
 	fi
 
 	if [ ${HAS_UBI_IMAGES} = 1 ]; then
+		# Configure uboot-fw-utils for SD
+		set_fw_utils_to_sd_on_sd_card
 		# Copy images for NAND flash
 		for f in ${YOCTO_RECOVERY_ROOTFS_PATH}/${YOCTO_RECOVERY_ROOTFS_BASE_IN_NAME}_*.ubi; do
 			if [ -f "$f" ]; then
@@ -405,8 +437,11 @@ function copy_scripts
 
 	cp ${YOCTO_SCRIPTS_PATH}/echos.sh 		${P2_MOUNT_DIR}/usr/bin/
 
-	if [[ $MACHINE = "imx6ul-var-dart" ]]; then
+	if [[ $MACHINE = "imx6ul-var-dart" || $MACHINE = "imx7-var-som" ]]; then
 		cp ${YOCTO_SCRIPTS_PATH}/mx6ul_mx7_install_yocto.sh	${P2_MOUNT_DIR}/usr/bin/install_yocto.sh
+	elif [[ $MACHINE = "var-som-mx6" ]]; then
+		cp ${YOCTO_SCRIPTS_PATH}/mx6_install_yocto.sh		${P2_MOUNT_DIR}/usr/bin/install_yocto.sh
+		cp ${YOCTO_SCRIPTS_PATH}/mx6_install_yocto_emmc.sh	${P2_MOUNT_DIR}/usr/bin/install_yocto_emmc.sh
 	else
 		cp ${YOCTO_SCRIPTS_PATH}/mx8_install_yocto.sh	${P2_MOUNT_DIR}/usr/bin/install_yocto.sh
 	fi
@@ -426,12 +461,8 @@ function copy_scripts
 				rm -rf ${P2_MOUNT_DIR}/usr/share/applications/${MACHINE}*yocto*nand*.desktop
 			fi
 
-			if [ ${RELEASE_NOTES_FILE} ] && [ -f ${RELEASE_NOTES_FILE} ]; then
-				cp ${YOCTO_SCRIPTS_PATH}/release_notes.desktop	${P2_MOUNT_DIR}/usr/share/applications/
-			fi
-
 			if [[ ${YOCTO_RECOVERY_ROOTFS_BASE_IN_NAME} == var-image-swupdate* ]]; then
-				sed -i 's/install_yocto.sh/& -u/' ${P2_MOUNT_DIR}/usr/share/applications/${MACHINE}*yocto*emmc*.desktop
+				sed -i 's/install_yocto.sh/& -u/' ${P2_MOUNT_DIR}/usr/share/applications/${MACHINE}*yocto*.desktop
 			fi
 		fi
 	fi
