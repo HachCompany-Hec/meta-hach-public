@@ -1,7 +1,12 @@
-#!/bin/sh
+#!/bin/bash
+
+# Colors...
+CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
+CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"   ; LF="\n";
+
 ECHO=$(env which echo)
 
-if [ -z "${WDIR}" ] 
+if [ -z "${WDIR}" ]
 then
     WDIR="/opt/hachdev/buildsystem/uca-linux"
 fi
@@ -10,17 +15,30 @@ BUILDDIR="${WDIR}/build"
 FIRST_TIME=0
 cd ${WDIR}/sources/poky
 if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
-	FIRST_TIME=1
+    FIRST_TIME=1
 fi
 
 . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
-echo ""
-echo "HACH provides the following image recipe for Caisson:"
-echo "   * hach-caisson-image"
-echo ""
+echo -e "${LF}"
+echo -e " +------------------------------------------------------------------------------------+"
+echo -e " |                                                                                    |"
+echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image for Caisson platform    |"
+echo -e " |                                                                                    |"
+echo -e " |        Image : \"${CY}hach-caisson-image${CE}\"                                                |"
+echo -e " |        Kernel: \"${CY}virtual/kernel${CE}\"                                                    |"
+echo -e " |        U-Boot: \"${CY}virtual/u-boot${CE}\"                                                    |"
+echo -e " |                                                                                    |"
+echo -e " |    Yocto Build Usage Ex. - \"${CY}bitbake hach-caisson-image${CE}\"                            |"
+echo -e " |                                                                                    |"
+echo -e " +------------------------------------------------------------------------------------+"
+echo -e "${LF}"
 
 if [ $FIRST_TIME -eq 1 ]; then
-	mkdir -p conf
-	cp ../sources/meta-uca-public/buildconf/*.conf conf/
+    mkdir -p conf
+    cp ../sources/meta-uca-public/buildconf/*.conf conf/
+    echo -e " ${CM}+-----------------------------------------------------+${CE}"
+    echo -e " ${CM}| Caisson Public Layer set as primary layer - ENABLED |${CE}"
+    echo -e " ${CM}+-----------------------------------------------------+${CE}"
+    echo -e "${LF}"
 fi
