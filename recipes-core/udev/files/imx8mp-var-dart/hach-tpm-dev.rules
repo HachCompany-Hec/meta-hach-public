@@ -1,0 +1,13 @@
+ 
+# tpm2-abrmd should be run as unprivileged tss user. This user is added by meta-tpm layer.
+# ----------
+#
+# Upon loading TPM kernel modules, we get /dev/tpm0 & /dev/tpmrm0 nodes. Former one is for tpm2_abrmd service and other
+# one is for normal user space use. We need to add TSS USER to these both nodes so that tpm2 sevices and tools works.
+#
+# I think we should use the permission bits to 0660, that way users that belong to the 'tss' group will also be able
+# to access the device.
+#
+# NOTE: Don't add 'OWNER' property here as user 'tss'. It will affect systemd to start "tpm2-abrmd" service as root.
+#       systemd service does start as ROOT and it has to be ROOT.
+KERNEL=="tpmrm[0-9]*|tpm[0-9]*", MODE="0660", GROUP="tss"
