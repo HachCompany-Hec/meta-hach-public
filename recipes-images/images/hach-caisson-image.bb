@@ -51,6 +51,20 @@ DOCKER_SUPPORT:mx8 = "docker-ce \
 "
 
 #
+# NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
+#
+TPM_TOOLS_PKGS = " \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
+"
+
+# Just to avoid building image. This package from tpm2 is causing image to be built. We don't know what we need for TPM
+# so, just excluding this for now to avoid error.
+TPM_TOOLS_PKGS_REMOVE = " \
+    usermount \
+"
+
+#
 # HACH Specific - ALL open source components.
 #
 # NOTE: Keep libgpiod, so that we can test quick and dirty GPIO pins usign CLI and no container required.
@@ -73,7 +87,12 @@ IMAGE_INSTALL += " \
     iotedge-daemon \
     \
     ${DOCKER_SUPPORT} \
+    \
+    ${TPM_TOOLS_PKGS} \
 "
+
+# Remove special packages from final image.
+IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
