@@ -9,7 +9,7 @@ inherit core-image features_check
 
 # Add machine learning for i.MX8 SoCs
 ML_PKGS ?= ""
-ML_PKGS:mx8 = "packagegroup-var-ml"
+#ML_PKGS:mx8 = "packagegroup-var-ml"
 
 #ERPC_COMPS ?= ""
 #ERPC_COMPS_append_mx7ulp = "packagegroup-imx-erpc"
