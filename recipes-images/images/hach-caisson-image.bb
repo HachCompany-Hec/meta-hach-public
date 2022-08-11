@@ -17,7 +17,6 @@ ML_PKGS ?= ""
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
 USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu \
-                     packagegroup-fsl-tools-gpu-external \
 "
 
 # Image features.
