@@ -1,0 +1,42 @@
+#! /bin/bash
+
+# ----------------------------------------------------------------------------------------------------------------------
+# deploy
+#
+# DESCRIPTION
+# This is a helper script to deploy Hach build artifacts from the development host to the target. It assumes the FW
+# has been previously built and persisted on host volume.
+#
+# COPYRIGHT     Hach Confidential
+#               Copyright(c) (2021)
+#               Hach
+#               All Rights Reserved
+# This product is protected by copyright and distributed under Hach Software License, Version 1.0 (See accompanying
+# file LICENSE_1.0.txt)
+# ----------------------------------------------------------------------------------------------------------------------
+
+IMAGE_DIR="/opt/hachdev/buildsystem/uca-linux/build/tmp/deploy/images/imx8mp-var-dart"
+TFTP_DIR="/srv/tftp"
+NFS_DIR="/srv/nfs/uca-linux"
+
+CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
+CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"
+
+main() {
+    echo -e "${CC}Cleaning NFS...${CE}"
+    rm -rf $NFS_DIR/*
+
+    echo -e "${CC}Cleaning TFTP...${CE}"
+    rm -rf $TFTP_DIR/*
+
+    echo -e "${CC}Loading rootfs into NFS...${CE}"
+    tar xf $IMAGE_DIR/hach-caisson-image-imx8mp-var-dart.tar.gz -C $NFS_DIR
+
+    echo -e "${CC}Loading kernel and dtb's into TFTP...${CE}"
+    cp -L $IMAGE_DIR/*.dtb $TFTP_DIR/.
+    cp -L $IMAGE_DIR/Image.gz $TFTP_DIR/.
+
+    echo -e "${CG}Done${CE}"
+}
+
+main "$@"
