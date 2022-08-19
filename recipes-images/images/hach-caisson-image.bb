@@ -50,8 +50,19 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${ISP_PKGS} \
 "
 
-IMAGE_INSTALL += " \
-        android-tools \
-        ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', \
-           bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d), d)} \
+#
+# NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
+#
+TPM_TOOLS_PKGS = " \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
 "
+IMAGE_INSTALL += " \
+    android-tools \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', \
+       bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d), d)} \
+    ${TPM_TOOLS_PKGS} \
+"
+
+# Remove special packages from final image.
+IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
