@@ -1,0 +1,11 @@
+--- makefile	2018-07-10 13:55:54.000000000 -0600
++++ new_makefile	2022-08-19 17:10:58.694652722 -0600
+@@ -44,7 +44,7 @@
+ CCFLAGS = -Wall  			\
+ 	-Wmissing-declarations -Wmissing-prototypes -Wnested-externs \
+ 	-Werror -Wsign-compare \
+-	 -c -ggdb -O0 			\
++	 -c -ggdb -O 			\
+ 	-DTPM_POSIX			\
+ 	-D_POSIX_			\
+ 	-DTPM_NUVOTON			\

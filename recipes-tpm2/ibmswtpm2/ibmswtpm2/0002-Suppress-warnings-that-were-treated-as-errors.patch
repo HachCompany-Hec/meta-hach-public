@@ -1,0 +1,24 @@
+From 3b999b11dd532bb56881a912c28856b0d0e26679 Mon Sep 17 00:00:00 2001
+From: Tim Higgins <thiggins@hach.com>
+Date: Fri, 19 Aug 2022 19:03:29 -0600
+Subject: [PATCH] Suppress warnings that were treated as errors.
+
+---
+ makefile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/makefile b/makefile
+index 27488d9..76c6c01 100644
+--- a/makefile
++++ b/makefile
+@@ -75,6 +75,10 @@ TcpServerPosix.o	: $(HEADERS)
+ tpm_server:	$(OBJFILES)
+ 		$(CC) $(OBJFILES) $(LNFLAGS) -o tpm_server
+ 
++NVMem.o: CCFLAGS += -Wno-unused-result
++
++TcpServerPosix.o: CCFLAGS += -Wno-maybe-uninitialized
++
+ clean:		
+ 		rm -f *.o tpm_server *~
+ 

@@ -1,0 +1,23 @@
+From 808bbf478d9f77b26bc43b0810e6779a25c52b0b Mon Sep 17 00:00:00 2001
+From: Tim Higgins <thiggins@hach.com>
+Date: Fri, 19 Aug 2022 18:49:21 -0600
+Subject: [PATCH] Adjust optimization level to satisfy FORTIFY_SOURCE
+ requirement.
+
+---
+ makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/makefile b/makefile
+index cc3e410..27488d9 100644
+--- a/makefile
++++ b/makefile
+@@ -44,7 +44,7 @@ CC = /usr/bin/gcc
+ CCFLAGS = -Wall  			\
+ 	-Wmissing-declarations -Wmissing-prototypes -Wnested-externs \
+ 	-Werror -Wsign-compare \
+-	 -c -ggdb -O0 			\
++	 -c -ggdb -O 			\
+ 	-DTPM_POSIX			\
+ 	-D_POSIX_			\
+ 	-DTPM_NUVOTON			\
