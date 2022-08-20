@@ -25,6 +25,14 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
 "
 
+#
+# NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
+#
+TPM_TOOLS_PKGS = " \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
+"
+
 # HACH Specific - ALL open source components.
 IMAGE_INSTALL += " \
     iperf3 \
@@ -34,9 +42,11 @@ IMAGE_INSTALL += " \
     libgpiod-tools \
     \
     stress-ng \
-    iotedge-cli \
-    iotedge-daemon \
+    ${TPM_TOOLS_PKGS} \
 "
+
+# Remove special packages from final image.
+IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
 
 systemd_disable_vt () {
     rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service

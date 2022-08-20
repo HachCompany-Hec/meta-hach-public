@@ -1,0 +1,83 @@
+#! /bin/bash
+
+# ----------------------------------------------------------------------------------------------------------------------
+# prepare_netboot
+#
+# DESCRIPTION
+# This is a helper script to copy Yocto build artifacts to proper TFTP and NFS locations to support network booting
+# the target hardware.
+#
+# COPYRIGHT     Hach Confidential
+#               Copyright(c) (2022)
+#               Hach
+#               All Rights Reserved
+# This product is protected by copyright and distributed under Hach Software License, Version 1.0 (See accompanying
+# file LICENSE_1.0.txt)
+# ----------------------------------------------------------------------------------------------------------------------
+
+IMAGE_DIR="/opt/hachdev/buildsystem/uca-linux/build/tmp/deploy/images/imx8mp-var-dart"
+TFTP_DIR="/srv/tftp"
+NFS_DIR="/srv/nfs/uca-linux"
+ROOTFS_OPT=""
+KERNEL_OPT=""
+
+CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
+CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"
+
+# Print usage.
+usage() {
+    echo -e " "
+    echo "usage: $0 [ options ]"
+    echo -e "   options:"
+    echo -e "       -?| --h| -h   print the usage/help information and exit"
+    echo -e "       -r            update NFS with rootfs build artifacts"
+    echo -e "       -k            update tftp with kernel/dtb build artifacts"
+    echo -e " "
+    exit
+}
+
+main() {
+    # Check the command line parameters.
+    while [ $# -gt 0 ]; do
+        case $1 in
+            # Note: On Mac -? does not work, we have to have escape character for ? i.e. '\'. To show help/usage, user
+            #       has to do ./debug -\? for Mac and For Linux just -? works. Hence adding '-h' argument for help.
+            #       Typically '-h' is generic for showing help/guide on CLI apps.
+            --h| -h| -\?) usage;;
+                      -r) ROOTFS_OPT="YES";;
+                      -k) KERNEL_OPT="YES";;
+                       *) usage
+                          exit 1
+        esac
+
+        # Get the next positional parameter.
+        shift
+    done
+
+    if [ -z $ROOTFS_OPT ] && [ -z $KERNEL_OPT ]; then
+        echo -e "${CY}Nothing to do.${CE}"
+        exit
+    fi
+
+    if [ -n "$ROOTFS_OPT" ]; then
+        echo -e "${CC}Cleaning NFS...${CE}"
+        rm -rf $NFS_DIR/*
+
+        echo -e "${CC}Loading rootfs into NFS...${CE}"
+        tar xf $IMAGE_DIR/hach-caisson-image-imx8mp-var-dart.tar.gz -C $NFS_DIR
+    fi
+
+    if [ -n "$KERNEL_OPT" ]; then
+        echo -e "${CC}Cleaning TFTP...${CE}"
+        rm -rf $TFTP_DIR/*
+
+
+        echo -e "${CC}Loading kernel and dtb's into TFTP...${CE}"
+        cp -L $IMAGE_DIR/*.dtb $TFTP_DIR/.
+        cp -L $IMAGE_DIR/Image.gz $TFTP_DIR/.
+    fi
+
+    echo -e "${CG}Done${CE}"
+}
+
+main "$@"
