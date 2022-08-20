@@ -57,12 +57,24 @@ TPM_TOOLS_PKGS = " \
     ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
 "
+
+# HACH Specific - ALL open source components.
 IMAGE_INSTALL += " \
-    android-tools \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', \
-       bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d), d)} \
+    iperf3 \
+    tcpdump \
+    tzdata \
+    libgpiod \
+    libgpiod-tools \
+    \
+    stress-ng \
     ${TPM_TOOLS_PKGS} \
 "
 
 # Remove special packages from final image.
 IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
+
+systemd_disable_vt () {
+    rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service
+}
+
+IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contains('DISTRO_FEATURES', 'systemd', True, False, d) and bb.utils.contains('USE_VT', '0', True, False, d) else ''} "
