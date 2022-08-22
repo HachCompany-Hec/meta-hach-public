@@ -29,7 +29,6 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 # NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
 #
 TPM_TOOLS_PKGS = " \
-    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
 "
 
@@ -40,9 +39,10 @@ IMAGE_INSTALL += " \
     tzdata \
     libgpiod \
     libgpiod-tools \
-    \
     stress-ng \
     ${TPM_TOOLS_PKGS} \
+    docker-ce \
+    python3-docker-compose \
 "
 
 # Remove special packages from final image.

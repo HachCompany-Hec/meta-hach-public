@@ -16,4 +16,4 @@ do_configure_append() {
 }
 
 # Add these TPM kernel module to auto load.
-KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi tpm_infineon"
+KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi"
