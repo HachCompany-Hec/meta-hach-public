@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
- * Copyright 2019 NXP - Tim
+ * Copyright 2019 NXP
  * Copyright 2020-2021 Variscite Ltd.
+ * Hach Custom
  */
 
 #include "imx8mp-var-som.dtsi"
@@ -535,12 +536,13 @@
 	cs-gpios = <&gpio5 13 GPIO_ACTIVE_LOW>;
 	status = "okay";
 
-	spidev@0 {
-		compatible = "var,spidev";
-		reg = <0>;
-		spi-max-frequency = <12000000>;
-		status = "okay";
-	};
+    // Add Infineon TPM.
+    tpm_chip: slb9670@0 {
+        compatible = "infineon,slb9670";
+        reg = <0>;
+        spi-max-frequency = <500000>;
+        status = "okay";
+    };
 };
 
 &gpio1 {
@@ -700,10 +702,10 @@
 
 	pinctrl_ecspi2: ecspi12grp {
 		fsl,pins = <
-			MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK				0x12
-			MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI				0x12
-			MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO 				0x12
-			MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13				0x12
+			MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK		    0x152
+			MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI		    0x152
+			MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO 		    0x152
+			MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13				0x152
 		>;
 	};
 

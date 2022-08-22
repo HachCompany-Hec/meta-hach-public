@@ -1,13 +1,14 @@
 FILESEXTRAPATHS_prepend := "${THISDIR}/linux-variscite:"
 
+# Prevent the use of in-tree defconfig
+unset KBUILD_DEFCONFIG
+
 CUSTOM_DEVICETREE = "imx8mp-var-som-symphony.dts"
 
 SRC_URI += "\
     file://${CUSTOM_DEVICETREE} \
-    file://my_defconfig \
+    file://defconfig \
 "
-
-KERNEL_DEFCONFIG_imx8mp-var-dart = "${WORKDIR}/my_defconfig"
 
 do_configure_append() {
     # For arm64 bit freescale/NXP devices
