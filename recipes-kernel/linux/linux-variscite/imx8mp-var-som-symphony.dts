@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
- * Copyright 2019 NXP - Tim
+ * Copyright 2019 NXP
  * Copyright 2020-2021 Variscite Ltd.
+ * Hach Custom
  */
 
 #include "imx8mp-var-som.dtsi"
@@ -109,7 +110,7 @@
 				     80 81 82 83 84 85 86 87 88 89
 				     90 91 92 93 94 95 96 97 98 99
 				    100>;
-		default-brightness-level = <50>;
+		default-brightness-level = <80>;
 	};
 
 	panel {
@@ -535,11 +536,11 @@
 	cs-gpios = <&gpio5 13 GPIO_ACTIVE_LOW>;
 	status = "okay";
 
-    // Add Infineon TPM IC - SLB9670 support, 'infineon,slb9670", "tcg,tpm_tis-spi, "tis,tpm2-spi"'
+    // Add Infineon TPM.
     tpm_chip: slb9670@0 {
         compatible = "infineon,slb9670";
         reg = <0>;
-        spi-max-frequency = <10000000>;
+        spi-max-frequency = <500000>;
         status = "okay";
     };
 };
@@ -699,14 +700,12 @@
 		>;
 	};
 
-	// See PINMUX field description - "IOMUXC_SW_PAD_CTL_PAD_ECSPI2_SS0 field descriptions", Chapter - 8.2.4.275 i.MX8MP
-	// user manual.
 	pinctrl_ecspi2: ecspi12grp {
 		fsl,pins = <
-			MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK				0x12
-			MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI				0x12
-			MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO 				0x1c2
-			MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13					0x1c2 /* J16 - Pin 4 - 0x1c4 - Pull enabled, HYS - Schmitt, Weak Pull Up enabled, drive strength x2 */
+			MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK		    0x152
+			MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI		    0x152
+			MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO 		    0x152
+			MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13				0x152
 		>;
 	};
 
