@@ -11,13 +11,9 @@ inherit core-image features_check
 ML_PKGS ?= ""
 #ML_PKGS:mx8 = "packagegroup-var-ml"
 
-#ERPC_COMPS ?= ""
-#ERPC_COMPS_append_mx7ulp = "packagegroup-imx-erpc"
-
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu \
-"
+USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu"
 
 # Image features.
 IMAGE_FEATURES += " \
@@ -29,12 +25,11 @@ IMAGE_FEATURES += " \
                                                        '', d), d)} \
 "
 
-# ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)}
 CORE_IMAGE_EXTRA_INSTALL += " \
     packagegroup-core-full-cmdline \
     ${USE_GPU_TOOLS} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
         bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
     ${ML_PKGS} \
@@ -81,9 +76,6 @@ IMAGE_INSTALL += " \
     curl \
     dosfstools \
     i2c-tools \
-    \
-    iotedge-cli \
-    iotedge-daemon \
     \
     ${DOCKER_SUPPORT} \
     \
