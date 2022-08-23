@@ -28,6 +28,7 @@ echo -e " |                                                                     
 echo -e " |        Image : \"${CY}hach-caisson-image${CE}\"                                                |"
 echo -e " |        Kernel: \"${CY}virtual/kernel${CE}\"                                                    |"
 echo -e " |        U-Boot: \"${CY}virtual/u-boot${CE}\"                                                    |"
+echo -e " |        Docker: \"${CY}virtual/docker${CE}\"                                                    |"
 echo -e " |                                                                                    |"
 echo -e " |    Yocto Build Usage Ex. - \"${CY}bitbake hach-caisson-image${CE}\"                            |"
 echo -e " |                                                                                    |"
