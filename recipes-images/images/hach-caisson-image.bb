@@ -48,7 +48,6 @@ DOCKER_SUPPORT:mx8 = "docker-ce \
 # NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
 #
 TPM_TOOLS_PKGS = " \
-    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm',  'packagegroup-security-tpm',  '', d)} \
     ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
 "
 
