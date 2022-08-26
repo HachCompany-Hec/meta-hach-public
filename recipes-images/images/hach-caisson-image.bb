@@ -79,6 +79,8 @@ IMAGE_INSTALL += " \
     ${DOCKER_SUPPORT} \
     \
     ${TPM_TOOLS_PKGS} \
+    \
+    net-config \
 "
 
 # Remove special packages from final image.
