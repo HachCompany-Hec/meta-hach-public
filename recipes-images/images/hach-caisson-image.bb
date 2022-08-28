@@ -1,94 +1,76 @@
-SUMMARY = "Hach Caisson - Base Image"
-DESCRIPTION = "Hach Caisson image using Docker with no containers pre-provisioned."
+# Copyright (C) 2015 Freescale Semiconductor
+# Released under the MIT license (see COPYING.MIT for the terms)
 
-# Set License MIT since this is intended to be PUBLIC on GitHub to comply with Open Source Software licenses we uses for
-# this image.
+DESCRIPTION = "Freescale Image to validate i.MX machines. \
+This image contains everything used to test i.MX machines including GUI, \
+demos and lots of applications. This creates a very large image, not \
+suitable for production."
 LICENSE = "MIT"
 
 inherit core-image features_check
 
-# Add machine learning for i.MX8 SoCs
-ML_PKGS ?= ""
-#ML_PKGS:mx8 = "packagegroup-var-ml"
+### WARNING: This image is NOT suitable for production use and is intended
+###          to provide a way for users to reproduce the image used during
+###          the validation process of i.MX BSP releases.
 
-# Support GPU libs and tools.
-USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu"
+# Add machine learning for certain SoCs
+ML_PKGS                   ?= ""
+ML_PKGS:mx8                = "packagegroup-var-ml"
 
-# Image features.
 IMAGE_FEATURES += " \
     splash \
-    ssh-server-openssh \
+    package-management \
+    ssh-server-dropbear \
     hwcodecs \
+    debug-tweaks \
+    nfs-server \
+    tools-debug \
+    tools-testapps \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
                                                        '', d), d)} \
 "
 
 CORE_IMAGE_EXTRA_INSTALL += " \
-    packagegroup-core-full-cmdline \
-    ${USE_GPU_TOOLS} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
-        bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
-    ${ML_PKGS} \
+	packagegroup-core-full-cmdline \
+	packagegroup-tools-bluetooth \
+	packagegroup-imx-tools-audio \
+	packagegroup-fsl-tools-gpu-external \
+	packagegroup-fsl-tools-testapps \
+	packagegroup-fsl-tools-benchmark \
+	packagegroup-fsl-gstreamer1.0 \
+	packagegroup-fsl-gstreamer1.0-full \
+	packagegroup-imx-isp \
+	${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
+	${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
+	${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
+	   bb.utils.contains('DISTRO_FEATURES',     'x11', 'packagegroup-core-x11-sato-games', \
+							 '', d), d)} \
+	nodejs \
+	screen \
+	tcf-agent \
+	openssh-sftp-server \
+	libgpiod \
+	libgpiod-tools \
+	${ML_PKGS} \
 "
 
-#
-# HACH - Docker support.
-#
-REQUIRED_DISTRO_FEATURES += "virtualization"
-DOCKER_SUPPORT ?= ""
-DOCKER_SUPPORT:mx8 = "docker-ce \
-                      python3-docker-compose \
+# only for Android enabled machines
+IMAGE_INSTALL:append:imxgpu3d = " \
+	android-tools \
+	android-tools-adbd \
+	android-tools-fstools \
 "
 
-#
-# NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
-#
-TPM_TOOLS_PKGS = " \
-    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
+# only for DRM enabled machines
+IMAGE_INSTALL:append:imxdrm = " \
+	libdrm-tests \
 "
 
-# Just to avoid building image. This package from tpm2 is causing image to be built. We don't know what we need for TPM
-# so, just excluding this for now to avoid error.
-TPM_TOOLS_PKGS_REMOVE = " \
-    usermount \
+CORE_IMAGE_EXTRA_INSTALL:append:mx8 = "\
+    packagegroup-fsl-tools-gpu \
 "
 
-#
-# HACH Specific - ALL open source components.
-#
-# NOTE: Keep libgpiod, so that we can test quick and dirty GPIO pins usign CLI and no container required.
-#
-IMAGE_INSTALL += " \
-    iperf3 \
-    tcpdump \
-    tzdata \
-    \
-    libgpiod \
-    libgpiod-tools \
-    \
-    htop \
-    stress-ng \
-    curl \
-    dosfstools \
-    i2c-tools \
-    \
-    ${DOCKER_SUPPORT} \
-    \
-    ${TPM_TOOLS_PKGS} \
-    \
-    net-config \
-"
-
-# Remove special packages from final image.
-IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
-
-#
-# Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
-#
 systemd_disable_vt () {
     rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service
 }
