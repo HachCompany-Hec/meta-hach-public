@@ -20,6 +20,7 @@ IMAGE_FEATURES += " \
     splash \
     ssh-server-openssh \
     hwcodecs \
+    post-install-logging \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
                                                        '', d), d)} \
@@ -79,6 +80,8 @@ IMAGE_INSTALL += " \
     ${DOCKER_SUPPORT} \
     \
     ${TPM_TOOLS_PKGS} \
+    \
+    container-multiple-archives \
 "
 
 # Remove special packages from final image.
@@ -92,3 +95,36 @@ systemd_disable_vt () {
 }
 
 IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contains('DISTRO_FEATURES', 'systemd', True, False, d) and bb.utils.contains('USE_VT', '0', True, False, d) else ''} "
+
+update_fstab_image() {
+    install -d "${IMAGE_ROOTFS}/${datadir}/docker-store"
+
+    cat >> "${IMAGE_ROOTFS}/${sysconfdir}/fstab" <<EOF
+
+tmpfs       ${datadir}/docker-store  tmpfs defaults 0 0
+
+overlay     /var/lib/docker overlay noauto,rw,relatime,lowerdir=/var/lib/docker,upperdir=${datadir}/docker-store/docker,workdir=${datadir}/docker-store/.docker,x-systemd.requires-mounts-for=${datadir}/docker-store
+
+/tmp/docker-data /etc/docker none noauto,bind 0 2
+
+EOF
+}
+
+update_fstab_archive() {
+    install -d "${IMAGE_ROOTFS}/${datadir}/docker-store"
+
+    cat >> "${IMAGE_ROOTFS}${sysconfdir}/fstab" <<EOF
+
+tmpfs       ${datadir}/docker-store  tmpfs defaults 0 0
+
+${datadir}/docker-store /var/lib/docker none noauto,bind 0 2
+
+/tmp/docker-data /etc/docker none noauto,bind 0 2
+
+EOF
+}
+
+# Add the extract_docker_store command only if container-image is
+# present in the IMAGE_INSTALL Bitbake variable.
+ROOTFS_POSTPROCESS_COMMAND += "${@bb.utils.contains("IMAGE_INSTALL","container-image",  "update_fstab_image;", "", d)}"
+ROOTFS_POSTPROCESS_COMMAND += "${@bb.utils.contains("IMAGE_INSTALL","container-archive","update_fstab_archive;", "", d)}"
