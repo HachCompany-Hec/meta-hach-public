@@ -81,6 +81,8 @@ IMAGE_INSTALL += " \
     \
     ${TPM_TOOLS_PKGS} \
     \
+    net-config \
+    \
     container-multiple-archives \
 "
 
