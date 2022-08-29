@@ -77,13 +77,9 @@ IMAGE_INSTALL += " \
     i2c-tools \
     \
     ${DOCKER_SUPPORT} \
-    \
     ${TPM_TOOLS_PKGS} \
-    \
+    net-config \
 "
-
-# docker-service 
-#net-config
 
 # Remove special packages from final image.
 IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
