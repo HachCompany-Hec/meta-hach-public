@@ -77,9 +77,7 @@ IMAGE_INSTALL += " \
     i2c-tools \
     \
     ${DOCKER_SUPPORT} \
-    \
     ${TPM_TOOLS_PKGS} \
-    \
     net-config \
 "
 
