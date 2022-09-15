@@ -75,6 +75,7 @@ IMAGE_INSTALL += " \
     curl \
     dosfstools \
     i2c-tools \
+    nmap \
     \
     ${DOCKER_SUPPORT} \
     ${TPM_TOOLS_PKGS} \
