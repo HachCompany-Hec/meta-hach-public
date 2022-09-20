@@ -17,7 +17,7 @@ SEC_PKGS ?= ""
 
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu"
+USE_GPU_TOOLS:mx8-nxp-bsp = "packagegroup-fsl-tools-gpu"
 
 # Image features.
 IMAGE_FEATURES += " \
@@ -64,7 +64,7 @@ TPM_TOOLS_PKGS = " \
 TPM_TOOLS_PKGS_REMOVE = " \
     usermount \
 "
-IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
+IMAGE_INSTALL:remove += " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # HACH Specific - ALL open source components.
