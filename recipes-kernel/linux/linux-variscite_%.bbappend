@@ -1,4 +1,4 @@
-FILESEXTRAPATHS_prepend := "${THISDIR}/linux-variscite:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/linux-variscite:"
 
 # Prevent the use of in-tree defconfig
 unset KBUILD_DEFCONFIG
@@ -10,7 +10,7 @@ SRC_URI += "\
     file://defconfig \
 "
 
-do_configure_append() {
+do_configure:append() {
     # For arm64 bit freescale/NXP devices
     cp ${WORKDIR}/${CUSTOM_DEVICETREE} ${S}/arch/arm64/boot/dts/freescale
 }
