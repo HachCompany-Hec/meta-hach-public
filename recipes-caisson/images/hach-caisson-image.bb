@@ -9,7 +9,11 @@ inherit core-image features_check
 
 # Add machine learning for i.MX8 SoCs
 ML_PKGS ?= ""
-#ML_PKGS:mx8 = "packagegroup-var-ml"
+#ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
+
+# Add security packages for i.MX8
+SEC_PKGS ?= ""
+#SEC_PKGS:mx8-nxp-bsp = "packagegroup-var-security"
 
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
@@ -27,21 +31,25 @@ IMAGE_FEATURES += " \
 
 CORE_IMAGE_EXTRA_INSTALL += " \
     packagegroup-core-full-cmdline \
-    ${USE_GPU_TOOLS} \
+    packagegroup-fsl-gstreamer1.0 \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
         bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
+"
+CORE_IMAGE_EXTRA_INSTALL:append:mx8-nxp-bsp = "\
+    ${USE_GPU_TOOLS} \
     ${ML_PKGS} \
+    ${SEC_PKGS} \
 "
 
 #
 # HACH - Docker support.
 #
 REQUIRED_DISTRO_FEATURES += "virtualization"
-DOCKER_SUPPORT ?= ""
-DOCKER_SUPPORT:mx8 = "docker-ce \
-                      python3-docker-compose \
+DOCKER_SUPPORT = "\
+    docker-ce \
+    python3-docker-compose \
 "
 
 #
@@ -56,6 +64,7 @@ TPM_TOOLS_PKGS = " \
 TPM_TOOLS_PKGS_REMOVE = " \
     usermount \
 "
+IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # HACH Specific - ALL open source components.
@@ -66,6 +75,9 @@ IMAGE_INSTALL += " \
     iperf3 \
     tcpdump \
     tzdata \
+    screen \
+    tcf-agent \
+    openssh-sftp-server \
     \
     libgpiod \
     libgpiod-tools \
@@ -81,9 +93,6 @@ IMAGE_INSTALL += " \
     ${TPM_TOOLS_PKGS} \
     net-config \
 "
-
-# Remove special packages from final image.
-IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
