@@ -1,7 +1,7 @@
 DESCRIPTION = "Provides network configuration for the ethernet backplane."
 LICENSE = "CLOSED"
 
-FILESEXTRAPATHS_prepend := "${THISDIR}/${BPN}:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 inherit systemd
 
