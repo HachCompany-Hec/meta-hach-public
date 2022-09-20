@@ -64,7 +64,7 @@ TPM_TOOLS_PKGS = " \
 TPM_TOOLS_PKGS_REMOVE = " \
     usermount \
 "
-IMAGE_INSTALL:remove += " ${TPM_TOOLS_PKGS_REMOVE}"
+IMAGE_INSTALL:remove = " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # HACH Specific - ALL open source components.
