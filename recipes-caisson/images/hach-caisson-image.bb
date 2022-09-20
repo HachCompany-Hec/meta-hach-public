@@ -92,6 +92,8 @@ IMAGE_INSTALL += " \
     ${DOCKER_SUPPORT} \
     ${TPM_TOOLS_PKGS} \
     net-config \
+    \
+    chromium-ozone-wayland \
 "
 
 #
