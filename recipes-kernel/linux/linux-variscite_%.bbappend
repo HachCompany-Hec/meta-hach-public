@@ -1,4 +1,4 @@
-FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 # Prevent the use of in-tree defconfig
 KBUILD_DEFCONFIG:imx8mq-var-dart = ""
