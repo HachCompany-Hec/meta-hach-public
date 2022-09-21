@@ -5,7 +5,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 inherit systemd
 
-RDEPENDS_${PN} += "ifplugd"
+RDEPENDS:${PN} += "ifplugd"
 
 SRC_URI = "\
     file://udhcpd.conf \
@@ -15,7 +15,7 @@ SRC_URI = "\
     file://ifplugd@.service \
 "
 
-SYSTEMD_SERVICE_${PN} = "ifplugd@eth1.service"
+SYSTEMD_SERVICE:${PN} = "ifplugd@eth1.service"
 
 do_install() {
     mkdir ${D}/etc
@@ -34,7 +34,7 @@ do_install() {
     install -m 0644 ${WORKDIR}/ifplugd@.service ${D}${systemd_unitdir}/system/
 }
 
-FILES_${PN} = "\
+FILES:${PN} = "\
     /etc/udhcpd.conf \
     /etc/udev/rules.d/99-nm.rules \
     /etc/network/interfaces \
