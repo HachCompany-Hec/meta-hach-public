@@ -554,8 +554,9 @@
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_ecspi2>;
         cs-gpios = <&gpio5 13 GPIO_ACTIVE_LOW>,
-                   <&gpio4 27 GPIO_ACTIVE_LOW>;
-        fsl,spi-num-chipselects = <2>;
+                   <&gpio4 27 GPIO_ACTIVE_LOW>,
+                   <&gpio3 14 GPIO_ACTIVE_LOW>;
+        fsl,spi-num-chipselects = <3>;
         status = "okay";
 
         // Infineon TPM with CS GPIO5_13
@@ -568,6 +569,15 @@
 
         // SPI Node on CS GPIO4_27 (Symphony board J17, Pin 5)
         spidev@1 {
+                compatible = "var,spidev";
+                // compatible = "spidev";
+                reg = <0>;
+                spi-max-frequency = <500000>;
+                status = "okay";
+        };
+
+        // SPI Node on CS GPIO3_14 (Symphony board J17, Pin 10)
+        spidev@2 {
                 compatible = "var,spidev";
                 // compatible = "spidev";
                 reg = <0>;
@@ -737,7 +747,8 @@
                         MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI                           0x152
                         MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO                           0x152
                         MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                             0x152
-                        MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                              0x152
+                        MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                              0x152   // J1.48 (J17 Pin header - Pin  5)
+                        MX8MP_IOMUXC_NAND_DQS__GPIO3_IO14                               0x152   // J1.79 (J17 Pin header - Pin 10)
                 >;
         };
 
