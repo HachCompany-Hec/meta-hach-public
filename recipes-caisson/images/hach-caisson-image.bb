@@ -49,6 +49,10 @@ CORE_IMAGE_EXTRA_INSTALL:append:mx8-nxp-bsp = "\
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
     docker-ce \
+    python3-distutils \
+    python3-distutils-extra \
+    python3-dateutil \
+    python3-docutils \
     python3-docker-compose \
 "
 
