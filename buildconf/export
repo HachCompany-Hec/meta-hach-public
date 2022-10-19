@@ -4,11 +4,9 @@
 CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
 CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"   ; LF="\n";
 
-ECHO=$(env which echo)
-
 if [ -z "${WDIR}" ]
 then
-    WDIR="/opt/hachdev/buildsystem/uca-linux"
+    WDIR="/opt/hachdev/buildsystem/uca-linux/var-imx8mp"
 fi
 
 BUILDDIR="${WDIR}/build"
