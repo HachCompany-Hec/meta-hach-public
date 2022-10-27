@@ -7,83 +7,105 @@ LICENSE = "MIT"
 
 inherit core-image features_check
 
-# Add machine learning for i.MX8 SoCs
+# Add machine learning for certain SoCs
 ML_PKGS ?= ""
-#ML_PKGS:mx8 = "packagegroup-var-ml"
+#ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
+
+# Add security packages for i.MX8
+SEC_PKGS ?= ""
+#SEC_PKGS:mx8-nxp-bsp = "packagegroup-var-security"
 
 # Support GPU libs and tools.
-USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:mx8 = "packagegroup-fsl-tools-gpu"
+USE_GPU_TOOLS ?= "\
+    packagegroup-fsl-tools-gpu \
+    packagegroup-fsl-tools-gpu-external \
+"
 
-# Image features.
+# TPM Support.
+TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)}"
+
+# Docker support.
+#   NOTE: Keep python3 distutism dateutil and docutils. Must required for docker-compose to run on target. It depends on
+#         these 3 utils. Python3 >= 3.10 has deprecated default distutils and meta-virtulization does not add these by
+#         default. It's bug or miss from mainline meta-virtulization. So add them here to fix runtime issue for compose.
+#
+REQUIRED_DISTRO_FEATURES += "virtualization"
+DOCKER_SUPPORT = "\
+    docker-ce \
+    python3-distutils \
+    python3-distutils-extra \
+    python3-dateutil \
+    python3-docutils \
+    python3-docker-compose \
+"
+
+CORE_IMAGE_BASE_INSTALL:append:mx8-nxp-bsp = " \
+    kernel-modules \
+    kernel-module-imx-gpu-viv \
+"
+
+CORE_IMAGE_EXTRA_INSTALL += " \
+    packagegroup-core-full-cmdline \
+    packagegroup-core-full-cmdline-utils \
+    packagegroup-core-full-cmdline-multiuser \
+    packagegroup-fsl-gstreamer1.0 \
+    packagegroup-fsl-gstreamer1.0-full \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
+        bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
+    ${USE_GPU_TOOLS} \
+    ${ML_PKGS} \
+    ${SEC_PKGS} \
+    ${TPM_TOOLS_PKGS} \
+    ${DOCKER_SUPPORT} \
+"
+
 IMAGE_FEATURES += " \
     splash \
     ssh-server-openssh \
+    bash-completion-pkgs \
     hwcodecs \
+    debug-tweaks \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
                                                        '', d), d)} \
 "
 
-CORE_IMAGE_EXTRA_INSTALL += " \
-    packagegroup-core-full-cmdline \
-    ${USE_GPU_TOOLS} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
-        bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
-    ${ML_PKGS} \
-"
-
-#
-# HACH - Docker support.
-#
-REQUIRED_DISTRO_FEATURES += "virtualization"
-DOCKER_SUPPORT ?= ""
-DOCKER_SUPPORT:mx8 = "docker-ce \
-                      python3-docker-compose \
-"
-
-#
-# NOTE: Not sure what all packages we need to add, adding some googled suggested packages.
-#
-TPM_TOOLS_PKGS = " \
-    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)} \
+IMAGE_INSTALL += " \
+    cpufrequtils \
+    \
+    iperf3 \
+    tcpdump \
+    tcf-agent \
+    openssh-sftp-server \
+    \
+    tzdata \
+    screen \
+    \
+    libgpiod \
+    libgpiod-tools \
+    i2c-tools \
+    \
+    rsync \
+    htop \
+    strace \
+    stress-ng \
+    curl \
+    dosfstools \
+    nmap \
+    \
+    net-config \
+    \
+    chromium-ozone-wayland \
 "
 
 # Just to avoid building image. This package from tpm2 is causing image to be built. We don't know what we need for TPM
 # so, just excluding this for now to avoid error.
-TPM_TOOLS_PKGS_REMOVE = " \
-    usermount \
-"
-
-#
-# HACH Specific - ALL open source components.
-#
-# NOTE: Keep libgpiod, so that we can test quick and dirty GPIO pins usign CLI and no container required.
-#
-IMAGE_INSTALL += " \
-    iperf3 \
-    tcpdump \
-    tzdata \
-    \
-    libgpiod \
-    libgpiod-tools \
-    \
-    htop \
-    stress-ng \
-    curl \
-    dosfstools \
-    i2c-tools \
-    nmap \
-    \
-    ${DOCKER_SUPPORT} \
-    ${TPM_TOOLS_PKGS} \
-    net-config \
-"
-
-# Remove special packages from final image.
-IMAGE_INSTALL_remove += " ${TPM_TOOLS_PKGS_REMOVE}"
+# TPM_TOOLS_PKGS_REMOVE = " \
+#     usermount \
+# "
+#IMAGE_INSTALL:remove = " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
