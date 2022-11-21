@@ -87,6 +87,8 @@ IMAGE_INSTALL += " \
     libgpiod-tools \
     i2c-tools \
     \
+    libusb1 \
+    \
     rsync \
     htop \
     strace \
