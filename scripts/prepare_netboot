@@ -15,9 +15,9 @@
 # file LICENSE_1.0.txt)
 # ----------------------------------------------------------------------------------------------------------------------
 
-IMAGE_DIR="/opt/hachdev/buildsystem/uca-linux/build/tmp/deploy/images/imx8mp-var-dart"
+IMAGE_DIR="/opt/hachdev/buildsystem/hec/var-imx8mp/build/tmp/deploy/images/imx8mp-var-dart"
 TFTP_DIR="/srv/tftp"
-NFS_DIR="/srv/nfs/uca-linux"
+NFS_DIR="/srv/nfs/hec"
 ROOTFS_OPT=""
 KERNEL_OPT=""
 

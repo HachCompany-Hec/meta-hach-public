@@ -6,7 +6,7 @@ CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"   ; LF="\n";
 
 if [ -z "${WDIR}" ]
 then
-    WDIR="/opt/hachdev/buildsystem/uca-linux/var-imx8mp"
+    WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
 fi
 
 BUILDDIR="${WDIR}/build"
@@ -19,25 +19,25 @@ fi
 . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
 echo -e "${LF}"
-echo -e " +------------------------------------------------------------------------------------+"
-echo -e " |                                                                                    |"
-echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image for Caisson platform    |"
-echo -e " |                                                                                    |"
-echo -e " |        Image : \"${CY}hach-caisson-image${CE}\"                                                |"
-echo -e " |        Kernel: \"${CY}virtual/kernel${CE}\"                                                    |"
-echo -e " |        U-Boot: \"${CY}virtual/u-boot${CE}\"                                                    |"
-echo -e " |        Docker: \"${CY}virtual/docker${CE}\"                                                    |"
-echo -e " |                                                                                    |"
-echo -e " |    Yocto Build Usage Ex. - \"${CY}bitbake hach-caisson-image${CE}\"                            |"
-echo -e " |                                                                                    |"
-echo -e " +------------------------------------------------------------------------------------+"
+echo -e " +--------------------------------------------------------------------------------+"
+echo -e " |                                                                                |"
+echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image for HEC platform    |"
+echo -e " |                                                                                |"
+echo -e " |        Image : \"${CY}hach-caisson-image${CE}\"                                            |"
+echo -e " |        Kernel: \"${CY}virtual/kernel${CE}\"                                                |"
+echo -e " |        U-Boot: \"${CY}virtual/u-boot${CE}\"                                                |"
+echo -e " |        Docker: \"${CY}virtual/docker${CE}\"                                                |"
+echo -e " |                                                                                |"
+echo -e " |    Yocto Build Usage Ex. - \"${CY}bitbake hach-caisson-image${CE}\"                        |"
+echo -e " |                                                                                |"
+echo -e " +--------------------------------------------------------------------------------+"
 echo -e "${LF}"
 
 if [ $FIRST_TIME -eq 1 ]; then
     mkdir -p conf
-    cp ../sources/meta-uca-public/buildconf/*.conf conf/
-    echo -e " ${CM}+-----------------------------------------------------+${CE}"
-    echo -e " ${CM}| Caisson Public Layer set as primary layer - ENABLED |${CE}"
-    echo -e " ${CM}+-----------------------------------------------------+${CE}"
+    cp ../sources/meta-hach-public/buildconf/*.conf conf/
+    echo -e " ${CM}+--------------------------------------------------+${CE}"
+    echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
+    echo -e " ${CM}+--------------------------------------------------+${CE}"
     echo -e "${LF}"
 fi

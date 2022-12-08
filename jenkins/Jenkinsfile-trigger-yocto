@@ -4,18 +4,18 @@ pipeline {
     }
 
     environment {
-        DOWNSTREAM_PROJECT="uca_yocto"
-        DOWNSTREAM_SCM_URL="ssh://git@stash.waterqualitytools.com:7999/UUCA/uca-linux_manifest.git"
+        DOWNSTREAM_PROJECT="Yocto"
+        DOWNSTREAM_SCM_URL="ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest.git"
     }
 
     stages {
         stage('Trigger') {
-            // Trigger build of uca-linux_manifest branch matching this branch
+            // Trigger build of yocto_manifest branch matching this branch
             steps {
                 script {
                     def yoctoBranch
                     dir('tmp') {
-                        // Check for a branch in uca-linux_manifest matching this branch of uca-linux_meta_public (env.BRANCH_NAME)
+                        // Check for a branch in yocto_manifest matching this branch of meta-hach-public (env.BRANCH_NAME)
                         yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
                                                                     remote: env.DOWNSTREAM_SCM_URL,
                                                                     credentialsId: 'b17fa885-a323-4530-ada0-132c84508fd0',
