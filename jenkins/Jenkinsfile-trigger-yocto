@@ -34,7 +34,7 @@ pipeline {
                     // resolveScm doesn't fail
                     if(yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
                         // Correctly handle forward slash in Jenkins job name
-                        build(job: "${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), wait:false)
+                        build(job: "uca_${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), wait:false)
                     }
                 }
             }
