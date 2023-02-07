@@ -22,7 +22,7 @@ USE_GPU_TOOLS ?= "\
 "
 
 # TPM Support.
-TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2', '', d)}"
+TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2 libtss2-tcti-device', '', d)}"
 
 # Docker support.
 #   NOTE: Keep python3 distutism dateutil and docutils. Must required for docker-compose to run on target. It depends on
