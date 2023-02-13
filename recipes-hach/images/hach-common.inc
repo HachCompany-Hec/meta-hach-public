@@ -36,6 +36,17 @@ IMAGE_FEATURES += " \
             '', d), d)} \
 "
 
+# Deps required for Hach proprietary business logic software
+BLOGIC_DEPS = " \
+    boost \
+    jsoncpp \
+    libavahi-client \
+    libevent \
+    libft4222 \
+    ldd \
+    paho-mqtt-c \
+"
+
 IMAGE_INSTALL += " \
     cpufrequtils \
     \
@@ -64,6 +75,7 @@ IMAGE_INSTALL += " \
     ldd \
     expect \
     gdbserver \
+    ${BLOGIC_DEPS} \
 "
 
 #
