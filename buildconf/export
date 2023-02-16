@@ -1,43 +1,108 @@
 #!/bin/bash
 
 # Colors...
-CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
-CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"   ; LF="\n";
+CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m"; CM="\033[35;1m"; CC="\033[36;1m";
+CW="\033[37;1m"; CE="\033[0m"   ; LF="\n"; TB="\t";
 
-if [ -z "${WDIR}" ]
-then
-    WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
-fi
+# Green Color + Bold + Underline
+CGBUL="\e[32m\e[4m\e[1m";
 
-BUILDDIR="${WDIR}/build"
-FIRST_TIME=0
-cd ${WDIR}/sources/poky
-if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
-    FIRST_TIME=1
-fi
+# Yellow/Amber Color + Bold + Underline
+CYBUL="\e[33m\e[4m\e[1m";
 
-. ./oe-init-build-env ${BUILDDIR} >/dev/null
+# Red Color + Bold + Flashing
+CRBFL="\e[31m\e[1m\e[5m"
 
-echo -e "${LF}"
-echo -e " +--------------------------------------------------------------------------------+"
-echo -e " |                                                                                |"
-echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image for HEC platform    |"
-echo -e " |                                                                                |"
-echo -e " |        Image : \"${CY}hach-caisson-image${CE}\"                                            |"
-echo -e " |        Kernel: \"${CY}virtual/kernel${CE}\"                                                |"
-echo -e " |        U-Boot: \"${CY}virtual/u-boot${CE}\"                                                |"
-echo -e " |        Docker: \"${CY}virtual/docker${CE}\"                                                |"
-echo -e " |                                                                                |"
-echo -e " |    Yocto Build Usage Ex. - \"${CY}bitbake hach-caisson-image${CE}\"                        |"
-echo -e " |                                                                                |"
-echo -e " +--------------------------------------------------------------------------------+"
-echo -e "${LF}"
+MACHINE_NAME=""
 
-if [ $FIRST_TIME -eq 1 ]; then
-    mkdir -p conf
-    cp ../sources/meta-hach-public/buildconf/*.conf conf/
-    echo -e " ${CM}+--------------------------------------------------+${CE}"
-    echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
-    echo -e " ${CM}+--------------------------------------------------+${CE}"
+#
+## Usage guide.
+#
+usage() {
     echo -e "${LF}"
-fi
+    echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
+    echo -e "${TB}${CB}Options:${CE}"
+    echo -e "${TB}${TB}-p [${CK}MACHINE_NAME${CE}]${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
+    echo -e "${TB}${TB}${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
+    echo -e "${TB}${TB}${TB}${TB}${TB}${CM}r2102${CE}: ${CK}Platform${CE}"
+    echo -e ""
+    echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
+    echo -e "${LF}"
+    return 1
+}
+
+#
+## Main function, Prepare the Layer for Yocto build system readiness.
+#
+main(){
+    # Check the command line parameters.
+    while [ $# -gt 0 ]; do
+        case $1 in
+            -\?) usage ;;
+             -m) if [[ "$2" == "" ]]; then
+                     echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
+                     usage
+                 fi
+                 MACHINE_NAME="$2"
+                 echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                 # Move past argument.
+                 shift
+                 ;;
+              *) usage
+                 return 1
+        esac
+        shift
+    done
+
+    if [ -z "${WDIR}" ]; then
+        WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
+    fi
+
+    BUILDDIR="${WDIR}/build"
+    FIRST_TIME=0
+    cd ${WDIR}/sources/poky
+    if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
+        FIRST_TIME=1
+    fi
+
+    # Sanity check, System must have MACHINE_NAME name if it is being setup for very first time.
+    if [[ "$MACHINE_NAME" == "" && $FIRST_TIME -eq 1 ]]; then
+        echo -e "${LF}${CRBFL}ERROR: A MACHINE name is missing!, System must have MACHINE name if its being setup for very first time.${CE}"
+        usage
+        return 1
+    fi
+
+    # Source Poky Yocto Oe-Init script.
+    . ./oe-init-build-env ${BUILDDIR} >/dev/null
+
+    echo -e "${LF}"
+    echo -e " +------------------------------------------------------------------------+"
+    echo -e " |                                                                        |"
+    echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image.            |"
+    echo -e " |                                                                        |"
+    echo -e " |        Image : \"${CYBUL}hach-caisson-image${CE}\"                                    |"
+    echo -e " |        Kernel: \"${CYBUL}virtual/kernel${CE}\"                                        |"
+    echo -e " |        U-Boot: \"${CYBUL}virtual/bootloader${CE}\"                                    |"
+    echo -e " |        Docker: \"${CYBUL}virtual/docker${CE}\"                                        |"
+    echo -e " |                                                                        |"
+    echo -e " |    Yocto Build Usage Ex. - \"${CYBUL}bitbake hach-image-swu${CE}\"                    |"
+    echo -e " |                                                                        |"
+    echo -e " +------------------------------------------------------------------------+"
+    echo -e "${LF}"
+
+    if [ $FIRST_TIME -eq 1 ]; then
+        mkdir -p conf
+        cp ../sources/meta-hach-public/buildconf/*.conf conf/
+        sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
+        sync
+        local machineName=$(cat local.conf | grep "MACHINE ??=" | awk '{print $3}')
+        echo -e ""
+        echo -e " MACHINE = ${CYBUL}${machineName}${CE}"
+        echo -e ""
+        echo -e " ${CM}+--------------------------------------------------+${CE}"
+        echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
+        echo -e " ${CM}+--------------------------------------------------+${CE}${LF}"
+    fi
+}
+
+main "$@"
