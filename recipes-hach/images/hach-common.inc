@@ -45,6 +45,8 @@ BLOGIC_DEPS = " \
     libft4222 \
     ldd \
     paho-mqtt-c \
+    expect \
+    gdbserver \
 "
 
 IMAGE_INSTALL += " \
