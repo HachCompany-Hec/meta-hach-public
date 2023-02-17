@@ -105,6 +105,9 @@ IMAGE_INSTALL += " \
     dosfstools \
     nmap \
     ldd \
+    \
+    expect \
+    gdbserver \
 "
 
 #
