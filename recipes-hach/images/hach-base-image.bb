@@ -1,5 +1,5 @@
-SUMMARY = "Hach Caisson - Base Image"
-DESCRIPTION = "Hach Caisson image using Docker with no containers pre-provisioned."
+SUMMARY = "Hach - Base Image"
+DESCRIPTION = "Hach base image."
 
 # Set License MIT since this is intended to be PUBLIC on GitHub to comply with Open Source Software licenses we uses for
 # this image.
@@ -98,8 +98,6 @@ IMAGE_INSTALL += " \
     nmap \
     \
     net-config \
-    \
-    chromium-ozone-wayland \
 "
 
 # Just to avoid building image. This package from tpm2 is causing image to be built. We don't know what we need for TPM
