@@ -104,9 +104,7 @@ IMAGE_INSTALL += " \
     curl \
     dosfstools \
     nmap \
-    \
     ldd \
-    net-config \
 "
 
 #
