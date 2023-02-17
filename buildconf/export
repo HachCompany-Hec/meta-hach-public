@@ -16,6 +16,28 @@ CRBFL="\e[31m\e[1m\e[5m"
 MACHINE_NAME=""
 
 #
+## Banner
+#
+banner(){
+    echo -e "${LF}"
+    echo -e " +----------------------------------------------------------------+"
+    echo -e " |                                                                |"
+    echo -e " |    HACH provides the following ${CGBUL}Open Source Compliant${CE} image.    |"
+    echo -e " |                                                                |"
+    echo -e " |        Base  : \"${CYBUL}hach-base-image${CE}\"                               |"
+    echo -e " |        r2101 : \"${CYBUL}r2101-image${CE}\"                                   |"
+    echo -e " |        r2103 : \"${CYBUL}r2103-image${CE}\"                                   |"
+    echo -e " |        Kernel: \"${CYBUL}virtual/kernel${CE}\"                                |"
+    echo -e " |        U-Boot: \"${CYBUL}virtual/bootloader${CE}\"                            |"
+    echo -e " |        Docker: \"${CYBUL}virtual/docker${CE}\"                                |"
+    echo -e " |                                                                |"
+    echo -e " |    Build Image Ex. - \"${CYBUL}bitbake hach-base-image-swu${CE}\"             |"
+    echo -e " |                                                                |"
+    echo -e " +----------------------------------------------------------------+"
+    echo -e "${LF}"
+}
+
+#
 ## Usage guide.
 #
 usage() {
@@ -75,20 +97,7 @@ main(){
     # Source Poky Yocto Oe-Init script.
     . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
-    echo -e "${LF}"
-    echo -e " +------------------------------------------------------------------------+"
-    echo -e " |                                                                        |"
-    echo -e " |    HACH provides the following ${CY}Open Source Compliant${CE} image.            |"
-    echo -e " |                                                                        |"
-    echo -e " |        Image : \"${CYBUL}hach-caisson-image${CE}\"                                    |"
-    echo -e " |        Kernel: \"${CYBUL}virtual/kernel${CE}\"                                        |"
-    echo -e " |        U-Boot: \"${CYBUL}virtual/bootloader${CE}\"                                    |"
-    echo -e " |        Docker: \"${CYBUL}virtual/docker${CE}\"                                        |"
-    echo -e " |                                                                        |"
-    echo -e " |    Yocto Build Usage Ex. - \"${CYBUL}bitbake hach-image-swu${CE}\"                    |"
-    echo -e " |                                                                        |"
-    echo -e " +------------------------------------------------------------------------+"
-    echo -e "${LF}"
+    banner
 
     if [ $FIRST_TIME -eq 1 ]; then
         mkdir -p conf
