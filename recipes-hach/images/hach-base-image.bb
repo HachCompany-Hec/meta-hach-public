@@ -1,5 +1,5 @@
-SUMMARY = "Hach - Base Image"
-DESCRIPTION = "Hach base image."
+SUMMARY = "Hach Base Image without any proprietary software."
+DESCRIPTION = "Hach Base Image without any proprietary software."
 
 # Set License MIT since this is intended to be PUBLIC on GitHub to comply with Open Source Software licenses we uses for
 # this image.
@@ -11,12 +11,13 @@ inherit core-image features_check
 ML_PKGS ?= ""
 #ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
 
-# Add security packages for i.MX8
+# Add security packages.
 SEC_PKGS ?= ""
-#SEC_PKGS:mx8-nxp-bsp = "packagegroup-var-security"
+#SEC_PKGS = "packagegroup-var-security"
 
 # Support GPU libs and tools.
-USE_GPU_TOOLS ?= "\
+USE_GPU_TOOLS ?= ""
+USE_GPU_TOOLS:append:mx8-nxp-bsp = "\
     packagegroup-fsl-tools-gpu \
     packagegroup-fsl-tools-gpu-external \
 "
@@ -38,6 +39,9 @@ DOCKER_SUPPORT = "\
     python3-docutils \
     python3-docker-compose \
 "
+DOCKER_PKGS ?= ""
+DOCKER_PKGS:mx8-nxp-bsp = "${DOCKER_SUPPORT}"
+DOCKER_PKGS:mx9-nxp-bsp = "${DOCKER_SUPPORT}"
 
 CORE_IMAGE_BASE_INSTALL:append:mx8-nxp-bsp = " \
     kernel-modules \
@@ -58,15 +62,18 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${ML_PKGS} \
     ${SEC_PKGS} \
     ${TPM_TOOLS_PKGS} \
-    ${DOCKER_SUPPORT} \
+    ${DOCKER_PKGS} \
 "
 
 IMAGE_FEATURES += " \
     splash \
+    package-management \
     ssh-server-openssh \
     bash-completion-pkgs \
     hwcodecs \
     debug-tweaks \
+    nfs-server \
+    tools-debug \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
                                                        '', d), d)} \
@@ -85,6 +92,7 @@ IMAGE_INSTALL += " \
     \
     libgpiod \
     libgpiod-tools \
+    \
     i2c-tools \
     \
     libusb1 \
@@ -97,15 +105,9 @@ IMAGE_INSTALL += " \
     dosfstools \
     nmap \
     \
+    ldd \
     net-config \
 "
-
-# Just to avoid building image. This package from tpm2 is causing image to be built. We don't know what we need for TPM
-# so, just excluding this for now to avoid error.
-# TPM_TOOLS_PKGS_REMOVE = " \
-#     usermount \
-# "
-#IMAGE_INSTALL:remove = " ${TPM_TOOLS_PKGS_REMOVE}"
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
