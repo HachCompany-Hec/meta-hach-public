@@ -97,7 +97,7 @@ main(){
         sync
         local machineName=$(cat local.conf | grep "MACHINE ??=" | awk '{print $3}')
         echo -e ""
-        echo -e " MACHINE = ${CYBUL}${machineName}${CE}"
+        echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}"
         echo -e ""
         echo -e " ${CM}+--------------------------------------------------+${CE}"
         echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
