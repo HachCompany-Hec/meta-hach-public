@@ -99,7 +99,7 @@ echo "================================================"
 
 help() {
 	bn=`basename $0`
-	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart> $bn <options> device_node"
+	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart|r2101|r2103> $bn <options> device_node"
 	echo
 	echo " options:"
 	echo " -h		display this Help message"
@@ -149,6 +149,12 @@ case $MACHINE in
 		FAT_VOLNAME=BOOT-VARMX6
 		SD_BLOCK_DEV=mmcblk1
 		;;
+	"r2101")
+		IMXBOOT_TARGET=flash_evk
+		;;
+	"r2103")
+		IMXBOOT_TARGET=flash_evk
+		;;
 	*)
 		help
 		exit 1
@@ -165,8 +171,9 @@ if [[ $MACHINE = "imx6ul-var-dart" || $MACHINE = "imx7-var-som" ]]; then
 fi
 
 if [[ $MACHINE = "imx8qxp-var-som" || $MACHINE = "imx8qxpb0-var-som" || \
-	  $MACHINE = "imx8qm-var-som" || $MACHINE = "imx8mn-var-som" || \
-	  $MACHINE = "imx8mp-var-dart" ]]; then
+	  $MACHINE = "imx8qm-var-som"  || $MACHINE = "imx8mn-var-som"    || \
+	  $MACHINE = "imx8mp-var-dart" || \
+	  $MACHINE = "r2101"           || $MACHINE = "r2103" ]]; then
 	BOOTLOADER_OFFSET=32
 fi
 
