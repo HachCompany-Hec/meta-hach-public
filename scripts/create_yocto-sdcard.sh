@@ -5,8 +5,6 @@ set -e
 SCRIPT_NAME=${0##*/}
 readonly SCRIPT_VERSION="0.7"
 
-readonly MACHINE="imx8mp-var-dart"
-
 #### Exports Variables ####
 #### global variables ####
 readonly ABSOLUTE_FILENAME=`readlink -e "$0"`
@@ -21,10 +19,21 @@ if [[ -e ${YOCTO_ROOT}/sources/meta-boot2qt ]] ; then
 	readonly YOCTO_DEFAULT_IMAGE=b2qt-embedded-qt6-image
 else
 	readonly BSP_TYPE="YOCTO"
-	readonly YOCTO_BUILD=${YOCTO_ROOT}/build
-	readonly YOCTO_DEFAULT_IMAGE=hach-caisson-image
+	if [[ $MACHINE = "imx6ul-var-dart" || $MACHINE = "imx7-var-som" ]]; then
+		readonly YOCTO_BUILD=${YOCTO_ROOT}/build_x11
+	elif [[ -d "${YOCTO_ROOT}/build_xwayland" ]]; then
+		readonly YOCTO_BUILD=${YOCTO_ROOT}/build_xwayland
+	elif [[ -d "${YOCTO_ROOT}/build_wayland" ]]; then
+		readonly YOCTO_BUILD=${YOCTO_ROOT}/build_wayland
+	elif [[ -d "${YOCTO_ROOT}/build" ]]; then
+		readonly YOCTO_BUILD=${YOCTO_ROOT}/build
+	else
+		echo "Unable to find directory to set YOCTO_BUILD to, exiting"
+		exit 1
+	fi
+	readonly YOCTO_DEFAULT_IMAGE=hach-image
 fi
-echo "BSP type: ${BSP_TYPE}"
+echo -e "\nBSP type: ${BSP_TYPE}\n"
 
 readonly YOCTO_SCRIPTS_PATH=${SCRIPT_POINT}/../../meta-variscite-sdk/scripts/var_mk_yocto_sdcard/variscite_scripts
 readonly YOCTO_IMGS_PATH=${YOCTO_BUILD}/tmp/deploy/images/${MACHINE}
