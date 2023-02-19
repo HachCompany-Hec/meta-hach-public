@@ -5,8 +5,8 @@ require conf/machine/include/imx-base.inc
 require conf/machine/include/arm/armv8a/tune-cortexa53.inc
 
 # Must have all variscite related definitions.
-require variscite.inc
-require variscite_bcm43xx.inc
+require conf/machine/variscite.inc
+require conf/machine/variscite_bcm43xx.inc
 
 # Variscite BSP default providers
 PREFERRED_PROVIDER_virtual/kernel:imx8mp-var-dart ?= "linux-variscite"
