@@ -42,7 +42,7 @@ usage() {
     echo -e "${LF}"
     echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
     echo -e "${TB}${CB}Options:${CE}"
-    echo -e "${TB}${TB}-p [${CK}MACHINE_NAME${CE}]${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
+    echo -e "${TB}${TB}-m [${CK}MACHINE_NAME${CE}]${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
     echo -e "${TB}${TB}${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
     echo -e "${TB}${TB}${TB}${TB}${TB}${CM}r2102${CE}: ${CK}Platform${CE}"
     echo -e ""
