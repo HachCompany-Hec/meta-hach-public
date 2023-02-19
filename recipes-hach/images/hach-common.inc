@@ -7,62 +7,19 @@ LICENSE = "MIT"
 
 inherit core-image features_check
 
-# Add machine learning for certain SoCs
-ML_PKGS ?= ""
-#ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
-
-# Add security packages.
-SEC_PKGS ?= ""
-#SEC_PKGS = "packagegroup-var-security"
-
-# Support GPU libs and tools.
-USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:append:mx8-nxp-bsp = "\
-    packagegroup-fsl-tools-gpu \
-    packagegroup-fsl-tools-gpu-external \
-"
-
-# TPM Support.
-TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2 libtss2-tcti-device', '', d)}"
-
-# Docker support.
-#   NOTE: Keep python3 distutism dateutil and docutils. Must required for docker-compose to run on target. It depends on
-#         these 3 utils. Python3 >= 3.10 has deprecated default distutils and meta-virtulization does not add these by
-#         default. It's bug or miss from mainline meta-virtulization. So add them here to fix runtime issue for compose.
-#
-REQUIRED_DISTRO_FEATURES += "virtualization"
-DOCKER_SUPPORT = "\
-    docker-ce \
-    python3-distutils \
-    python3-distutils-extra \
-    python3-dateutil \
-    python3-docutils \
-    python3-docker-compose \
-"
-DOCKER_PKGS ?= ""
-DOCKER_PKGS:mx8-nxp-bsp = "${DOCKER_SUPPORT}"
-DOCKER_PKGS:mx9-nxp-bsp = "${DOCKER_SUPPORT}"
-
 CORE_IMAGE_BASE_INSTALL:append:mx8-nxp-bsp = " \
     kernel-modules \
     kernel-module-imx-gpu-viv \
 "
 
 CORE_IMAGE_EXTRA_INSTALL += " \
-    packagegroup-core-full-cmdline \
-    packagegroup-core-full-cmdline-utils \
-    packagegroup-core-full-cmdline-multiuser \
-    packagegroup-fsl-gstreamer1.0 \
-    packagegroup-fsl-gstreamer1.0-full \
+    \
+    packagegroup-r2102 \
+    \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
     bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
-    ${USE_GPU_TOOLS} \
-    ${ML_PKGS} \
-    ${SEC_PKGS} \
-    ${TPM_TOOLS_PKGS} \
-    ${DOCKER_PKGS} \
 "
 
 IMAGE_FEATURES += " \
@@ -81,6 +38,8 @@ IMAGE_FEATURES += " \
 
 IMAGE_INSTALL += " \
     cpufrequtils \
+    \
+    htop \
     \
     iperf3 \
     tcpdump \
@@ -101,8 +60,8 @@ IMAGE_INSTALL += " \
     curl \
     dosfstools \
     nmap \
-    ldd \
     \
+    ldd \
     expect \
     gdbserver \
 "
