@@ -5,7 +5,7 @@ DESCRIPTION = "Hach Base Image with OSS only."
 # this image.
 LICENSE = "MIT"
 
-inherit core-image features_check
+inherit core-image
 
 CORE_IMAGE_BASE_INSTALL:append:mx8-nxp-bsp = " \
     kernel-modules \
