@@ -98,3 +98,6 @@ IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"
 # python runtime dependency. Let's use latest from meta-virtualization so that this new version works on Kirkstone Yocto.
 #
 PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
+
+# Accept the license for libft4222, which is a binary from FTDI
+LICENSE_FLAGS_ACCEPTED += "ftdi"
