@@ -102,7 +102,7 @@ main(){
         cp ../sources/meta-hach-public/buildconf/*.conf conf/
         sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
         sync
-        local machineName=$(cat local.conf | grep "MACHINE ??=" | awk '{print $3}')
+        local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}')
         echo -e ""
         echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}"
         echo -e ""
