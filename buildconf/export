@@ -63,8 +63,12 @@ main(){
                      echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
                      usage
                  fi
-                 MACHINE_NAME="$2"
-                 echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                 if [[ "$2" != "r2101" && "$2" != "r2103" ]]; then
+                    echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
+                 else
+                    MACHINE_NAME="$2"
+                    echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                 fi
                  # Move past argument.
                  shift
                  ;;
@@ -74,41 +78,49 @@ main(){
         shift
     done
 
-    if [ -z "${WDIR}" ]; then
-        WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
-    fi
-
-    BUILDDIR="${WDIR}/build"
-    FIRST_TIME=0
-    cd ${WDIR}/sources/poky
-    if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
-        FIRST_TIME=1
-    fi
-
     # Sanity check, System must have MACHINE_NAME name if it is being setup for very first time.
-    if [[ "$MACHINE_NAME" == "" && $FIRST_TIME -eq 1 ]]; then
-        echo -e "${LF}${CRBFL}ERROR: A MACHINE name is missing!, System must have MACHINE name if its being setup for very first time.${CE}"
+    if [[ "$MACHINE_NAME" == "" ]]; then
+        echo -e "${LF}${CRBFL}ERROR: A MACHINE name is missing!, Yocto must have MACHINE name.${CE}"
         usage
         return 1
-    fi
+    else
+        if [ -z "${WDIR}" ]; then
+            WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
+        fi
 
-    # Source Poky Yocto Oe-Init script.
-    . ./oe-init-build-env ${BUILDDIR} >/dev/null
+        BUILDDIR="${WDIR}/build"
+        FIRST_TIME=0
+        cd ${WDIR}/sources/poky
+        if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
+            FIRST_TIME=1
+        fi
 
-    banner
+        # Source Poky Yocto Oe-Init script.
+        . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
-    if [ $FIRST_TIME -eq 1 ]; then
-        mkdir -p conf
-        cp ../sources/meta-hach-public/buildconf/*.conf conf/
-        sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
-        sync
-        local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}')
-        echo -e ""
-        echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}"
-        echo -e ""
-        echo -e " ${CM}+--------------------------------------------------+${CE}"
-        echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
-        echo -e " ${CM}+--------------------------------------------------+${CE}${LF}"
+        banner
+
+        if [ $FIRST_TIME -eq 1 ]; then
+            mkdir -p conf
+            cp ../sources/meta-hach-public/buildconf/*.conf conf/
+            sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
+            sync
+            local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
+            echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
+            echo -e " ${CM}+--------------------------------------------------+${CE}"
+            echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
+            echo -e " ${CM}+--------------------------------------------------+${CE}${LF}"
+        else
+            # This block checks and make sure that we have correct MACHINE name in local.conf. User may switch MACHINE
+            # type to build new image from previously set MACHINE.
+            local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
+            if [ "$MACHINE_NAME" != "$machineName" ]; then
+                sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
+                sync
+                machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
+                echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
+            fi
+        fi
     fi
 }
 
