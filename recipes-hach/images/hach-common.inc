@@ -49,6 +49,13 @@ BLOGIC_DEPS = " \
     gdbserver \
 "
 
+# Services required for Hach proprietary business logic software
+BLOGIC_SRVS = " \
+    chrony \
+    mosquitto \
+    nginx \
+"
+
 IMAGE_INSTALL += " \
     cpufrequtils \
     \
@@ -78,6 +85,7 @@ IMAGE_INSTALL += " \
     expect \
     gdbserver \
     ${BLOGIC_DEPS} \
+    ${BLOGIC_SRVS} \
 "
 
 #
