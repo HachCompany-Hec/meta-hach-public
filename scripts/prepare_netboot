@@ -8,31 +8,45 @@
 # the target hardware.
 #
 # COPYRIGHT     Hach Confidential
-#               Copyright(c) (2022)
+#               Copyright(c) (2023)
 #               Hach
 #               All Rights Reserved
 # This product is protected by copyright and distributed under Hach Software License, Version 1.0 (See accompanying
 # file LICENSE_1.0.txt)
 # ----------------------------------------------------------------------------------------------------------------------
 
-IMAGE_DIR="/opt/hachdev/buildsystem/hec/var-imx8mp/build/tmp/deploy/images/imx8mp-var-dart"
+# Colors
+CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m"; CM="\033[35;1m"; CC="\033[36;1m";
+CW="\033[37;1m"; CE="\033[0m"   ; LF="\n"; TB="\t";
+
+# Green Color + Bold + Underline
+CGBUL="\e[32m\e[4m\e[1m";
+
+# Yellow/Amber Color + Bold + Underline
+CYBUL="\e[33m\e[4m\e[1m";
+
+# CM Color + Bold + Underline
+CMBUL="\e[35m\e[4m\e[1m";
+
+# Red Color + Bold + Flashing
+CRBFL="\e[31m\e[1m\e[5m"
+
+MACHINE=""
+SOM="var-imx8mp"
+IMAGE_DIR="/opt/hachdev/buildsystem/hec/${SOM}/build/tmp/deploy/images"
 TFTP_DIR="/srv/tftp"
 NFS_DIR="/srv/nfs/hec"
 ROOTFS_OPT=""
 KERNEL_OPT=""
 
-CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m";
-CM="\033[35;1m"; CC="\033[36;1m"; CW="\033[37;1m"; CE="\033[0m"
-
 # Print usage.
 usage() {
-    echo -e " "
-    echo "usage: $0 [ options ]"
-    echo -e "   options:"
-    echo -e "       -?| --h| -h   print the usage/help information and exit"
-    echo -e "       -r            update NFS with rootfs build artifacts"
-    echo -e "       -k            update tftp with kernel/dtb build artifacts"
-    echo -e " "
+    echo -e "${LF}Usage: ${CG}$0${CE} [ ${CB}Options${CE} ]"
+    echo -e "${TB}${CB}Options${CE}:"
+    echo -e "${TB}${TB}-?| --h| -h   print the usage/help information and exit"
+    echo -e "${TB}${TB}-m            Machine name, ${CK}Ex${CE}. ${CY}r2101${CE}, ${CM}r2103${CE}"
+    echo -e "${TB}${TB}-r            Update NFS with rootfs build artifacts"
+    echo -e "${TB}${TB}-k            Update tftp with kernel/dtb build artifacts${LF}"
     exit
 }
 
@@ -46,13 +60,35 @@ main() {
             --h| -h| -\?) usage;;
                       -r) ROOTFS_OPT="YES";;
                       -k) KERNEL_OPT="YES";;
+                      -m) if [[ "$2" == "" ]]; then
+                            echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
+                            usage
+                          fi
+                          MACHINE="$2"
+                          IMAGE_DIR=${IMAGE_DIR}/${MACHINE}
+                          NFS_DIR=${NFS_DIR}/${MACHINE}
+                          shift
+                          ;;
                        *) usage
                           exit 1
         esac
-
-        # Get the next positional parameter.
         shift
     done
+
+    # Sanity check on MACHINE name.
+    if [[ "$MACHINE" == "" ]]; then
+        echo -e "${LF}${CRBFL}ERROR: A MACHINE name is missing!${CE}"
+        usage
+        exit 1
+    else
+        echo -e ""
+        echo -e "MACHINE    : ${CGBUL}${MACHINE}${CE}"
+        echo -e "IMAGE_DIR  : ${CYBUL}${IMAGE_DIR}${CE}"
+        echo -e "NFS_DIR    : ${CMBUL}${NFS_DIR}${CE}"
+        echo -e "TFTP_DIR   : ${CB}${TFTP_DIR}${CE}"
+        echo -e "ROOTFS_OPT : ${CW}${ROOTFS_OPT}${CE}"
+        echo -e "KERNEL_OPT : ${CW}${KERNEL_OPT}${CE}${LF}"
+    fi
 
     if [ -z $ROOTFS_OPT ] && [ -z $KERNEL_OPT ]; then
         echo -e "${CY}Nothing to do.${CE}"
@@ -64,7 +100,7 @@ main() {
         rm -rf $NFS_DIR/*
 
         echo -e "${CC}Loading rootfs into NFS...${CE}"
-        tar xf $IMAGE_DIR/hach-caisson-image-imx8mp-var-dart.tar.gz -C $NFS_DIR
+        tar xf $IMAGE_DIR/hach-image-${MACHINE}.tar.gz -C $NFS_DIR
     fi
 
     if [ -n "$KERNEL_OPT" ]; then
@@ -77,7 +113,7 @@ main() {
         cp -L $IMAGE_DIR/Image.gz $TFTP_DIR/.
     fi
 
-    echo -e "${CG}Done${CE}"
+    echo -e "${LF}${CGBUL}Done${CE}${LF}"
 }
 
 main "$@"
