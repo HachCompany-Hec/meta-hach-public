@@ -47,6 +47,7 @@ BLOGIC_DEPS = " \
     paho-mqtt-c \
     expect \
     gdbserver \
+    systemd-analyze \
 "
 
 # Services required for Hach proprietary business logic software
