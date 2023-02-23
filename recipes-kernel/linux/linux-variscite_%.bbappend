@@ -8,6 +8,8 @@ KBUILD_DEFCONFIG:imx8mp-var-dart = ""
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
+BASE_DEVICETREE ?= "r2102.dts"
+
 # Use custom device trees.
 #
 # NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2103.dts. Perhaps we may need patch as well to add
