@@ -2,29 +2,32 @@
 /*
 * Copyright 2019 NXP
 * Copyright 2020-2021 Variscite Ltd.
-* Hach r2101 custom device tree.
+* Copyright 2023 Hach Company.
 */
 
 #include "r2102.dtsi"
 
 / {
     model = "Hach r2101 based on VAR-SOM-MX8M-PLUS";
+
+    // Delete redundant Nodes.
+    /delete-node/ gpio-keys;
+    /delete-node/ gpio-leds;
+    /delete-node/ reg_usdhc2_vmmc;
+    /delete-node/ reg_usdhc2_vqmmc;
+
+    // NOTE: Both are inter-connectred and deleting node gives the device tree compiler error. Just disable them.
+    backlight {
+        status = "disabled";
+    };
+    panel {
+        status = "disabled";
+    };
 };
 
-// Delete redundant Nodes.
-/delete-node/ &gpio-keys;
-/delete-node/ &gpio-leds;
-/delete-node/ &reg_usdhc2_vmmc;
-/delete-node/ &reg_usdhc2_vqmmc;
-/delete-node/ &backlight;
-/delete-node/ &panel;
-/delete-node/ &reg_fec_phy_vsel;
-/delete-node/ &reg_fec_phy;
-
-// Resistive touch controller on ECSPI_1
-/delete-node/ &ads7846;
-
+//
 // Ethernet -1, PHY on carrier board. Not to be confused with the Ethernet - 0 (The one on SOM)
+//
 &ethphy1 {
     // NOTE: r2101 board does not use dedicated reset pin. It is tied with board level system reset hard pin.
     /delete-property/ reset-gpios;
@@ -32,17 +35,21 @@
     /delete-property/ reset-deassert-us;
 };
 
-// ethernet1 --> 2nd Ethernet with dedicatd PHY, Not on the SOM. It is is on carrier board.
+//
+// ethernet1 --> 2nd Ethernet with dedicatd PHY, Not on the SOM. It is on carrier board.
+//
 &fec {
     // Ethernet - 1, Does not have supply PHY GPIO line. It is tied to 1.8V fixed.
     /delete-property/ phy-supply;
     status = "okay";
 };
 
+//
+// SPI Ports.
+//
 &ecspi1 {
     status = "disabled";
 };
-
 &ecspi2 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_ecspi2>;
@@ -98,15 +105,17 @@
     typec@3d {
         status ="disabled";
     };
-    /delete-node/ typec@3d;
 
     // GPIO expander
-    /delete-node/ &pca9534;
+    /delete-node/ pca9534;
 
     // ov5640_mipi0
-    /delete-node/ &ov5640_mipi0;
+    /delete-node/ ov5640_mipi0;
 };
 
+//
+// RTC & Temperature/Humidity sensor.
+//
 &i2c4 {
     clock-frequency = <400000>;
     pinctrl-names = "default", "gpio";
@@ -116,36 +125,29 @@
     sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
     status = "okay";
 
-    // NXP PCF8563 RTC module
-    rtc_pcf8563 : rtc@a2 {
-        compatible = "nxp,pcf8563";
-        reg = <0xa2>;
+    // DS1337 RTC module
+    /delete-node/ rtc@68;
 
+    // Capacitive touch controller.
+    /delete-node/ ft5x06_ts;
+
+    // NXP PCF8563 RTC module
+    rtc_pcf8563@51 {
+        compatible = "nxp,pcf8563";
+        reg = <0x51>;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_rtcIrq>;
         interrupt-parent = <&gpio1>;
         interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
-
         status = "okay";
     };
 
     // Temperature & Humidity sensor, SHT4XI
-    humidity_temp_sht4xi : sht4xi@44 {
+    sht4xi@44 {
         compatible = "sensirion,sht4x", "sht4x";
         reg = <0x44>;
         status = "okay";
     };
-
-    // DS1337 RTC module
-    rtc@68 {
-        compatible = "dallas,ds1337";
-        reg = <0x68>;
-        status = "disabled";
-    };
-    /delete-node/ rtc@68
-
-    // Capacitive touch controller.
-    /delete-node/ &ft5x06_ts
 };
 
 //
@@ -161,6 +163,9 @@
     status = "disabled";
 };
 
+//
+// CAN
+//
 &flexcan2 {
     status = "disabled";
 };
@@ -282,7 +287,6 @@
     status = "disabled";
 };
 &usb_dwc3_0 {
-    /delete-node/ &port;
     status = "disabled";
 };
 
@@ -306,15 +310,12 @@
 // WIFI
 //
 &usdhc1 {
-    /delete-node/ &brcmf;
     status = "disabled";
 };
 &usdhc2 {
     //
     // NOTE: Not using any Regulators for High and Slow speed as well as powering SD card system. Pins are re-purposed.
     //
-    //vmmc-supply = <&reg_usdhc2_vmmc>;
-    //vqmmc-supply = <&reg_usdhc2_vqmmc>;
     /delete-property/ vmmc-supply;
     /delete-property/ vqmmc-supply;
 
@@ -325,7 +326,6 @@
 // MIPI Camera interface.
 //
 &mipi_csi_0 {
-    /delete-node/ port@0;
     status = "disabled";
 };
 &mipi_csi_1 {
@@ -335,6 +335,7 @@
     status = "disabled";
 };
 &isi_0 {
+    status = "disabled";
     cap_device {
         status = "disabled";
     };
@@ -342,15 +343,14 @@
     m2m_device {
         status = "disabled";
     };
-    status = "disabled";
 };
 &isi_1 {
     status = "disabled";
 };
 
+// No need for custom HOG pin configuration under GPIO_1 node.
 &gpio1 {
-    ///delete-node/ cam_buf_hog;
-    /delete-node/ &cam_buf_hog;
+    /delete-node/ cam_buf_hog;
 };
 
 // Shutter Step.
