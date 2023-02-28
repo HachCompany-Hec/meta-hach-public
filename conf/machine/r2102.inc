@@ -101,3 +101,9 @@ PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
 
 # Accept the license for libft4222, which is a binary from FTDI
 LICENSE_FLAGS_ACCEPTED += "ftdi"
+
+# Bitbake command line variables to allow CI to control the build parameters.
+FW_BRANCH ?= "de-containerize-platform-firmware"
+FW_COMMIT ?= "${AUTOREV}"
+UI_BRANCH ?= "develop"
+UI_COMMIT ?= "${AUTOREV}"
