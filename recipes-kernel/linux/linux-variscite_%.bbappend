@@ -8,12 +8,11 @@ KBUILD_DEFCONFIG:imx8mp-var-dart = ""
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
+BASE_DEVICETREE ?= "r2102.dtsi"
+
 # Use custom device trees.
 #
-# NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2103.dts. Perhaps we may need patch as well to add
-#       this custom DTS file name to Makefile of kernel so that it can compile. This "imx8mp-var-som-symphony.dts" name
-#       is already defined in Mainline Variscite linux REPO, hence Coping it over with our custom chagnes works since
-#       Makefile in Kernel knows the name what to compile.
+# NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2103.dts.
 #
 CUSTOM_DEVICETREE ?= ""
 CUSTOM_DEVICETREE:r2101 = "r2101.dts"
@@ -23,10 +22,12 @@ SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://${CUSTOM_DEVICETREE} \
+    file://${BASE_DEVICETREE} \
 "
 
 do_configure:append() {
     # For arm64 bit freescale/NXP devices
+    cp ${WORKDIR}/${BASE_DEVICETREE}   ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${CUSTOM_DEVICETREE} ${S}/arch/arm64/boot/dts/freescale
 }
 
@@ -34,4 +35,4 @@ do_configure:append() {
 KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi"
 
 # Add HACH Machines to compatible list.
-COMPATIBLE_MACHINE = "(mx8-nxp-bsp|r2101|r2103)"
+COMPATIBLE_MACHINE = "(mx8-nxp-bsp|r2101|r2102|r2103)"
