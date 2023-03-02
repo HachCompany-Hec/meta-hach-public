@@ -55,6 +55,20 @@ DOCKER_PKGS:mx9-nxp-bsp = "${DOCKER_SUPPORT}"
 
 # Packages that is useful for Hach's software.
 R2102_PKGS ?= ""
+R2102_PKGS:append = " \
+    boost \
+    protobuf \
+    zeromq \
+    cppzmq-dev \
+    jsoncpp \
+    libavahi-client \
+    libevent \
+    systemd-analyze \
+    \
+    chrony \
+    mosquitto \
+    nginx \
+"
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " \
