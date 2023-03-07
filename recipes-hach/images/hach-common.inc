@@ -28,7 +28,7 @@ IMAGE_FEATURES += " \
     ssh-server-openssh \
     bash-completion-pkgs \
     hwcodecs \
-    debug-tweaks \
+    allow-root-login \
     nfs-server \
     tools-debug \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
