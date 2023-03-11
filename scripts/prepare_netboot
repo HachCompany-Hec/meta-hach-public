@@ -44,7 +44,7 @@ usage() {
     echo -e "${LF}Usage: ${CG}$0${CE} [ ${CB}Options${CE} ]"
     echo -e "${TB}${CB}Options${CE}:"
     echo -e "${TB}${TB}-?| --h| -h   print the usage/help information and exit"
-    echo -e "${TB}${TB}-m            Machine name, ${CK}Ex${CE}. ${CY}r2101${CE}, ${CM}r2103${CE}"
+    echo -e "${TB}${TB}-m            Machine name, ${CK}Ex${CE}. ${CY}r2101${CE}, ${CM}r2102${CE}, ${CM}r2103${CE}"
     echo -e "${TB}${TB}-r            Update NFS with rootfs build artifacts"
     echo -e "${TB}${TB}-k            Update tftp with kernel/dtb build artifacts${LF}"
     exit

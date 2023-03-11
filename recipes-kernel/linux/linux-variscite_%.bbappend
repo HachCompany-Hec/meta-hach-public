@@ -1,6 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 LOCALVERSION:r2101 = "-r2101"
+LOCALVERSION:r2102 = "-r2102"
 LOCALVERSION:r2103 = "-r2103"
 
 # Prevent the use of in-tree defconfig
@@ -12,10 +13,11 @@ BASE_DEVICETREE ?= "r2102.dtsi"
 
 # Use custom device trees.
 #
-# NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2103.dts.
+# NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2102.dtsor r2103.dts.
 #
 CUSTOM_DEVICETREE ?= ""
 CUSTOM_DEVICETREE:r2101 = "r2101.dts"
+CUSTOM_DEVICETREE:r2102 = "r2102.dts"
 CUSTOM_DEVICETREE:r2103 = "r2103.dts"
 
 SRC_URI += "\
