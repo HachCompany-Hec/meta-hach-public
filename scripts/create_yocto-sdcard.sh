@@ -108,7 +108,7 @@ echo "================================================"
 
 help() {
 	bn=`basename $0`
-	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart|r2101|r2103> $bn <options> device_node"
+	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart|r2101|r2102|r2103> $bn <options> device_node"
 	echo
 	echo " options:"
 	echo " -h		display this Help message"
@@ -161,6 +161,9 @@ case $MACHINE in
 	"r2101")
 		IMXBOOT_TARGET=flash_evk
 		;;
+	"r2102")
+		IMXBOOT_TARGET=flash_evk
+		;;
 	"r2103")
 		IMXBOOT_TARGET=flash_evk
 		;;
@@ -182,7 +185,7 @@ fi
 if [[ $MACHINE = "imx8qxp-var-som" || $MACHINE = "imx8qxpb0-var-som" || \
 	  $MACHINE = "imx8qm-var-som"  || $MACHINE = "imx8mn-var-som"    || \
 	  $MACHINE = "imx8mp-var-dart" || \
-	  $MACHINE = "r2101"           || $MACHINE = "r2103" ]]; then
+	  $MACHINE = "r2101"           || $MACHINE = "r2102"             || $MACHINE = "r2103"]]; then
 	BOOTLOADER_OFFSET=32
 fi
 

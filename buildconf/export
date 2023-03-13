@@ -43,8 +43,8 @@ usage() {
     echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
     echo -e "${TB}${CB}Options:${CE}"
     echo -e "${TB}${TB}-m [${CK}MACHINE_NAME${CE}]${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
+    echo -e "${TB}${TB}${TB}${TB}${TB}${CM}r2102${CE}: ${CK}HEC Platform${CE}"
     echo -e "${TB}${TB}${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
-    echo -e "${TB}${TB}${TB}${TB}${TB}${CM}r2102${CE}: ${CK}Platform${CE}"
     echo -e ""
     echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
@@ -63,7 +63,7 @@ main(){
                      echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
                      usage
                  fi
-                 if [[ "$2" != "r2101" && "$2" != "r2103" ]]; then
+                 if [[ "$2" != "r2101" && "$2" != "r2102" && "$2" != "r2103" ]]; then
                     echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
                  else
                     MACHINE_NAME="$2"

@@ -6,5 +6,8 @@ require hach-common.inc
 # r2101 specific.
 IMAGE_INSTALL:append:r2101 = " packagegroup-r2101"
 
+# r2102 specific.
+IMAGE_INSTALL:append:r2102 = " packagegroup-r2102"
+
 # r2103 specific.
 IMAGE_INSTALL:append:r2103 = " packagegroup-r2103"
