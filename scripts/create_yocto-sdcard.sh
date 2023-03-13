@@ -185,7 +185,7 @@ fi
 if [[ $MACHINE = "imx8qxp-var-som" || $MACHINE = "imx8qxpb0-var-som" || \
 	  $MACHINE = "imx8qm-var-som"  || $MACHINE = "imx8mn-var-som"    || \
 	  $MACHINE = "imx8mp-var-dart" || \
-	  $MACHINE = "r2101"           || $MACHINE = "r2102"             || $MACHINE = "r2103"]]; then
+	  $MACHINE = "r2101"           || $MACHINE = "r2102"             || $MACHINE = "r2103" ]]; then
 	BOOTLOADER_OFFSET=32
 fi
 
