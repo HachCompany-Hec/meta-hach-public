@@ -375,26 +375,19 @@
     status = "disabled";
 };
 &usdhc2 {
-    //
-    // NOTE: Not using any Regulators for High and Slow speed as well as powering SD card system. Pins are re-purposed.
-    //
-    ///delete-property/ vmmc-supply;
-    ///delete-property/ vqmmc-supply;
-
     pinctrl-names = "default", "state_100mhz", "state_200mhz";
-//     pinctrl-0 = <&pinctrl_usdhc2>,
-//                 <&pinctrl_usdhc2_gpio>;
-//     pinctrl-1 = <&pinctrl_usdhc2_100mhz>,
-//                 <&pinctrl_usdhc2_gpio>;
-//     pinctrl-2 = <&pinctrl_usdhc2_200mhz>,
-//                 <&pinctrl_usdhc2_gpio>;
     pinctrl-0 = <&pinctrl_usdhc2>;
     pinctrl-1 = <&pinctrl_usdhc2_100mhz>;
     pinctrl-2 = <&pinctrl_usdhc2_200mhz>;
 
-    cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+    //cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+    /delete-property/ cd-gpios;
+
+    ///delete-property/ vmmc-supply;
     vmmc-supply = <&reg_usdhc2_vmmc>;
-    vqmmc-supply = <&reg_usdhc2_vqmmc>;
+
+    /delete-property/ vqmmc-supply;
+    //vqmmc-supply = <&reg_usdhc2_vqmmc>;
 
     // There is no card detection available; polling must be used.
     broken-cd;
