@@ -197,6 +197,8 @@
     rtc_pcf8563@51 {
         compatible = "nxp,pcf8563";
         reg = <0x51>;
+
+        // NOTE: This GPIO1_23 is conflicting with ETH0. Do not activate IRQ on RTC.
 //         pinctrl-names = "default";
 //         pinctrl-0 = <&pinctrl_rtcIrq>;
 //         interrupt-parent = <&gpio1>;
@@ -236,7 +238,7 @@
 // Audio
 //
 &wm8904{
-    status = "disabled";
+    status = "okay";
 };
 &sai3{
     status = "disabled";
