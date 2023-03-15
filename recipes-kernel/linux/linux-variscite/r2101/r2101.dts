@@ -199,10 +199,11 @@
         reg = <0x51>;
 
         // NOTE: This GPIO1_23 is conflicting with ETH0. Do not activate IRQ on RTC.
-//         pinctrl-names = "default";
-//         pinctrl-0 = <&pinctrl_rtcIrq>;
-//         interrupt-parent = <&gpio1>;
-//         interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
+        //pinctrl-names = "default";
+        //pinctrl-0 = <&pinctrl_rtcIrq>;
+        //interrupt-parent = <&gpio1>;
+        //interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
+
         status = "okay";
     };
 
@@ -378,28 +379,16 @@
 };
 &usdhc2 {
     pinctrl-names = "default", "state_100mhz", "state_200mhz";
-    pinctrl-0 = <&pinctrl_usdhc2>;
-    pinctrl-1 = <&pinctrl_usdhc2_100mhz>;
-    pinctrl-2 = <&pinctrl_usdhc2_200mhz>;
-
-    //cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
-    /delete-property/ cd-gpios;
-
-    ///delete-property/ vmmc-supply;
+    pinctrl-0 = <&pinctrl_usdhc2>,
+                <&pinctrl_usdhc2_gpio>;
+    pinctrl-1 = <&pinctrl_usdhc2_100mhz>,
+                <&pinctrl_usdhc2_gpio>;
+    pinctrl-2 = <&pinctrl_usdhc2_200mhz>,
+                <&pinctrl_usdhc2_gpio>;
+    cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
     vmmc-supply = <&reg_usdhc2_vmmc>;
-
-    /delete-property/ vqmmc-supply;
-    //vqmmc-supply = <&reg_usdhc2_vqmmc>;
-
-    // There is no card detection available; polling must be used.
-    broken-cd;
-
-    // Denotes that 1.8v card voltage is not supported on this system, even if the controller claims it is.
-    no-1-8-v;
-
-    // Number of data lines, can be <1>, <4>, or <8>.  The default will be <1> if the property is absent.
+    vqmmc-supply = <&reg_usdhc2_vqmmc>;
     bus-width = <4>;
-
     status = "okay";
 };
 
@@ -562,6 +551,48 @@
     pinctrl_pwm3: pwm3grp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
+        >;
+    };
+
+    pinctrl_usdhc2_gpio: usdhc2grp-gpio {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4   // Carrier Detect Pin
+        >;
+    };
+
+    // SD card default speed.
+    pinctrl_usdhc2: usdhc2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x190
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d0
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d0
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d0
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d0
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d0
+        >;
+    };
+
+    // SD card 100Mz speed.
+    pinctrl_usdhc2_100mhz: usdhc2grp-100mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x194
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d4
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d4
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d4
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d4
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d4
+        >;
+    };
+
+    // SD card 200Mz speed.
+    pinctrl_usdhc2_200mhz: usdhc2grp-200mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x196
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d6
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d6
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
         >;
     };
 };
