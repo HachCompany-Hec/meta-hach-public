@@ -14,9 +14,6 @@
     /delete-node/ gpio-keys;
     /delete-node/ gpio-leds;
 
-    ///delete-node/ reg_usdhc2_vmmc;
-    ///delete-node/ reg_usdhc2_vqmmc;
-
     reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
         compatible = "regulator-fixed";
         regulator-name = "VSD_3V3";

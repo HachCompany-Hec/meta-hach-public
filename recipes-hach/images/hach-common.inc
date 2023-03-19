@@ -45,6 +45,7 @@ IMAGE_INSTALL += " \
     tcpdump \
     tcf-agent \
     openssh-sftp-server \
+    ca-certificates \
     \
     tzdata \
     screen \
