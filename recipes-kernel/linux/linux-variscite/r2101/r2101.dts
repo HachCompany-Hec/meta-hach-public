@@ -13,8 +13,65 @@
     // Delete redundant Nodes.
     /delete-node/ gpio-keys;
     /delete-node/ gpio-leds;
-    /delete-node/ reg_usdhc2_vmmc;
+
+    reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
+        compatible = "regulator-fixed";
+        regulator-name = "VSD_3V3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        //gpio = <&gpio4 22 GPIO_ACTIVE_HIGH>;
+        enable-active-high;
+
+        startup-delay-us = <100>;
+        //off-on-delay-us = <12000>;
+
+        regulator-boot-on;
+        regulator-always-on;
+    };
+
     /delete-node/ reg_usdhc2_vqmmc;
+//     reg_usdhc2_vqmmc: regulator-usdhc2-vqmmc {
+//         compatible = "regulator-fixed";
+//         regulator-name = "VSD_VSEL";
+//         regulator-min-microvolt = <1800000>;
+//         regulator-max-microvolt = <3300000>;
+//         //gpio = <&gpio2 12 GPIO_ACTIVE_HIGH>;
+//         //gpios-states = <1>;
+//         //states = <3300000 0
+//         //          1800000 1>;
+//
+//         startup-delay-us = <100>;
+//
+//         regulator-boot-on;
+//         regulator-always-on;
+//     };
+
+    reg_fec_phy_vsel: regulator-fec-phy-vsel {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy-vsel";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+
+        regulator-boot-on;
+        regulator-always-on;
+
+        //gpio = <&pca9534 6 GPIO_ACTIVE_HIGH>;
+        //enable-active-high;
+    };
+
+    reg_fec_phy: regulator-fec-phy {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy";
+        vin-supply = <&reg_fec_phy_vsel>;
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <1800000>;
+        regulator-enable-ramp-delay = <20000>;
+        //gpio = <&pca9534 7 GPIO_ACTIVE_HIGH>;
+        //enable-active-high;
+
+        regulator-boot-on;
+        regulator-always-on;
+    };
 
     // NOTE: Both are inter-connectred and deleting node gives the device tree compiler error. Just disable them.
     backlight {
@@ -40,7 +97,6 @@
 //
 &fec {
     // Ethernet - 1, Does not have supply PHY GPIO line. It is tied to 1.8V fixed.
-    /delete-property/ phy-supply;
     status = "okay";
 };
 
@@ -58,6 +114,9 @@
                 <&gpio1 13 GPIO_ACTIVE_LOW>;
     fsl,spi-num-chipselects = <3>;
     status = "okay";
+
+    // delete old TPM node.
+    /delete-node/ slb9670@0;
 
     // CS0 - GPIO5_13
     spectrometer_cs_1: spidev@0 {
@@ -135,10 +194,13 @@
     rtc_pcf8563@51 {
         compatible = "nxp,pcf8563";
         reg = <0x51>;
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_rtcIrq>;
-        interrupt-parent = <&gpio1>;
-        interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
+
+        // NOTE: This GPIO1_23 is conflicting with ETH0. Do not activate IRQ on RTC.
+        //pinctrl-names = "default";
+        //pinctrl-0 = <&pinctrl_rtcIrq>;
+        //interrupt-parent = <&gpio1>;
+        //interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
+
         status = "okay";
     };
 
@@ -174,7 +236,7 @@
 // Audio
 //
 &wm8904{
-    status = "disabled";
+    status = "okay";
 };
 &sai3{
     status = "disabled";
@@ -313,12 +375,17 @@
     status = "disabled";
 };
 &usdhc2 {
-    //
-    // NOTE: Not using any Regulators for High and Slow speed as well as powering SD card system. Pins are re-purposed.
-    //
-    /delete-property/ vmmc-supply;
-    /delete-property/ vqmmc-supply;
-
+    pinctrl-names = "default", "state_100mhz", "state_200mhz";
+    pinctrl-0 = <&pinctrl_usdhc2>,
+                <&pinctrl_usdhc2_gpio>;
+    pinctrl-1 = <&pinctrl_usdhc2_100mhz>,
+                <&pinctrl_usdhc2_gpio>;
+    pinctrl-2 = <&pinctrl_usdhc2_200mhz>,
+                <&pinctrl_usdhc2_gpio>;
+    cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+    vmmc-supply = <&reg_usdhc2_vmmc>;
+    vqmmc-supply = <&reg_usdhc2_vqmmc>;
+    bus-width = <4>;
     status = "okay";
 };
 
@@ -427,11 +494,11 @@
     };
 
     // RTC_IRQ*
-    pinctrl_rtcIrq: rtcIrq {
-        fsl,pins = <
-            MX8MP_IOMUXC_ENET_TXC__GPIO1_IO23                   0x1c0
-        >;
-    };
+//     pinctrl_rtcIrq: rtcIrq {
+//         fsl,pins = <
+//             MX8MP_IOMUXC_ENET_TXC__GPIO1_IO23                   0x1c0
+//         >;
+//     };
 
     // SC Controller Interface - Upstream (r2101 as sensor to sc controller)
     pinctrl_uart1: uart1grp {
@@ -481,6 +548,48 @@
     pinctrl_pwm3: pwm3grp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
+        >;
+    };
+
+    pinctrl_usdhc2_gpio: usdhc2grp-gpio {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4   // Carrier Detect Pin
+        >;
+    };
+
+    // SD card default speed.
+    pinctrl_usdhc2: usdhc2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x190
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d0
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d0
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d0
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d0
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d0
+        >;
+    };
+
+    // SD card 100Mz speed.
+    pinctrl_usdhc2_100mhz: usdhc2grp-100mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x194
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d4
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d4
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d4
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d4
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d4
+        >;
+    };
+
+    // SD card 200Mz speed.
+    pinctrl_usdhc2_200mhz: usdhc2grp-200mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x196
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d6
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d6
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
         >;
     };
 };

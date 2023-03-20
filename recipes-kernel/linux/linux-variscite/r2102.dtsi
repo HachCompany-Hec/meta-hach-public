@@ -692,8 +692,8 @@
 
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x10
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4   // Carrier Detect Pin
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x10    // 'SAI#A_RXC_USDHC#A_RESET_B' on Eval Borad.
             MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0    // NOTE: Not sure which SOM Pin it is, but it is
                                                                         //       used by Variscite. Leaving it as is.
         >;
