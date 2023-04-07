@@ -10,6 +10,11 @@
 / {
     model = "Hach r2101 based on VAR-SOM-MX8M-PLUS";
 
+    aliases {
+        rtc0 = &pcf8563_rtc;
+        rtc1 = &snvs_rtc;
+    };
+
     // Delete redundant Nodes.
     /delete-node/ gpio-keys;
     /delete-node/ gpio-leds;
@@ -191,7 +196,7 @@
     /delete-node/ ft5x06_ts;
 
     // NXP PCF8563 RTC module
-    rtc_pcf8563@51 {
+    pcf8563_rtc: pcf8563@51 {
         compatible = "nxp,pcf8563";
         reg = <0x51>;
 
