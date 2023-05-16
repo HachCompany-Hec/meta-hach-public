@@ -65,6 +65,10 @@ IMAGE_INSTALL += " \
     ldd \
     expect \
     gdbserver \
+    \
+    aziotd \
+    aziotctl \
+    aziot-keys \
 "
 
 #
