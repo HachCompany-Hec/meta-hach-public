@@ -451,8 +451,8 @@
             MX8MP_IOMUXC_GPIO1_IO01__GPIO1_IO01                 0x12            // Pin 75, LAMP_RDY_IRQ*
 
             // MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03                   0x12            // Pin  68, WIPER_STEP, NOTE: Can be used as either PWM_3 or GPIO
-            MX8MP_IOMUXC_SAI3_TXD__GPIO5_IO01                   0x12            // Pin  18, WIPER_PWR0
-            MX8MP_IOMUXC_SAI3_MCLK__GPIO5_IO02                  0x12            // Pin  20, WIPER_PWR1
+            MX8MP_IOMUXC_UART4_RXD__GPIO5_IO28                  0x12            // Pin 115, WIPER_PWR0
+            MX8MP_IOMUXC_UART4_TXD__GPIO5_IO29                  0x12            // Pin 171, WIPER_PWR1
             MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x12            // Pin  77, WIPER_EN*
             MX8MP_IOMUXC_NAND_DQS__GPIO3_IO14                   0x12            // Pin  79, WIPER_HOME
             MX8MP_IOMUXC_GPIO1_IO09__GPIO1_IO09                 0x12            // Pin 173, WIPER_DIR
@@ -503,14 +503,6 @@
             MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x140   // Pin 50
             MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x140   // Pin 51 (NOTE: Conflicting with IMAGE_DATA_RDY)
                                                                         //               ibsen spectrometer.
-        >;
-    };
-
-    // Un-used.
-    pinctrl_uart4: uart4grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40    // Pin 115, TP-60
-            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40    // Pin 171, TP-83
         >;
     };
 
