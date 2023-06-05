@@ -69,6 +69,9 @@ IMAGE_INSTALL += " \
     aziotd \
     aziotctl \
     aziot-keys \
+    \
+    tpm2-pkcs11-tools \
+    python3-tpm2-pytss \
 "
 
 #
