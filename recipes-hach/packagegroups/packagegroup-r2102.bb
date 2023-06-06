@@ -37,8 +37,8 @@ TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup
 
 # Docker support.
 #   NOTE: Keep python3 distutism dateutil and docutils. Must required for docker-compose to run on target. It depends on
-#         these 3 utils. Python3 >= 3.10 has deprecated default distutils and meta-virtulization does not add these by
-#         default. It's bug or miss from mainline meta-virtulization. So add them here to fix runtime issue for compose.
+#         these 3 utils. Python3 >= 3.10 has deprecated default distutils and meta-virtualization does not add these by
+#         default. It's bug or miss from mainline meta-virtualization. So add them here to fix runtime issue for compose.
 #
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
@@ -85,8 +85,8 @@ RDEPENDS:${PN} = " \
 # Compatible Machines.
 #
 # MACHINE:
-#   HACH            - r2101, r2102, r2103
+#   HACH            - r2101, r2102, r2103, r9861
 #   Variscite       - imx8mp-var-dart
 #   NXP/Freescale   - mx8-nxp-bsp
 #
-COMPATIBLE_MACHINE = "(r2101|r2102|r2103|imx8mp-var-dart|mx8-nxp-bsp)"
+COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861|imx8mp-var-dart|mx8-nxp-bsp)"

@@ -79,8 +79,8 @@ IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contai
 # Compatible Machines.
 #
 # MACHINE:
-#   HACH            - r2101, r2102, r2103
+#   HACH            - r2101, r2102, r2103, r9861
 #   Variscite       - imx8mp-var-dart
 #   NXP/Freescale   - mx8-nxp-bsp
 #
-COMPATIBLE_MACHINE = "(r2101|r2102|r2103|imx8mp-var-dart|mx8-nxp-bsp)"
+COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861|imx8mp-var-dart|mx8-nxp-bsp)"

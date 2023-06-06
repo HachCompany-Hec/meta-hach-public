@@ -21,4 +21,4 @@ SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
 "
 
-COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx7-nxp-bsp|mx8-nxp-bsp|r2101|r2102|r2103)"
+COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx7-nxp-bsp|mx8-nxp-bsp|r2101|r2102|r2103|r9861)"

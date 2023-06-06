@@ -11,3 +11,6 @@ IMAGE_INSTALL:append:r2102 = " packagegroup-r2102"
 
 # r2103 specific.
 IMAGE_INSTALL:append:r2103 = " packagegroup-r2103"
+
+# r9861 specific.
+IMAGE_INSTALL:append:r2103 = " packagegroup-r9861"
