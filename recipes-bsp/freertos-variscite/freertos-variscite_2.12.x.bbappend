@@ -190,4 +190,4 @@ do_install:r2103() {
     done
 }
 
-COMPATIBLE_MACHINE = "(r2101|r2102|r2103|imx8mp-var-dart)"
+COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861|imx8mp-var-dart)"
