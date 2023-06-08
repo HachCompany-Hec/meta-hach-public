@@ -5,8 +5,28 @@ LOCALVERSION:r2102 = "-r2102"
 LOCALVERSION:r2103 = "-r2103"
 LOCALVERSION:r9861 = "-r9861"
 
+# Use "imx8mp-var-dart" specific Kernel branch. Previously it was picking wrong version due to default MACHINE name.
+IMX8MP_BRANCH = "lf-5.15.y_var01"
+IMX8MP_BRANCH_REV = "ea8935a3f0aabb0a774c7ea7c58be529c15f2af0"
+IMX8MP_LINUX_VER = "5.15.71"
+
+SRCBRANCH:r2101 = "${IMX8MP_BRANCH}"
+SRCREV:r2101 = "${IMX8MP_BRANCH_REV}"
+LINUX_VERSION:r2101 = "${IMX8MP_LINUX_VER}"
+
+SRCBRANCH:r2102 = "${IMX8MP_BRANCH}"
+SRCREV:r2102 = "${IMX8MP_BRANCH_REV}"
+LINUX_VERSION:r2102 = "${IMX8MP_LINUX_VER}"
+
+SRCBRANCH:r2103 = "${IMX8MP_BRANCH}"
+SRCREV:r2103 = "${IMX8MP_BRANCH_REV}"
+LINUX_VERSION:r2103 = "${IMX8MP_LINUX_VER}"
+
+SRCBRANCH:r9861 = "${IMX8MP_BRANCH}"
+SRCREV:r9861 = "${IMX8MP_BRANCH_REV}"
+LINUX_VERSION:r9861 = "${IMX8MP_LINUX_VER}"
+
 # Prevent the use of in-tree defconfig
-KBUILD_DEFCONFIG:imx8mp-var-dart = ""
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
@@ -39,4 +59,4 @@ do_configure:append() {
 KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi"
 
 # Add HACH Machines to compatible list.
-COMPATIBLE_MACHINE = "(mx8-nxp-bsp|r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

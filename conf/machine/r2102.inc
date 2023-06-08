@@ -19,7 +19,9 @@ MACHINE_EXTRA_RRECOMMENDS:remove = " imx-m7-demos"
 # Default Variscite BSP definitions.
 KERNEL_DEVICETREE = " \
     freescale/imx8mp-var-som-symphony.dtb \
+    freescale/imx8mp-var-som-symphony-2nd-ov5640.dtb \
     freescale/imx8mp-var-som-symphony-m7.dtb \
+    freescale/imx8mp-var-som-symphony-2nd-ov5640-m7.dtb \
     freescale/imx8mp-var-som-symphony-basler-isp0.dtb \
 "
 

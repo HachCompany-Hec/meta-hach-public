@@ -5,11 +5,11 @@ inherit packagegroup
 
 # Add machine learning for certain SoCs
 ML_PKGS ?= ""
-#ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
+ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
+ML_PKGS:mx9-nxp-bsp = "packagegroup-var-ml"
 
-# Add security packages.
-SEC_PKGS ?= ""
-#SEC_PKGS:mx8-nxp-bsp = "packagegroup-var-security"
+# Add security packages
+SEC_PKGS = "packagegroup-var-security"
 
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
