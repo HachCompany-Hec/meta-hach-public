@@ -1,4 +1,4 @@
-FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/hach-machines-specific:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/hach-common:"
 
 SRC_URI:append:${MACHINE} = " \
     file://disable-serialgetty.sh \
