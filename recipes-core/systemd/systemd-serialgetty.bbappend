@@ -1,17 +1,14 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/hach-machines-specific:"
 
-
 SRC_URI:append:${MACHINE} = " \
     file://disable-serialgetty.sh \
     file://disable-serialgetty.service \
 "
 
-
 FILES:${PN}:append:${MACHINE} = " \
     ${systemd_unitdir}/system/* \
     ${sysconfdir}/systemd/system/* \
 "
-
 
 do_install:append:${MACHINE}() {
     install -d ${D}${systemd_unitdir}/system
