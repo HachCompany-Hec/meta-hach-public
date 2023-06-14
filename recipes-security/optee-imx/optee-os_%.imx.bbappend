@@ -1,0 +1,5 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+
+EXTRA_OEMAKE:append:${MACHINE} = " \
+    CFG_DDR_SIZE=${TEE_CFG_DDR_SIZE} \
+"

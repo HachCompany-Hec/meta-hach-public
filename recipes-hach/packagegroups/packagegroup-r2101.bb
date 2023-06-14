@@ -5,7 +5,7 @@ inherit packagegroup
 
 R2101_PKGS ?= ""
 R2101_PKGS:append:r2101 = " \
-    boost \
+    i2c-tools \
 "
 
 # Add depends lists, if any.

@@ -1,0 +1,14 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+
+EXTRA_OEMAKE:append:r2101 = " \
+    BL32_BASE=${TEE_LOAD_ADDR} \
+"
+EXTRA_OEMAKE:append:r2102 = " \
+    BL32_BASE=${TEE_LOAD_ADDR} \
+"
+EXTRA_OEMAKE:append:r2103 = " \
+    BL32_BASE=${TEE_LOAD_ADDR} \
+"
+EXTRA_OEMAKE:append:r9861 = " \
+    BL32_BASE=${TEE_LOAD_ADDR} \
+"
