@@ -456,6 +456,10 @@
             MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x12            // Pin  77, WIPER_EN*
             MX8MP_IOMUXC_NAND_DQS__GPIO3_IO14                   0x12            // Pin  79, WIPER_HOME
             MX8MP_IOMUXC_GPIO1_IO09__GPIO1_IO09                 0x12            // Pin 173, WIPER_DIR
+
+            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x12            // Pin 174, TPM_IRQ
+            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x12            // Pin 176, red LED
+            MX8MP_IOMUXC_UART1_RXD__GPIO5_IO22                  0x12            // Pin 175, "looks like a switch"
         >;
     };
 
