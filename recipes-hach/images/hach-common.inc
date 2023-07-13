@@ -65,14 +65,6 @@ IMAGE_INSTALL += " \
     ldd \
     expect \
     gdbserver \
-    \
-    aziotd \
-    aziotctl \
-    aziot-keys \
-    \
-    tpm2-pkcs11-tools \
-    python3-tpm2-pytss \
-    tpm2-openssl \
 "
 
 #
