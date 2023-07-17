@@ -6,6 +6,7 @@ inherit packagegroup
 R2103_PKGS ?= ""
 R2103_PKGS:append:r2103 = " \
     i2c-tools \
+    packagegroup-azure \
 "
 
 # Add depends lists, if any.
