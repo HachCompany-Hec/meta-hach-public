@@ -65,6 +65,8 @@ IMAGE_INSTALL += " \
     ldd \
     expect \
     gdbserver \
+    \
+    udev-extraconf \
 "
 
 #
