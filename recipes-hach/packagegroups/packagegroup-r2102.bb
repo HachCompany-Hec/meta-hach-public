@@ -68,6 +68,7 @@ R2102_PKGS:append = " \
     chrony \
     mosquitto \
     nginx \
+    swupdate-lua \
 "
 
 # Add depends lists, if any.
