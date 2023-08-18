@@ -1,19 +1,25 @@
 #!/bin/bash
 
-# Colors...
-CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m"; CM="\033[35;1m"; CC="\033[36;1m";
-CW="\033[37;1m"; CE="\033[0m"   ; LF="\n"; TB="\t";
+# Regular colors.
+readonly CK="\033[30;1m"; readonly CR="\033[31;1m"; readonly CG="\033[32;1m"; readonly CY="\033[33;1m";
+readonly CB="\033[34;1m"; readonly CM="\033[35;1m"; readonly CC="\033[36;1m"; readonly CW="\033[37;1m";
+readonly CE="\033[0m";    readonly LF="\n";         readonly TB="\t"
 
 # Green Color + Bold + Underline
-CGBUL="\e[32m\e[4m\e[1m";
+readonly CGBUL="\e[32m\e[4m\e[1m";
+
+# CC Color + Bold + Underline
+readonly CCBUL="\e[36m\e[4m\e[1m";
 
 # Yellow/Amber Color + Bold + Underline
-CYBUL="\e[33m\e[4m\e[1m";
+readonly CYBUL="\e[33m\e[4m\e[1m";
 
 # Red Color + Bold + Flashing
-CRBFL="\e[31m\e[1m\e[5m"
+readonly CRBFL="\e[31m\e[1m\e[5m"
 
 MACHINE_NAME=""
+BUILD_NUM=""
+PREMIRROR_URL=""
 
 #
 ## Banner
@@ -42,10 +48,13 @@ usage() {
     echo -e "${LF}"
     echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
     echo -e "${TB}${CB}Options:${CE}"
-    echo -e "${TB}${TB}-m [${CK}MACHINE_NAME${CE}]${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
-    echo -e "${TB}${TB}${TB}${TB}${TB}${CM}r2102${CE}: ${CK}HEC Platform${CE}"
-    echo -e "${TB}${TB}${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
-    echo -e "${TB}${TB}${TB}${TB}${TB}${CB}r9861${CE}: ${CK}Spectrum${CE}"
+    echo -e "${TB}${TB}-m [${CK}MACHINE_NAME${CE}]"
+    echo -e "${TB}${TB}${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
+    echo -e "${TB}${TB}${TB}${CM}r2102${CE}: ${CK}Platform${CE}"
+    echo -e "${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
+    echo -e "${TB}${TB}${TB}${CB}r9861${CE}: ${CK}Spectrum${CE}"
+    echo -e "${TB}${TB}-p [${CK}provide premirror URL${CE}]"
+    echo -e "${TB}${TB}-i [${CK}build version number${CE}]"
     echo -e ""
     echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
@@ -60,19 +69,29 @@ main(){
     while [ $# -gt 0 ]; do
         case $1 in
             -\?) usage ;;
-             -m) if [[ "$2" == "" ]]; then
-                     echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
-                     usage
-                 fi
-                 if [[ "$2" != "r2101" && "$2" != "r2102" && "$2" != "r2103" && "$2" != "r9861" ]]; then
-                    echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
-                 else
-                    MACHINE_NAME="$2"
-                    echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
-                 fi
-                 # Move past argument.
-                 shift
-                 ;;
+            -m) if [[ "$2" == "" ]]; then
+                    echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
+                    usage
+                fi
+                if [[ "$2" != "r2101" && "$2" != "r2102" && "$2" != "r2103" && "$2" != "r9861" ]]; then
+                echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
+                else
+                MACHINE_NAME="$2"
+                echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                fi
+                # Move past argument.
+                shift
+                ;;
+            -p) PREMIRROR_URL="$2"
+                shift
+                ;;
+            -i) if [[ "$2" == "" ]]; then
+                    echo -e "${CRBFL}ERROR: When using the \"-i\" option, a build version number is required.${CE}"
+                    usage
+                fi
+                BUILD_NUM="$2"
+                shift
+                ;;
               *) usage
                  return 1
         esac
@@ -121,6 +140,12 @@ main(){
                 machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
                 echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
             fi
+        fi
+
+        # Set up build number - if applicable
+        if [ -n "$BUILD_NUM" ]; then
+            echo -e " ${CW}IMAGE_BUILD_NUMBER${CE} = ${CYBUL}${BUILD_NUM}${CE}${LF}"
+            sed -e "s,IMAGE_BUILD_NUMBER =.*,IMAGE_BUILD_NUMBER = '$BUILD_NUM',g" -i conf/local.conf
         fi
     fi
 }
