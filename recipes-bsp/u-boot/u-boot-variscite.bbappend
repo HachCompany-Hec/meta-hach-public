@@ -19,6 +19,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 #
 SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
+    file://add_swupdate_test.diff \
 "
 
 SRCBRANCH:${MACHINE} = "lf_v2022.04_var02"
