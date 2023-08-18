@@ -1,0 +1,20 @@
+diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
+index 19e877cb5a..a9291242b5 100644
+--- a/include/configs/imx8mp_var_dart.h
++++ b/include/configs/imx8mp_var_dart.h
+@@ -186,7 +186,12 @@
+ 				"echo WARN: Cannot load the DT; " \
+ 			"fi; " \
+ 		"fi;\0" \
++		"swupdate_test=" \
++		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
++				"setenv ustate 2; saveenv; " \
++		"fi;\0" \
+ 	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
++		"run swupdate_test; " \
+ 		"run ramsize_check; " \
+ 		"mmc dev ${mmcdev}; " \
+ 		"if mmc rescan; then " \
+-- 
+2.34.1
+
