@@ -40,6 +40,7 @@ IMAGE_INSTALL += " \
     cpufrequtils \
     \
     htop \
+    iftop \
     \
     iperf3 \
     tcpdump \
