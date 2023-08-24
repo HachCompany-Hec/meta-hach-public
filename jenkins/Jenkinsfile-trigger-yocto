@@ -4,8 +4,8 @@ pipeline {
     }
 
     environment {
-        DOWNSTREAM_PROJECT="Yocto"
-        DOWNSTREAM_SCM_URL="ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest.git"
+        DOWNSTREAM_PROJECT = 'multibranch-pipepline-project-test1'
+        DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest.git'
     }
 
     stages {
@@ -13,15 +13,15 @@ pipeline {
             // Trigger build of yocto_manifest branch matching this branch
             steps {
                 script {
-                    def yoctoBranch
+                    //def yoctoBranch
                     dir('tmp') {
                         // Check for a branch in yocto_manifest matching this branch of meta-hach-public (env.BRANCH_NAME)
                         yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
                                                                     remote: env.DOWNSTREAM_SCM_URL,
-                                                                    credentialsId: 'b17fa885-a323-4530-ada0-132c84508fd0',
+                                                                    credentialsId: 'clehman',
                                                                     traits: [[$class: 'jenkins.plugins.git.traits.BranchDiscoveryTrait'],
                                                                              [$class: 'jenkins.plugins.git.traits.TagDiscoveryTrait']]],
-                                                           targets: [env.BRANCH_NAME, "develop"])
+                                                           targets: [env.BRANCH_NAME, 'develop'])
                         // We don't actually need the file contents - delete this dir after we get the branch name
                         deleteDir()
                     }
@@ -32,9 +32,11 @@ pipeline {
 
                     // We only want to schedule the docker build if it actually matches - develop is just a fallback so
                     // resolveScm doesn't fail
-                    if(yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
+                    if (yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
                         // Correctly handle forward slash in Jenkins job name
-                        build(job: "uca_${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), wait:false)
+                        print 'I would have called the project to start\n'
+                        sh 'env | sort'
+                        // build(job: "uca_${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), wait:false)
                     }
                 }
             }
