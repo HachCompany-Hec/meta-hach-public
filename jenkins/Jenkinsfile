@@ -5,7 +5,7 @@ pipeline {
     }
 
     environment {
-        DOWNSTREAM_PROJECT = 'Yocto/yocto_manifest_var-imx8mp'
+        DOWNSTREAM_PROJECT = 'Yocto-HEC/yocto_manifest_var-imx8mp'
         DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
     }
 
