@@ -455,7 +455,7 @@
 
             // MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin 21, IMAGE_AUX1, NOTE: Conflicting with UART_1 RTS.
 
-            //MX8MP_IOMUXC_ECSPI1_SS0__GPIO5_IO09                 0x12            // Pin 51, IMAGE_DATA_RDY, NOTE: Conflicting with UART_3 RTS.
+            MX8MP_IOMUXC_ECSPI1_SS0__GPIO5_IO09                 0x12            // Pin 51, IMAGE_DATA_RDY, NOTE: Conflicting with UART_3 RTS.
 
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin 25, IMAGE_AUX0
 
@@ -510,17 +510,6 @@
             MX8MP_IOMUXC_SAI2_TXFS__UART1_DCE_CTS               0x140   // Pin 24
             MX8MP_IOMUXC_SAI2_RXD0__UART1_DCE_RTS               0x140   // Pin 21 (NOTE: Conflicting with IMAGE_AUX1 of
                                                                         //               ibsen spectrometer.)
-        >;
-    };
-
-    // SC Probe interface - Downstream (r2101 act as SC controller to nitro probe)
-    pinctrl_uart3: uart3grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART3_RXD__UART3_DCE_RX                0x140   // Pin 44
-            MX8MP_IOMUXC_UART3_TXD__UART3_DCE_TX                0x140   // Pin 46
-            MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x140   // Pin 50
-            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x140   // Pin 51 (NOTE: Conflicting with IMAGE_DATA_RDY)
-                                                                        //               ibsen spectrometer.
         >;
     };
 
