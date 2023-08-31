@@ -5,7 +5,7 @@ pipeline {
     }
 
     environment {
-        DOWNSTREAM_PROJECT = 'Yocto-HEC/yocto_manifest_var-imx8mp'
+        DOWNSTREAM_PROJECT = 'yocto_manifest_var-imx8mp'
         DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
     }
 
@@ -34,15 +34,9 @@ pipeline {
                         deleteDir()
                     }
 
-                    // We only want to schedule the docker build if it actually matches - develop is just a fallback so
-                    // resolveScm doesn't fail
-                    //println "BN: ${env.BRANCH_NAME}"
-                    //println "jb: ${yoctoBranch}"
-                    //println "${env.DOWNSTREAM_PROJECT}/${yoctoBranch.GIT_BRANCH.replace('/', '%252F')}"
-
                     if (yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
                         // Correctly handle forward slash in Jenkins job name
-                        build(job: "${env.DOWNSTREAM_PROJECT}/${yoctoBranch.GIT_BRANCH.replace('/', '%252F')}", waitForStart: false, wait:false)
+                        build(job: "${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), waitForStart: false, wait:false)
                     }
                 }
             }
