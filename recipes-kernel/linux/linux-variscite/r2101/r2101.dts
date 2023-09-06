@@ -294,42 +294,6 @@
     status = "disabled";
 };
 
-//
-// sc Controller interface RS485
-//
-&uart1 {
-    pinctrl-names = "default";
-    pinctrl-0 = <&pinctrl_uart1>;
-    uart-has-rtscts;
-    rs485-rts-active-high;
-    rs485-rx-during-tx;
-    rs485-rts-delay = <1 1>;
-    linux,rs485-enabled-at-boot-time;
-    status = "okay";
-};
-
-//
-// sc Sensor interface RS485
-//
-&uart3 {
-    pinctrl-names = "default";
-    pinctrl-0 = <&pinctrl_uart3>;
-    uart-has-rtscts;
-    rs485-rts-active-high;
-    rs485-rx-during-tx;
-    rs485-rts-delay = <1 1>;
-    linux,rs485-enabled-at-boot-time;
-
-    // NOTE: Do we need it? Variscite has it added for BT use. We use for Nitro probe downstream communication.
-    //       Delete property for now and see if it works for RS485 on r2101.
-    //assigned-clocks = <&clk IMX8MP_CLK_UART3>;
-    /delete-property/ assigned-clocks;
-    //assigned-clock-parents = <&clk IMX8MP_SYS_PLL1_80M>;
-    /delete-property/ assigned-clock-parents;
-
-    status = "okay";
-};
-
 /* As Test Points TP60,83, Can be leverage as I2C_6 */
 &uart4 {
     pinctrl-names = "default";
@@ -453,9 +417,9 @@
 
             MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06                0x12            // Pin 84, SOM_TRIG_OUT
 
-            // MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin 21, IMAGE_AUX1, NOTE: Conflicting with UART_1 RTS.
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin 21, IMAGE_AUX1
 
-            //MX8MP_IOMUXC_ECSPI1_SS0__GPIO5_IO09                 0x12            // Pin 51, IMAGE_DATA_RDY, NOTE: Conflicting with UART_3 RTS.
+            MX8MP_IOMUXC_ECSPI1_SS0__GPIO5_IO09                 0x12            // Pin 51, IMAGE_DATA_RDY
 
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin 25, IMAGE_AUX0
 
@@ -510,17 +474,6 @@
             MX8MP_IOMUXC_SAI2_TXFS__UART1_DCE_CTS               0x140   // Pin 24
             MX8MP_IOMUXC_SAI2_RXD0__UART1_DCE_RTS               0x140   // Pin 21 (NOTE: Conflicting with IMAGE_AUX1 of
                                                                         //               ibsen spectrometer.)
-        >;
-    };
-
-    // SC Probe interface - Downstream (r2101 act as SC controller to nitro probe)
-    pinctrl_uart3: uart3grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART3_RXD__UART3_DCE_RX                0x140   // Pin 44
-            MX8MP_IOMUXC_UART3_TXD__UART3_DCE_TX                0x140   // Pin 46
-            MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x140   // Pin 50
-            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x140   // Pin 51 (NOTE: Conflicting with IMAGE_DATA_RDY)
-                                                                        //               ibsen spectrometer.
         >;
     };
 
