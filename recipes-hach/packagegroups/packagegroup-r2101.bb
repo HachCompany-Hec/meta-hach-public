@@ -4,9 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2101_PKGS ?= ""
-R2101_PKGS:append:r2101 = " \
-    i2c-tools \
-"
+#R2101_PKGS:append:r2101 = ""
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R2101_PKGS}"
