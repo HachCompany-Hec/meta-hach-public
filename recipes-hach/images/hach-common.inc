@@ -68,6 +68,9 @@ IMAGE_INSTALL += " \
     gdbserver \
     \
     udev-extraconf \
+    \
+    spitools \
+    i2c-tools \
 "
 
 #
