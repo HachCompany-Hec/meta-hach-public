@@ -107,5 +107,3 @@ LICENSE_FLAGS_ACCEPTED += "ftdi"
 # Bitbake command line variables to allow CI to control the build parameters.
 FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
-UI_BRANCH ?= "develop"
-UI_COMMIT ?= "${AUTOREV}"
