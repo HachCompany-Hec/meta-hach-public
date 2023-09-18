@@ -6,7 +6,6 @@ CW="\033[37;1m"; CE="\033[0m"; CGBUL="\e[32m\e[4m\e[1m"; CCBUL="\e[36m\e[4m\e[1m
 CRBFL="\e[31m\e[1m\e[5m"; LF="\n"; TB="\t";
 
 MACHINE_NAME=""
-BUILD_NUM=""
 PREMIRROR_URL=""
 
 #
@@ -42,7 +41,6 @@ usage() {
     echo -e "${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
     echo -e "${TB}${TB}${TB}${CB}r9861${CE}: ${CK}Spectrum${CE}"
     echo -e "${TB}${TB}-p [${CK}provide premirror URL${CE}]"
-    echo -e "${TB}${TB}-i [${CK}build version number${CE}]"
     echo -e ""
     echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
@@ -71,13 +69,6 @@ main(){
                 shift
                 ;;
             -p) PREMIRROR_URL="$2"
-                shift
-                ;;
-            -i) if [[ "$2" == "" ]]; then
-                    echo -e "${CRBFL}ERROR: When using the \"-i\" option, a build version number is required.${CE}"
-                    usage
-                fi
-                BUILD_NUM="$2"
                 shift
                 ;;
               *) usage
@@ -128,12 +119,6 @@ main(){
                 machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
                 echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
             fi
-        fi
-
-        # Set up build number - if applicable
-        if [ -n "$BUILD_NUM" ]; then
-            echo -e " ${CW}IMAGE_BUILD_NUMBER${CE} = ${CYBUL}${BUILD_NUM}${CE}${LF}"
-            sed -e "s,IMAGE_BUILD_NUMBER =.*,IMAGE_BUILD_NUMBER = '$BUILD_NUM',g" -i conf/local.conf
         fi
     fi
 }
