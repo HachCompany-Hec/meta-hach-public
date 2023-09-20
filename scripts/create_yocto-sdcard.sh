@@ -118,7 +118,7 @@ echo "================================================"
 
 help() {
 	bn=`basename $0`
-	echo " Usage: MACHINE=<r2101|r2102|r21-3|r9861> $bn <options> device_node"
+    echo " Usage: MACHINE=<r2101|r2102|r2103|r9861> $bn <options> device_node"
 	echo
 	echo " options:"
 	echo " -h                display this Help message"
