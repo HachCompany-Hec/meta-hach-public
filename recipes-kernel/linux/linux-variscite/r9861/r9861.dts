@@ -8,5 +8,5 @@
 #include "r2102.dtsi"
 
 / {
-    model = "Hach r9861 platform.";
+    model = "Hach r9861 Spectrophotometer.";
 };
