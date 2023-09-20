@@ -8,5 +8,5 @@
 #include "r2102.dtsi"
 
 / {
-    model = "Hach r2101 platform.";
+    model = "Hach r2101 sensor.";
 };
