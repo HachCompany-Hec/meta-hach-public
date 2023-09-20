@@ -1,20 +1,23 @@
-diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 19e877cb5a..a9291242b5 100644
---- a/include/configs/imx8mp_var_dart.h
-+++ b/include/configs/imx8mp_var_dart.h
-@@ -186,7 +186,12 @@
- 				"echo WARN: Cannot load the DT; " \
- 			"fi; " \
+diff --git a/include/configs/imx93_var_som.h b/include/configs/imx93_var_som.h
+index fffeaa5c48..3aedfd7790 100644
+--- a/include/configs/imx93_var_som.h
++++ b/include/configs/imx93_var_som.h
+@@ -117,6 +117,10 @@
+ 				"fi; " \
+ 			"fi;" \
  		"fi;\0" \
-+		"swupdate_test=" \
-+		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
-+				"setenv ustate 2; saveenv; " \
-+		"fi;\0" \
++    "swupdate_test=" \
++        "if test -n \"${ustate}\" -a ${ustate} = 1; then " \
++            "setenv ustate 2; saveenv; " \
++        "fi;\0" \
+ 	"netargs=setenv bootargs ${jh_clk} console=${console} " \
+ 		"root=/dev/nfs " \
+ 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
+@@ -149,6 +153,7 @@
+ 			"fi;" \
+ 		"fi;\0" \
  	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
-+		"run swupdate_test; " \
- 		"run ramsize_check; " \
- 		"mmc dev ${mmcdev}; " \
- 		"if mmc rescan; then " \
--- 
-2.34.1
-
++        "run swupdate_test; " \
+ 		"mmc dev ${mmcdev}; if mmc rescan; then " \
+ 		   "if run loadbootscript; then " \
+ 			   "run bootscript; " \

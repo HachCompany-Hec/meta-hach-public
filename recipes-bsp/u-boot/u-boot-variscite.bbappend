@@ -23,7 +23,7 @@ SRC_URI += "\
 "
 
 SRCBRANCH:${MACHINE} = "lf_v2022.04_var02"
-SRCREV:${MACHINE} = "c075ac258be433eb7db4384298ca21cbea9959e8"
+SRCREV:${MACHINE} = "e79288da3ae864dd6a05e7ed84f6f600f1d8cd97"
 UBOOT_INITIAL_ENV_DEVICE:${MACHINE} = "sd"
 
 COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx7-nxp-bsp|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

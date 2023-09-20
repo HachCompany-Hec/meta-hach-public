@@ -7,11 +7,6 @@ LICENSE = "MIT"
 
 inherit core-image
 
-CORE_IMAGE_BASE_INSTALL:append:mx8-nxp-bsp = " \
-    kernel-modules \
-    kernel-module-imx-gpu-viv \
-"
-
 CORE_IMAGE_EXTRA_INSTALL += " \
     \
     packagegroup-r2102 \

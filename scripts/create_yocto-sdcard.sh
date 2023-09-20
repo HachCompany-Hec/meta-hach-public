@@ -118,7 +118,7 @@ echo "================================================"
 
 help() {
 	bn=`basename $0`
-	echo " Usage: MACHINE=<var-som-mx6|imx6ul-var-dart|imx7-var-som|imx8mq-var-dart|imx8mm-var-dart|imx8qxp-var-som|imx8qxpb0-var-som|imx8qm-var-som|imx8mn-var-som|imx8mp-var-dart|imx93-var-som|r2101|r2102|r21-3|r9861> $bn <options> device_node"
+	echo " Usage: MACHINE=<r2101|r2102|r21-3|r9861> $bn <options> device_node"
 	echo
 	echo " options:"
 	echo " -h                display this Help message"
@@ -186,16 +186,16 @@ case $MACHINE in
 		SD_BLOCK_DEV=mmcblk1
 		;;
 	"r2101")
-		IMXBOOT_TARGET=flash_evk
+		IMXBOOT_TARGET=flash_singleboot
 		;;
 	"r2102")
-		IMXBOOT_TARGET=flash_evk
+		IMXBOOT_TARGET=flash_singleboot
 		;;
 	"r2103")
-		IMXBOOT_TARGET=flash_evk
+		IMXBOOT_TARGET=flash_singleboot
 		;;
 	"r9861")
-		IMXBOOT_TARGET=flash_evk
+		IMXBOOT_TARGET=flash_singleboot
 		;;
 	*)
 		help

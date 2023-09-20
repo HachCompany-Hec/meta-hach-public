@@ -2,20 +2,11 @@
 /*
  * Copyright 2019 NXP
  * Copyright 2020-2021 Variscite Ltd.
- * Hach r2103 custom device tree.
+ * Hach r2102 device tree.
  */
 
 #include "r2102.dtsi"
 
 / {
-    model = "Hach r2103 controller.";
+    model = "Hach r2103 platform.";
 };
-
-//
-// Example...
-//
-// &pwm1 {
-//     pinctrl-names = "default";
-//     pinctrl-0 = <&pinctrl_pwm1>;
-//     status = "okay";
-// };

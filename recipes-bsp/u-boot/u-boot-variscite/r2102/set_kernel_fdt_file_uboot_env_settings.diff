@@ -1,13 +1,13 @@
-diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 85b4eb6100..afa49a35a6 100644
---- a/include/configs/imx8mp_var_dart.h
-+++ b/include/configs/imx8mp_var_dart.h
-@@ -124,7 +124,7 @@
+diff --git a/include/configs/imx93_var_som.h b/include/configs/imx93_var_som.h
+index fffeaa5c48..cd59a01f4d 100644
+--- a/include/configs/imx93_var_som.h
++++ b/include/configs/imx93_var_som.h
+@@ -90,7 +90,7 @@
+ 		"unzip ${img_addr} ${loadaddr}\0" \
  	"findfdt=" \
  		"if test $fdt_file = undefined; then " \
- 			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
--				"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
-+				"setenv fdt_file r2102.dtb; " \
- 			"else " \
- 				"if test $carrier_rev = legacy; then " \
- 					"setenv fdt_file imx8mp-var-dart-dt8mcustomboard-legacy.dtb;" \
+-			"setenv fdt_file "CONFIG_DEFAULT_FDT_FILE"; " \
++			"setenv fdt_file r2102.dtb; " \
+ 		"fi; " \
+ 		"echo fdt_file=${fdt_file};\0" \
+ 	"loadfdt=run findfdt;load mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${bootdir}/${fdt_file}\0" \
