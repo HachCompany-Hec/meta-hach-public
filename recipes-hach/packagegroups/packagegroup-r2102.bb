@@ -5,7 +5,6 @@ inherit packagegroup
 
 # Add machine learning for certain SoCs
 ML_PKGS ?= ""
-ML_PKGS:mx8-nxp-bsp = "packagegroup-var-ml"
 ML_PKGS:mx9-nxp-bsp = "packagegroup-var-ml"
 
 # Add security packages
@@ -13,10 +12,6 @@ SEC_PKGS = "packagegroup-var-security"
 
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
-USE_GPU_TOOLS:append:mx8-nxp-bsp = "\
-    packagegroup-fsl-tools-gpu \
-    packagegroup-fsl-tools-gpu-external \
-"
 
 # Support for GStreamer.
 USE_GSTREAMER_TOOLS ?= ""
@@ -92,4 +87,4 @@ RDEPENDS:${PN} = " \
 #   Variscite       - imx8mp-var-dart
 #   NXP/Freescale   - mx8-nxp-bsp
 #
-COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861|imx8mp-var-dart|mx8-nxp-bsp)"
+COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

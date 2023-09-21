@@ -5,8 +5,8 @@ pipeline {
     }
 
     environment {
-        DOWNSTREAM_PROJECT = 'yocto_manifest_var-imx8mp'
-        DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
+        DOWNSTREAM_PROJECT = 'yocto_manifest_var-imx93'
+        DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx93.git'
     }
 
     stages {
@@ -14,11 +14,8 @@ pipeline {
             // Trigger build of yocto_manifest branch matching this branch
             steps {
                 script {
-                    if (env.BRANCH_NAME == "var") {
-                        env.BRANCH_NAME = "develop"
-                    }
                     dir('tmp') {
-                        // Check for a branch in yocto_manifest matching this branch of meta-hach-public (env.BRANCH_NAME)
+                        // Check for a branch in yocto_manifest matching this branch.
                         yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
                                                                     remote: env.DOWNSTREAM_SCM_URL,
                                                                     credentialsId: 'Common_HEC_Key',

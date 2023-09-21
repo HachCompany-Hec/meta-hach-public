@@ -8,7 +8,7 @@ SRCREV:${MACHINE} = "ea8935a3f0aabb0a774c7ea7c58be529c15f2af0"
 LINUX_VERSION:${MACHINE} = "5.15.71"
 
 # Prevent the use of in-tree defconfig
-KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
+KBUILD_DEFCONFIG:mx9-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
 BASE_DEVICETREE ?= "r2102.dtsi"
@@ -37,4 +37,4 @@ do_configure:append() {
 KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi"
 
 # Add HACH Machines to compatible list.
-COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
