@@ -137,7 +137,7 @@
         status = "okay";
     };
 
-    // Flash board - SPI CS line.
+    // Photo-diode board - SPI CS line.
     spidev@3 {
         compatible = "var,spidev";
         reg = <3>;
@@ -448,7 +448,7 @@
             MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x12            // Spectrometer, CS0 - Pin 39
             MX8MP_IOMUXC_GPIO1_IO15__GPIO1_IO15                 0x12            // Spectrometer, CS1 - Pin 29
             MX8MP_IOMUXC_GPIO1_IO13__GPIO1_IO13                 0x12            // Infineon TPM, CS2 - Pin 70
-            MX8MP_IOMUXC_SAI1_RXD6__GPIO4_IO08                  0x12            // Flash Board,  CS3 - Pin 71
+            MX8MP_IOMUXC_SAI1_RXD6__GPIO4_IO08                  0x12            // Photo-Diode Board,  CS3 - Pin 71
         >;
     };
 
