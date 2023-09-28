@@ -147,7 +147,7 @@
 };
 
 //
-// To/From NITRO Lamp.
+// To/From Flashlamp & Photo Diode boards.
 //
 &i2c3 {
     clock-frequency = <400000>;
@@ -193,11 +193,10 @@
         compatible = "nxp,pcf8563";
         reg = <0x51>;
 
-        // NOTE: This GPIO1_23 is conflicting with ETH0. Do not activate IRQ on RTC.
-        //pinctrl-names = "default";
-        //pinctrl-0 = <&pinctrl_rtcIrq>;
-        //interrupt-parent = <&gpio1>;
-        //interrupts = <23 IRQ_TYPE_LEVEL_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_rtcIrq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <10 IRQ_TYPE_LEVEL_LOW>;
 
         status = "okay";
     };
@@ -214,12 +213,6 @@
 // Share with UART_4 and I2C_6
 //
 &i2c6 {
-    clock-frequency = <400000>;
-    pinctrl-names = "default", "gpio";
-    pinctrl-0 = <&pinctrl_i2c6>;
-    pinctrl-1 = <&pinctrl_i2c6_gpio>;
-    scl-gpios = <&gpio5 28 GPIO_ACTIVE_HIGH>;
-    sda-gpios = <&gpio5 29 GPIO_ACTIVE_HIGH>;
     status = "disabled";
 };
 
@@ -291,6 +284,16 @@
 };
 &pcie_phy {
     ext_osc = <1>;
+    status = "disabled";
+};
+
+/* Disable since this is re-purposed as Test Pins & spectrometer's AUX pins inputs. */
+&uart1 {
+    status = "disabled";
+};
+
+/* BT (...Current SOM is non-wireless), Re-purposed Pins for other functions. */
+&uart3 {
     status = "disabled";
 };
 
@@ -387,7 +390,7 @@
     status = "okay";
 };
 
-// Wiper Step.
+// Shutter Step (SHUTTER_STEP)
 &pwm3 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm3>;
@@ -400,6 +403,56 @@
 
     pinctrl_hog: hoggrp {
         fsl,pins = <
+            MX8MP_IOMUXC_SAI3_TXD__GPIO5_IO01                   0x12            // PIN  18, EPROM_WP (May not work,
+                                                                                //                    Conflicting with fix Audio line from SOM)
+            MX8MP_IOMUXC_SAI3_MCLK__GPIO5_IO02                  0x12            // Pin  20, TP83 (May not work,
+                                                                                //                Conflicting with fix Audio line from SOM)
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x12            // Pin  22, TP14
+            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  23, TP94
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x12            // Pin  24, TP04
+            MX8MP_IOMUXC_UART3_RXD__GPIO5_IO26                  0x12            // Pin  44, TP07
+            MX8MP_IOMUXC_UART3_TXD__GPIO5_IO27                  0x12            // Pin  46, TP08
+            MX8MP_IOMUXC_ECSPI1_MISO__GPIO5_IO08                0x12            // Pin  50, TP13
+            MX8MP_IOMUXC_SAI1_RXD7__GPIO4_IO09                  0x12            // Pin  54, TP60
+            MX8MP_IOMUXC_ENET_TXC__GPIO1_IO23                   0x12            // Pin  58, TP17
+            MX8MP_IOMUXC_ENET_MDC__GPIO1_IO16                   0x12            // Pin  74, TP06
+                                                                                // Pin  94, TP73 (USB1_ID: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 100, TP18 (PCIE_REF_CLK_N: Conflicting Pin, Can't use as GPIO)
+
+                                                                                // Pin 102, TP20 (PCIE_REF_CLK_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 106, TP21 (USB1_VBUS: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 114, TP22 (USB1_D_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 116, TP23 (USB1_D_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 128, TP25 (PCIE_TXN_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 130, TP26 (PCIE_TXN_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 134, TP27 (PCIE_RXN_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 136, TP28 (PCIE_RXN_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 140, TP29 (USB2_RX_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 142, TP30 (USB2_RX_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 146, TP31 (HDMI_TX1_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 148, TP32 (HDMI_TX1_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 150, TP33 (HDMI_TXC_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 152, TP34 (HDMI_TXC_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 154, TP35 (HDMI I2C6_SDA: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 156, TP36 (HDMI I2C6_SDL: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 160, TP37 (LVDS0_D1_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 162, TP38 (LVDS0_D1_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 164, TP39 (LVDS0_D2_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 168, TP40 (LVDS0_D2_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 170, TP42 (LVDS0_CLK_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 172, TP43 (LVDS0_CLK_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 180, TP47 (LVDS1_CLK_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 182, TP48 (LVDS1_CLK_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 184, TP49 (LVDS1_D0_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 186, TP50 (LVDS1_D0_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 188, TP51 (LVDS1_D1_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 190, TP52 (LVDS1_D1_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 192, TP53 (LVDS1_D2_N: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 194, TP54 (LVDS1_D2_P: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 196, TP44 (AC_HPOUTFB: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 198, TP45 (AC_HPLOUT: Conflicting Pin, Can't use as GPIO)
+                                                                                // Pin 200, TP84 (AC_HPROUT: Conflicting Pin, Can't use as GPIO)
+
             MX8MP_IOMUXC_UART1_TXD__GPIO5_IO23                  0x12            // Pin 124, BRD_ID0
             MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05                 0x12            // Pin  72, BRD_ID1
             MX8MP_IOMUXC_ECSPI1_MOSI__GPIO5_IO07                0x12            // Pin  52, BRD_ID2
@@ -408,25 +461,27 @@
             MX8MP_IOMUXC_SAI3_RXD__GPIO4_IO30                   0x12            // LED_D2
             MX8MP_IOMUXC_SAI3_TXC__GPIO5_IO00                   0x12            // Switch_S1
 
-            MX8MP_IOMUXC_GPIO1_IO00__GPIO1_IO00                 0x12            // SC_PROBE_PWR
+            MX8MP_IOMUXC_GPIO1_IO00__GPIO1_IO00                 0x12            // Pin  40, ADC_TEMP_RDY
+            MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, PD_BD_LED
 
-            MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, SHUTTER_HOME
-            MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12            // Pin 86, SHUTTER_EN*
-            MX8MP_IOMUXC_GPIO1_IO07__GPIO1_IO07                 0x12            // Pin 82, SHUTTER_DIR
-            // MX8MP_IOMUXC_SPDIF_EXT_CLK__GPIO5_IO05              0x12            // Pin 17, SHUTTER_STEP, NOTE: Can be used as either PWM_1 or GPIO
+            MX8MP_IOMUXC_SAI1_TXD2__GPIO4_IO14                  0x12            // Pin  56, SHUTTER2_HOME_BAR
+            MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12            // Pin  86, SHUTTER2_EN_BAR
+            MX8MP_IOMUXC_GPIO1_IO07__GPIO1_IO07                 0x12            // Pin  82, SHUTTER2_DIR
+            //MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03                   0x12            // Pin  68, SHUTTER_STEP (NOTE: Default use as PWM_3, Convert to GPIO if not using it as PWM_3
+            MX8MP_IOMUXC_SAI1_TXD5__GPIO4_IO17                  0x12            // Pin  96, SHUTTER_STEP (...as Feedback to SOM as GPIO)
 
             MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06                0x12            // Pin 84, SOM_TRIG_OUT
 
-            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin 21, IMAGE_AUX1
+            MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin 25, IMAGE_AUX0
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin 21, SPCTR_AUX1
 
             MX8MP_IOMUXC_ECSPI1_SS0__GPIO5_IO09                 0x12            // Pin 51, IMAGE_DATA_RDY
-
-            MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin 25, IMAGE_AUX0
 
             MX8MP_IOMUXC_ECSPI1_SCLK__GPIO5_IO06                0x12            // Pin 53, IMAGE_RESET
 
             MX8MP_IOMUXC_GPIO1_IO01__GPIO1_IO01                 0x12            // Pin 75, LAMP_RDY_IRQ*
 
+            MX8MP_IOMUXC_SAI1_RXD4__GPIO4_IO06                  0x12            // Pin 122, WIPER_ENCODER_A
             // MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03                   0x12            // Pin  68, WIPER_STEP, NOTE: Can be used as either PWM_3 or GPIO
             MX8MP_IOMUXC_UART4_RXD__GPIO5_IO28                  0x12            // Pin 115, WIPER_PWR0
             MX8MP_IOMUXC_UART4_TXD__GPIO5_IO29                  0x12            // Pin 171, WIPER_PWR1
@@ -434,8 +489,8 @@
             MX8MP_IOMUXC_NAND_DQS__GPIO3_IO14                   0x12            // Pin  79, WIPER_HOME
             MX8MP_IOMUXC_GPIO1_IO09__GPIO1_IO09                 0x12            // Pin 173, WIPER_DIR
 
-            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x12            // Pin 174, TPM_IRQ
-            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x12            // Pin 176, red LED
+            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x12            // Pin 174, TPM_IRQ*
+            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x12            // Pin 176, FIRMWARE_DEBUG_LED
             MX8MP_IOMUXC_UART1_RXD__GPIO5_IO22                  0x12            // Pin 175, "looks like a switch"
         >;
     };
@@ -460,38 +515,13 @@
     };
 
     // RTC_IRQ*
-//     pinctrl_rtcIrq: rtcIrq {
-//         fsl,pins = <
-//             MX8MP_IOMUXC_ENET_TXC__GPIO1_IO23                   0x1c0
-//         >;
-//     };
-
-    // SC Controller Interface - Upstream (r2101 as sensor to sc controller)
-    pinctrl_uart1: uart1grp {
+    pinctrl_rtcIrq: rtcIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__UART1_DCE_RX                 0x140   // Pin 22
-            MX8MP_IOMUXC_SAI2_RXFS__UART1_DCE_TX                0x140   // Pin 23
-            MX8MP_IOMUXC_SAI2_TXFS__UART1_DCE_CTS               0x140   // Pin 24
-            MX8MP_IOMUXC_SAI2_RXD0__UART1_DCE_RTS               0x140   // Pin 21 (NOTE: Conflicting with IMAGE_AUX1 of
-                                                                        //               ibsen spectrometer.)
+            MX8MP_IOMUXC_SAI1_TXFS__GPIO4_IO10                  0x1c0
         >;
     };
 
-    // I2C_6, shared with UART_4
-    pinctrl_i2c6: i2c6grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__I2C6_SCL                    0x400001c2
-            MX8MP_IOMUXC_UART4_TXD__I2C6_SDA                    0x400001c2
-        >;
-    };
-    pinctrl_i2c6_gpio: i2c6gpiogrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__GPIO5_IO28                  0x1c2
-            MX8MP_IOMUXC_UART4_TXD__GPIO5_IO29                  0x1c2
-        >;
-    };
-
-    //
+    // SHUTTER_STEP
     pinctrl_pwm3: pwm3grp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
