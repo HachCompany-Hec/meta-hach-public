@@ -613,7 +613,7 @@
             // Wiper control.
             MX8MP_IOMUXC_SAI1_RXD4__GPIO4_IO06                  0x12            // Pin 122, WIPER_ENCODER_A
             MX8MP_IOMUXC_SAI1_RXD6__GPIO4_IO08                  0x12            // Pin  71, WIPER_OVERCURRENT_BAR
-            MX8MP_IOMUXC_SAI1_RXD5__GPIO4_IO07                  0x12            // Pin  81, WIPER_ENCODR_B
+            MX8MP_IOMUXC_SAI1_RXD5__GPIO4_IO07                  0x12            // Pin  81, WIPER_ENCODER_B
 
             MX8MP_IOMUXC_UART4_RXD__GPIO5_IO28                  0x12            // Pin 115, TP97
             MX8MP_IOMUXC_GPIO1_IO03__GPIO1_IO03                 0x12            // Pin 117, USB2_HOST Control Line
