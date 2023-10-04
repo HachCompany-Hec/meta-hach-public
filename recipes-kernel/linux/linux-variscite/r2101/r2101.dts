@@ -186,20 +186,20 @@
     };
     ads1015_i16_fb@48 {
         compatible = "ti,ads1015";
-        reg = <48>;
+        reg = <0x48>;
         status = "okay";
     };
     ads1015_i15_fb@49 {
         compatible = "ti,ads1015";
-        reg = <49>;
+        reg = <0x49>;
         status = "okay";
     };
     /* Flash Board Devices - END */
 
     /* Photo Diode Board Devices - START */
-    ads1115_u12_pd@4A {
+    ads1115_u12_pd@4a {
         compatible = "ti,ads1115";
-        reg = <4A>;
+        reg = <0x4a>;
 
         //         pinctrl-names = "default";
         //         pinctrl-0 = <&pinctrl_ads1115_u12_pd_Irq>;
@@ -208,9 +208,9 @@
 
         status = "okay";
     };
-    ads1115_u22_pd@4B {
+    ads1115_u22_pd@4b{
         compatible = "ti,ads1115";
-        reg = <4B>;
+        reg = <0x4b>;
 
         //         pinctrl-names = "default";
         //         pinctrl-0 = <&pinctrl_ads1115_u22_pd_Irq>;
@@ -281,7 +281,7 @@
     // ADS1115 4 channel ADC  (Main Board)
     ads1115@4a {
         compatible = "ti,ads1115";
-        reg = <4a>;
+        reg = <0x4a>;
 
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_adc1115_Irq>;
@@ -477,7 +477,7 @@
 &pwm2 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm2_wiper_rev>;
-    status = okay;
+    status = "okay";
 };
 &pwm3 {
     pinctrl-names = "default";
