@@ -27,7 +27,6 @@ SRC_URI += "\
     file://${BASE_DEVICETREE} \
 "
 
-
 do_configure:append() {
     # For arm64 bit freescale/NXP devices
     cp ${WORKDIR}/${BASE_DEVICETREE}   ${S}/arch/arm64/boot/dts/freescale
