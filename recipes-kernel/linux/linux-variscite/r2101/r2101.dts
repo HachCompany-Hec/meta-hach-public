@@ -173,6 +173,9 @@
     /delete-node/ pca9534;
 
     // ov5640_mipi0
+    &ov5640_mipi0 {
+        status ="disabled";
+    };
     /delete-node/ ov5640_mipi0;
 
     /* Flash Board Devices - START */
@@ -504,7 +507,7 @@
             MX8MP_IOMUXC_SAI1_RXD7__GPIO4_IO09                  0x12            // Pin  54, TP60
             MX8MP_IOMUXC_SAI1_TXC__GPIO4_IO11                   0x12            // Pin  57, TP74
             MX8MP_IOMUXC_ENET_TXC__GPIO1_IO23                   0x12            // Pin  58, TP17
-            MX8MP_IOMUXC_ENET_MDC__GPIO1_IO16                   0x12            // Pin  74, TP06
+                                                                                // Pin  74, TP06 (ENET_QOS_MDC: Conflicting with main Ethernet on SOM)
                                                                                 // Pin  91, TP56 (USB1_RX_N: Conflicting Pin, Can't use as GPIO)
                                                                                 // Pin  93, TP57 (USB1_RX_P: Conflicting Pin, Can't use as GPIO)
                                                                                 // Pin  94, TP73 (USB1_ID: Conflicting Pin, Can't use as GPIO)
@@ -706,6 +709,32 @@
             MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
             MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
             MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
+        >;
+    };
+
+    pinctrl_i2c3: i2c3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA                     0x400001c2
+        >;
+    };
+    pinctrl_i2c3_gpio: i2c3gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18                   0x1c2
+            MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19                   0x1c2
+        >;
+    };
+
+    pinctrl_i2c4: i2c4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2
+        >;
+    };
+    pinctrl_i2c4_gpio: i2c4gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2
+            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2
         >;
     };
 };
