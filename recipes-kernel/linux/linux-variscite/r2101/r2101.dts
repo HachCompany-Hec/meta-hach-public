@@ -173,9 +173,6 @@
     /delete-node/ pca9534;
 
     // ov5640_mipi0
-    &ov5640_mipi0 {
-        status ="disabled";
-    };
     /delete-node/ ov5640_mipi0;
 
     /* Flash Board Devices - START */
