@@ -292,9 +292,9 @@
     };
 
     // EEPROM (Main Board)
-    at24c04c@50 {
+    at24c04c@54 {
         compatible = "atmel,24c04";
-        reg = <0x50>;
+        reg = <0x54>;
         status = "okay";
     };
 
