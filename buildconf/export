@@ -6,7 +6,7 @@ CW="\033[37;1m"; CE="\033[0m"; CGBUL="\e[32m\e[4m\e[1m"; CCBUL="\e[36m\e[4m\e[1m
 CRBFL="\e[31m\e[1m\e[5m"; LF="\n"; TB="\t";
 
 MACHINE_NAME=""
-PREMIRROR_URL=""
+PREMIRROR_URL="http://caisson1.hach.ewqg.com:8080"
 
 #
 ## Banner
@@ -55,20 +55,20 @@ main(){
     while [ $# -gt 0 ]; do
         case $1 in
             -\?) usage ;;
+            -p) PREMIRROR_URL="$2"
+            shift
+            ;;
             -m) if [[ "$2" == "" ]]; then
-                    echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
-                    usage
+                        echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
+                        usage
                 fi
                 if [[ "$2" != "r2101" && "$2" != "r2102" && "$2" != "r2103" && "$2" != "r9861" ]]; then
-                echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
+                    echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
                 else
-                MACHINE_NAME="$2"
-                echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                    MACHINE_NAME="$2"
+                    echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
                 fi
                 # Move past argument.
-                shift
-                ;;
-            -p) PREMIRROR_URL="$2"
                 shift
                 ;;
               *) usage
@@ -102,7 +102,8 @@ main(){
         if [ $FIRST_TIME -eq 1 ]; then
             mkdir -p conf
             cp ../sources/meta-hach-public/buildconf/*.conf conf/
-            sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
+            sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME'," -i conf/local.conf
+            sed -e "s,SOURCE_MIRROR_URL.*,SOURCE_MIRROR_URL = \"$PREMIRROR_URL\"," -i conf/local.conf
             sync
             local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
             echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
@@ -116,6 +117,8 @@ main(){
             if [ "$MACHINE_NAME" != "$machineName" ]; then
                 sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
                 sync
+
+                # Re-read changed machine name.
                 machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
                 echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
             fi
