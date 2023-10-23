@@ -321,12 +321,15 @@
     status = "disabled";
 };
 
-/* Audio */
+/*
+ * Audio Codec (SoM) and tied with SAI_3 lines, Fixed for SoM with AC (Audio Codec) Part number. IF NO AC part selected
+ * then SAI_3 pins can be used as GPIO.
+*/
 &wm8904{
     status = "okay";
 };
 &sai3{
-    status = "disabled";
+    status = "okay";
 };
 
 /* Display - HDMI, LVDS etc. */
@@ -491,9 +494,9 @@
 
     pinctrl_hog: hoggrp {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI3_TXD__GPIO5_IO01                   0x12            // PIN  18, EPROM_WP (May not work,
+                                                                                // PIN  18, EPROM_WP (May not work,
                                                                                 //                    Conflicting with fix Audio line from SOM)
-            MX8MP_IOMUXC_SAI3_MCLK__GPIO5_IO02                  0x12            // Pin  20, TP83 (May not work,
+                                                                                // Pin  20, TP83 (May not work,
                                                                                 //                Conflicting with fix Audio line from SOM)
             MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x12            // Pin  22, TP14
             MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  23, TP94
