@@ -65,8 +65,6 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
-    \
-    packagegroup-azure \
 "
 
 # Add depends lists, if any.
