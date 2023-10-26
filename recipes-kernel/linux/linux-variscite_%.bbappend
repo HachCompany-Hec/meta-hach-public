@@ -18,8 +18,28 @@ CUSTOM_DEVICETREE:${MACHINE} = "${MACHINE}.dts"
 SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
-    file://${CUSTOM_DEVICETREE} \
-    file://${BASE_DEVICETREE} \
+"
+
+# Using variables in SRC_URI - like BASE_DEVICETREE - will break SRCPV which is used in the parent recipe.
+# Hence the machine specific SRC_URIs below.
+SRC_URI:append:r2101 = "\
+    file://r2102.dtsi \
+    file://r2101.dts \
+"
+
+SRC_URI:append:r2102 = "\
+    file://r2102.dtsi \
+    file://r2102.dts \
+"
+
+SRC_URI:append:r2103 = "\
+    file://r2102.dtsi \
+    file://r2103.dts \
+"
+
+SRC_URI:append:r9861 = "\
+    file://r2102.dtsi \
+    file://r9861.dts \
 "
 
 do_configure:append() {
