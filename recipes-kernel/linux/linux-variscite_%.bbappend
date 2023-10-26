@@ -2,11 +2,6 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 LOCALVERSION:${MACHINE} = "-${MACHINE}"
 
-# Use "imx8mp-var-dart" specific Kernel branch. Previously it was picking wrong version due to default MACHINE name.
-SRCBRANCH:${MACHINE} = "lf-5.15.y_var01"
-SRCREV:${MACHINE} = "ea8935a3f0aabb0a774c7ea7c58be529c15f2af0"
-LINUX_VERSION:${MACHINE} = "5.15.71"
-
 # Prevent the use of in-tree defconfig
 KBUILD_DEFCONFIG:mx9-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
