@@ -1,23 +1,23 @@
 diff --git a/include/configs/imx93_var_som.h b/include/configs/imx93_var_som.h
-index fffeaa5c48..3aedfd7790 100644
+index f3ce5a9030..dfc88ec70b 100644
 --- a/include/configs/imx93_var_som.h
 +++ b/include/configs/imx93_var_som.h
-@@ -117,6 +117,10 @@
+@@ -124,6 +124,10 @@
  				"fi; " \
  			"fi;" \
  		"fi;\0" \
-+    "swupdate_test=" \
-+        "if test -n \"${ustate}\" -a ${ustate} = 1; then " \
-+            "setenv ustate 2; saveenv; " \
-+        "fi;\0" \
++	"swupdate_test=" \
++		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
++			"setenv ustate 2; saveenv; " \
++		"fi;\0" \
  	"netargs=setenv bootargs ${jh_clk} console=${console} " \
+ 		"${cma_size} cma_name=linux,cma " \
  		"root=/dev/nfs " \
- 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
-@@ -149,6 +153,7 @@
- 			"fi;" \
+@@ -163,6 +167,7 @@
+ 			"setenv cma_size cma=128M; " \
  		"fi;\0" \
  	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
-+        "run swupdate_test; " \
++		"run swupdate_test; " \
+ 		"run ramsize_check; " \
  		"mmc dev ${mmcdev}; if mmc rescan; then " \
- 		   "if run loadbootscript; then " \
- 			   "run bootscript; " \
+ 		   "if test ${use_m33} = yes && run loadm33bin; then " \

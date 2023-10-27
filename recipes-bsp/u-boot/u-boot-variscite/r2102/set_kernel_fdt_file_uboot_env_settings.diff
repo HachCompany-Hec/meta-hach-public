@@ -1,13 +1,16 @@
 diff --git a/include/configs/imx93_var_som.h b/include/configs/imx93_var_som.h
-index fffeaa5c48..cd59a01f4d 100644
+index f3ce5a9030..73360da4f1 100644
 --- a/include/configs/imx93_var_som.h
 +++ b/include/configs/imx93_var_som.h
-@@ -90,7 +90,7 @@
- 		"unzip ${img_addr} ${loadaddr}\0" \
+@@ -91,9 +91,9 @@
  	"findfdt=" \
  		"if test $fdt_file = undefined; then " \
--			"setenv fdt_file "CONFIG_DEFAULT_FDT_FILE"; " \
-+			"setenv fdt_file r2102.dtb; " \
- 		"fi; " \
- 		"echo fdt_file=${fdt_file};\0" \
- 	"loadfdt=run findfdt;load mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${bootdir}/${fdt_file}\0" \
+ 			"if test ${som_has_wbe} = 1; then " \
+-				"setenv fdt_file imx93-var-som-wbe-symphony.dtb; " \
++				"setenv fdt_file r2102.dtb; " \
+ 			"else " \
+-				"setenv fdt_file imx93-var-som-symphony.dtb; " \
++				"setenv fdt_file r2102.dtb; " \
+ 				"if test ${som_rev} -lt 2; then " \
+ 					"echo \"Warning: Only SoM revisions >= 2.0 are supported\"; " \
+ 				"fi; " \

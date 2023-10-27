@@ -22,8 +22,10 @@ SRC_URI += "\
     file://add_swupdate_test.diff \
 "
 
-SRCBRANCH:${MACHINE} = "lf_v2022.04_var02"
-SRCREV:${MACHINE} = "e79288da3ae864dd6a05e7ed84f6f600f1d8cd97"
+# These branch/rev strings come from meta-variscite-bsp-imx/recipes-bsp/u-boot/u-boot-common.inc.
+# The patches above target this particular u-boot version.
+SRCBRANCH = "lf_v2023.04_var01"
+SRCREV = "23a12fd49fcfe36007e5933fbe39aeabb14fb410"
 UBOOT_INITIAL_ENV_DEVICE:${MACHINE} = "sd"
 
-COMPATIBLE_MACHINE = "(mx6-nxp-bsp|mx7-nxp-bsp|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
