@@ -20,7 +20,7 @@
         spi1 = &ecspi1;
         spi2 = &ecspi2;
 
-        /* NOTE: Make r2102 RTC as main RTC module and make SoC internal SNVS RTC as secondary. */
+        /* NOTE: Make r2102 RTC as main RTC module and make SoC's internal SNVS RTC as secondary. */
         rtc0 = &pcf8563_rtc;
         rtc1 = &snvs_rtc;
     };
@@ -42,44 +42,13 @@
         regulator-boot-on;
         regulator-always-on;
     };
-
-    // Disable SOUND on HDMI channel since we use LVDS.
-    sound_hdmi: sound_hdmi {
-        compatible = "fsl,imx-audio-hdmi";
-        model = "audio-hdmi";
-        audio-cpu = <&aud2htx>;
-        hdmi-out;
-        constraint-rate = <44100>,
-                          <88200>,
-                          <176400>,
-                          <32000>,
-                          <48000>,
-                          <96000>,
-                          <192000>;
-        status = "disabled";
-    };
 };
 
 /*
- * NXP Audio Subsystem to HDMI RTX Subsystem Controller, Keep it disabled since we've disabled the sound in HDMI above.
-*/
-&aud2htx {
-    status = "disabled";
-};
-
-/* SoC RTC */
+ * SoC RTC
+ */
 &snvs_rtc {
     status = "okay";
-};
-
-/* BT - We use Non-Wireless part */
-&uart3 {
-    status = "disabled";
-};
-
-/* WIFI - We use Non-Wireless part */
-&usdhc1 {
-    status = "disabled";
 };
 
 /*
@@ -88,7 +57,6 @@
 &ecspi1 {
     /* Resistive touch controller */
     /delete-node/ ads7846@0;
-
     status = "disabled";
 };
 
@@ -128,7 +96,18 @@
     };
 };
 
-/* SD Card */
+/*
+ * WIFI - We use Non-Wireless part
+ */
+&usdhc1 {
+    // Delete WIFI module related node.
+    /delete-node/ brcmf;
+    status = "disabled";
+};
+
+/*
+ * SD Card
+ */
 &usdhc2 {
     pinctrl-names = "default", "state_100mhz", "state_200mhz";
     pinctrl-0 = <&pinctrl_usdhc2>,
@@ -196,13 +175,25 @@
     tca9539_adapterBrdPortExp: gpio@74 {
         compatible = "ti,tca9539";
         reg = <0x74>;
-        gpio-controller;
 
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_tca9539>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
         interrupt-parent = <&gpio1>;
         interrupts = <5 IRQ_TYPE_EDGE_FALLING>;
-        #gpio-cells = <2>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
+
+        /*
+         * GPIO4 line is a reset line tied with both TPM and Port expander Reset line with external pullup. Don't assign
+         * this line to kernel driver he*re for Port expander. Otherwise Kernel driver will keep resetting both chips.
+         * It needs to fixed in schematics.
+         */
+        // reset-gpios = <&gpio1 8 GPIO_ACTIVE_LOW>;
+
+
 
         gpio-line-names = "GPIO_P00",
                           "GPIO_P01",
@@ -280,6 +271,13 @@
 /* UART_B with Hardware Control for RS485 Communication */
 &uart3 {
     pinctrl-names = "default";
+
+    /*
+     * NOTE:: Overriding pincrtl-0 to just use uart3 pin group. Since this port is used for Bluetooth module on SoM and
+     *        we've non wireless part hence remove all BT related Pins' configurations and just keep 4 wire UART pins.
+     *        originally Variscite has "pinctrl-0 = <&pinctrl_uart3>, <&pinctrl_bt>;" where we no longer need BT pin
+     *        group.
+     */
     pinctrl-0 = <&pinctrl_uart3>;
 
     // RS485 Communication related properties.
@@ -393,6 +391,12 @@
 &lcdif3 {
     status = "disabled";
 };
+/*
+ * NXP Audio Subsystem to HDMI RTX Subsystem Controller, Keep it disabled since we've disabled the entire HDMI.
+ */
+&aud2htx {
+    status = "disabled";
+};
 
 /*
  * MIPI_DSI_1
@@ -404,7 +408,9 @@
     status = "disabled";
 };
 
-/* LVDS */
+/*
+ * LVDS
+ */
 &lcdif2 {
     status = "okay";
 };
@@ -571,6 +577,14 @@
             MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26                  0x12            // Pin  26, SAI_TX_DATA0/GPIO18
 
             MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x12            // Pin  77, GPIO4 (...aka TPM Chip RST, Port Expander RST)
+
+            /*
+             * Version Pins
+             */
+            MX8MP_IOMUXC_I2C1_SDA__GPIO5_IO15                   0x12            // Pin 187, GPIO9
+            MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14                   0x12            // Pin 189, GPIO10
+            MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17                   0x12            // Pin 191, GPIO11
+            MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16                   0x12            // Pin 193, GPIO12
         >;
     };
 
@@ -578,24 +592,6 @@
     pinctrl_tca9539: gpioPEIrq {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05                 0x12            // Pin  72, GPIO3
-        >;
-    };
-
-    /* 2nd Ethernet */
-    pinctrl_fec: fecgrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
-            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
-            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
-            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
-            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
-            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
-            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x00
-            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x00
-            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x00
-            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x00
-            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x00
-            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
         >;
     };
 
@@ -749,6 +745,24 @@
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
             MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, GPIO2 (...aka TPM CS)
             MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12            // Pin  86, GPIO6 (...aka FLASH CS)
+        >;
+    };
+
+    /* 2nd Ethernet */
+    pinctrl_fec: fecgrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
+            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
+            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
+            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
+            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
+            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
+            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x00
+            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x00
+            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x00
+            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x00
+            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x00
+            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
         >;
     };
 };
