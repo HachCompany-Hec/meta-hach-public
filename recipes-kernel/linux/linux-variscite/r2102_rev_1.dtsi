@@ -547,6 +547,18 @@
 
             MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x12            // Pin  39, GPIO1
             MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06                0x12            // Pin  84, GPIO5 (...aka FLASH WP)
+
+            /*
+             * NOTE: These pins can be configured as SAI_2 interface as well. Default function as GPIO. If downstream
+             *       NPD wants to use it as SAI interface then they need to disable all of these pins 21/26 & configure
+             *       SAI_2 (&sai2) interface and assocaited pinctrl_sai2 group for Audio functions.
+             */
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin  21, SAI_RX_DATA0/GPIO13
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x12            // Pin  22, SAI_RX_BCLK/GPIO14
+            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  23, SAI_RX_SYNC/GPIO15
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x12            // Pin  24, SAI_TX_SYNC/GPIO16
+            MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin  25, SAI_RX_BLCK/GPIO17
+            MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26                  0x12            // Pin  26, SAI_TX_DATA0/GPIO18
         >;
     };
 
