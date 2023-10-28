@@ -411,7 +411,9 @@
 
 /*
  * The LVDS Display Bridge (LDB) connects the CPU internal LCDIF to External LVDS Display. The purpose of the LDB is to
- * support flow of synchronous RGB data to external display devices through the LVDS interface.*
+ * support flow of synchronous RGB data to external display devices through the LVDS interface.
+ *
+ * 'Both VESA and JEIDA pixel mapping is supported.'
  */
 &ldb {
     status = "disabled";
@@ -426,47 +428,39 @@
     status = "disabled";
 };
 
-
-
+/*
+ * MIPI_CSI-1
+ */
 &mipi_csi_0 {
     #address-cells = <1>;
     #size-cells = <0>;
-    status = "okay";
+    status = "disabled";
 
-    port@0 {
-        reg = <0>;
-        mipi_csi0_ep: endpoint {
-            remote-endpoint = <&ov5640_mipi_0_ep>;
-            data-lanes = <2>;
-            csis-hs-settle = <13>;
-            csis-clk-settle = <2>;
-            csis-wclk;
-        };
-    };
+    /*
+     * NOTE: Downstream NPD Projects - Add camera module device tree support and crosslink the remote-endpoint settings.
+     *       MUST use only 2 data lanes with line indicating ex. "data-lanes = <2>"
+     */
 };
 
-&mipi_csi_1 {
+/*
+ * ISI (Image Sensor Interface)
+ *
+ * NOTE: Enable them if you're using any camera device in your design. By Default these nodes are disabled. This goes
+ *       with use of "MIPI_CSI-1" interface.
+ */
+&cameradev {
     status = "disabled";
 };
-
-&cameradev {
-    status = "okay";
-};
-
 &isi_0 {
-    status = "okay";
+    status = "disabled";
 
     cap_device {
-        status = "okay";
+        status = "disabled";
     };
 
     m2m_device {
-        status = "okay";
+        status = "disabled";
     };
-};
-
-&isi_1 {
-    status = "disabled";
 };
 
 // ENET_QOS (Ethernet Quality of Service)
@@ -575,6 +569,8 @@
             MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x12            // Pin  24, SAI_TX_SYNC/GPIO16
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin  25, SAI_RX_BLCK/GPIO17
             MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26                  0x12            // Pin  26, SAI_TX_DATA0/GPIO18
+
+            MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x12            // Pin  77, GPIO4 (...aka TPM Chip RST, Port Expander RST)
         >;
     };
 
@@ -753,20 +749,6 @@
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
             MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, GPIO2 (...aka TPM CS)
             MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12            // Pin  86, GPIO6 (...aka FLASH CS)
-        >;
-    };
-
-    pinctrl_csi0: csi0grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO00__GPIO1_IO00                 0x10
-            MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x10
-        >;
-    };
-
-    pinctrl_csi1: csi1grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SAI1_RXD7__GPIO4_IO09                  0x10
-            MX8MP_IOMUXC_SAI1_TXD0__GPIO4_IO12                  0x10
         >;
     };
 };
