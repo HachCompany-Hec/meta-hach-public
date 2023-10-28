@@ -324,6 +324,54 @@
     status = "okay";
 };
 
+/*
+ * USB Port - 1, D+/- Pins 116, 114, Default Mode as OTG
+ *
+ * NOTE: For i.MX8MP OTG use case is little confusing. Since Eval board has dedicated USB-C controller chip that handled
+ *       OTG functionality, without that chip on adapter board / downstream NPD design to use of it, Efficacy of this
+ *       port settings under querstion whether it is going work or not. TEST is must.
+ */
+&usb3_phy0 {
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+    status = "okay";
+};
+&usb3_0 {
+    status = "okay";
+};
+&usb_dwc3_0 {
+    dr_mode = "otg";
+    hnp-disable;
+    srp-disable;
+    adp-disable;
+    usb-role-switch;
+    role-switch-default-mode = "none";
+    snps,dis-u1-entry-quirk;
+    snps,dis-u2-entry-quirk;
+    status = "okay";
+};
+
+/*
+ * USB Port - 2, D+/- Pins 110, 108, Default function as HOST mode.
+ */
+&usb3_phy1 {
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vref-tune = <0xb>;
+    status = "okay";
+};
+&usb3_1 {
+    status = "okay";
+};
+&usb_dwc3_1 {
+    dr_mode = "host";
+    status = "okay";
+};
+
+
 &irqsteer_hdmi {
     status = "okay";
 };
@@ -385,56 +433,6 @@
 
 &mipi_dsi {
     status = "disabled";
-};
-
-/*
- *
- */
-&usb3_phy0 {
-    fsl,phy-tx-vref-tune = <0xe>;
-    fsl,phy-tx-preemp-amp-tune = <3>;
-    fsl,phy-tx-vboost-level = <5>;
-    fsl,phy-comp-dis-tune = <7>;
-    fsl,pcs-tx-deemph-3p5db = <0x21>;
-    fsl,phy-pcs-tx-swing-full = <0x7f>;
-    status = "okay";
-};
-
-&usb3_0 {
-    status = "okay";
-};
-
-&usb_dwc3_0 {
-    dr_mode = "otg";
-    hnp-disable;
-    srp-disable;
-    adp-disable;
-    usb-role-switch;
-    role-switch-default-mode = "none";
-    snps,dis-u1-entry-quirk;
-    snps,dis-u2-entry-quirk;
-    status = "okay";
-
-    port {
-        usb3_drd_sw: endpoint {
-            remote-endpoint = <&typec_dr_sw>;
-        };
-    };
-};
-
-&usb3_phy1 {
-    fsl,phy-tx-preemp-amp-tune = <3>;
-    fsl,phy-tx-vref-tune = <0xb>;
-    status = "okay";
-};
-
-&usb3_1 {
-    status = "okay";
-};
-
-&usb_dwc3_1 {
-    dr_mode = "host";
-    status = "okay";
 };
 
 &mipi_csi_0 {
@@ -535,6 +533,31 @@
     phy-supply = <&reg_fec_phy>;
     status = "disabled";
 };
+
+
+/*
+ * NOTE: Below 'gpio1' main peripheral custom pin names can be named as mentioned below as an EXAMPLE. Same can be
+ *       repeated for any supported "gpioX" peripheral nodes.
+ *
+ *          i.MX8MP --> Support gpio[1-5]
+ *          i.MX93  --> Support gpio[1-X]
+ */
+/*
+&gpio1 {
+    //
+    // An array of strings defining the names of the GPIO lines going out of the GPIO controller.
+    // The names are assigned starting from line offset 0 from left to right from the passed array. An incomplete array
+    // (where the number of passed named are less than ngpios) will still be used up until the last provided valid line
+    // index.
+    //
+    gpio-line-names =   "PIN_0",
+                        "PIN_1_RESET_LINE",
+                        "",
+                        "",
+                        "",
+                        "PIN_5_GPIO3";
+};
+*/
 
 &iomuxc {
     pinctrl-names = "default";
