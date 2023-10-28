@@ -371,29 +371,36 @@
     status = "okay";
 };
 
-
+/*
+ * HDMI & Associated Nodes.
+ */
 &irqsteer_hdmi {
-    status = "okay";
+    status = "disabled";
 };
-
 &hdmi_blk_ctrl {
-    status = "okay";
+    status = "disabled";
 };
-
 &hdmi_pavi {
-    status = "okay";
+    status = "disabled";
 };
-
 &hdmi {
-    status = "okay";
+    status = "disabled";
 };
-
 &hdmiphy {
-    status = "okay";
+    status = "disabled";
+};
+/* HDMI */
+&lcdif3 {
+    status = "disabled";
 };
 
-/* MIPI-DSI */
+/*
+ * MIPI_DSI_1
+ */
 &lcdif1 {
+    status = "disabled";
+};
+&mipi_dsi {
     status = "disabled";
 };
 
@@ -402,38 +409,24 @@
     status = "okay";
 };
 
-/* HDMI */
-&lcdif3 {
-    status = "okay";
-    thres-low  = <1 2>;	/* (FIFO * 1 / 2) */
-    thres-high = <3 4>;	/* (FIFO * 3 / 4) */
-};
-
+/*
+ * The LVDS Display Bridge (LDB) connects the CPU internal LCDIF to External LVDS Display. The purpose of the LDB is to
+ * support flow of synchronous RGB data to external display devices through the LVDS interface.*
+ */
 &ldb {
-    status = "okay";
+    status = "disabled";
 
+    // NOTE: This is where LVDS Display Panel needs to be added so that LDB interface internally MAP your display to
+    //       LVDS lcdif2 peripheral.
     lvds-channel@0 {
-        fsl,data-mapping = "jeida";
-        fsl,data-width = <24>;
-        status = "okay";
-
-        port@1 {
-            reg = <1>;
-
-            lvds_out: endpoint {
-                remote-endpoint = <&panel_in>;
-            };
-        };
+        status = "disabled";
     };
 };
-
 &ldb_phy {
-    status = "okay";
-};
-
-&mipi_dsi {
     status = "disabled";
 };
+
+
 
 &mipi_csi_0 {
     #address-cells = <1>;
