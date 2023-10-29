@@ -13,6 +13,9 @@ unset KBUILD_DEFCONFIG
 
 BASE_DEVICETREE ?= "r2102.dtsi"
 
+# REV-1 Adapter Board File
+ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE ?= "r2102_rev_1.dtsi"
+
 # Use custom device trees.
 #
 # NOTE: Define custom MACHINE specific dts file, ex. r2101.dts or r2102.dts or r2103.dts or r9861.dts.
@@ -25,12 +28,17 @@ SRC_URI += "\
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://${CUSTOM_DEVICETREE} \
     file://${BASE_DEVICETREE} \
+    \
+    file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
 "
 
 do_configure:append() {
     # For arm64 bit freescale/NXP devices
     cp ${WORKDIR}/${BASE_DEVICETREE}   ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${CUSTOM_DEVICETREE} ${S}/arch/arm64/boot/dts/freescale
+
+    # Adapter Board base device tree file.
+    cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
 }
 
 # Add these TPM kernel module to auto load.
