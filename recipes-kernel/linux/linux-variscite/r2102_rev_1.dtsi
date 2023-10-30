@@ -42,6 +42,29 @@
         regulator-boot-on;
         regulator-always-on;
     };
+
+    /*
+     * 2nd Ethernet "FEC" related phy_supply property. We may not this since we have fixed power supply, however it need
+     * to be re-visit for downstream projects' use case.
+     */
+    reg_fec_phy_vsel: regulator-fec-phy-vsel {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy-vsel";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+    reg_fec_phy: regulator-fec-phy {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy";
+        vin-supply = <&reg_fec_phy_vsel>;
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <1800000>;
+        regulator-enable-ramp-delay = <20000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
 };
 
 /*
@@ -56,8 +79,8 @@
  */
 &ecspi1 {
     /* Resistive touch controller */
-    /delete-node/ ads7846@0;
     status = "disabled";
+    /delete-node/ ads7846@0;
 };
 
 /* TPM & Flash Chip */
@@ -65,7 +88,7 @@
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_ecspi2>;
     cs-gpios =  <&gpio4 27 GPIO_ACTIVE_LOW>,    // Pin 48, GPIO2
-                <&gpio1  6 GPIO_ACTIVE_LOW>,    // Pin 86, GPIO6
+                <&gpio1  6 GPIO_ACTIVE_LOW>;    // Pin 86, GPIO6
     fsl,spi-num-chipselects = <2>;
     status = "okay";
 
@@ -101,8 +124,8 @@
  */
 &usdhc1 {
     // Delete WIFI module related node.
-    /delete-node/ brcmf;
     status = "disabled";
+    /delete-node/ brcmf;
 };
 
 /*
