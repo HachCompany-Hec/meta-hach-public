@@ -62,6 +62,7 @@ R2102_PKGS:append = " \
     cppzmq-dev \
     jsoncpp \
     libavahi-client \
+    avahi-utils \
     libevent \
     systemd-analyze \
     \
