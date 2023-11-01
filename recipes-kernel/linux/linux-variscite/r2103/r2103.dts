@@ -5,7 +5,7 @@
  * Hach r2103 custom device tree.
  */
 
-#include "r2102_rev_1.dtsi"
+#include "r2102.dtsi"
 
 / {
     model = "Hach r2103 controller.";
