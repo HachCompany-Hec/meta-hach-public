@@ -205,7 +205,7 @@
 &fec {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_fec>;
-    phy-mode = "rgmii";
+    phy-mode = "rgmii-rxid";
     phy-handle = <&ethphy1>;
     phy-supply = <&reg_fec_phy>;
     status = "okay";
