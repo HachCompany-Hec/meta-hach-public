@@ -23,10 +23,9 @@
     aliases {
         ethernet0 = &eqos;
         ethernet1 = &fec;
-        spi6 = &lpspi6;
         gpio4 = &tca9539;
 
-        /* NOTE: Make r2102 RTC as main RTC module and make SoC's internal SNVS RTC as secondary. */
+        // NOTE: Make r2102 RTC as main RTC module and make SoC's internal SNVS RTC as secondary.
         rtc0 = &pcf8563_rtc;
         rtc1 = &bbnsm_rtc;
     };
@@ -57,7 +56,7 @@
     };
 
     // Voltage regulator specification for SD card.
-    // Note: HEC revision 12 adapter board did not implement control of the supply to the SD card, and therefore, the
+    // Note: HEC revision 1 adapter board did not implement control of the supply to the SD card, and therefore, the
     // kernel driver is unable to throttle the sd card speed based on performance of the card. This impacts compatibility
     // with most cards and needs to be reintroduced on subsequent revision.
     reg_usdhc2_vmmc: regulator-usdhc2 {
@@ -188,10 +187,11 @@
 
     pinctrl_lpspi6: lpspi6grp {
         fsl,pins = <
-            MX93_PAD_GPIO_IO10__GPIO2_IO10          0x91e
             MX93_PAD_GPIO_IO01__LPSPI6_SIN          0x31e
             MX93_PAD_GPIO_IO02__LPSPI6_SOUT         0x31e
             MX93_PAD_GPIO_IO03__LPSPI6_SCK          0x31e
+            MX93_PAD_GPIO_IO10__GPIO2_IO10          0x31e
+            MX93_PAD_GPIO_IO17__GPIO2_IO17          0x31e
         >;
     };
 
@@ -266,12 +266,12 @@
         reg = <0x51>;
 
         /*
-         * NOTE:: Adapter board does not use any interrrupt functionality from an RTC.
-         *
-         * pinctrl-names = "default";
-         * pinctrl-0 = <&pinctrl_rtcIrq>;
-         * interrupt-parent = <&gpio4>;
-         * interrupts = <10 IRQ_TYPE_LEVEL_LOW>;
+        NOTE:: Adapter board does not use any interrrupt functionality from an RTC.
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_rtcIrq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <10 IRQ_TYPE_LEVEL_LOW>;
         */
 
         status = "okay";
@@ -322,22 +322,32 @@
 // SPI
 &lpspi6 {
     pinctrl-names = "default";
+    fsl,spi-num-chipselects = <2>;
     pinctrl-0 = <&pinctrl_lpspi6>;
-    cs-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>;
+    cs-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>,
+               <&gpio2 17 GPIO_ACTIVE_LOW>;
     status = "okay";
 
-    // Infineon TPM with CS2 - GPIO1_13
+    // Infineon TPM.
     tpm: slb9670@0 {
         compatible = "infineon,slb9670";
         reg = <0>;
-        spi-max-frequency = <20000000>;
+        spi-max-frequency = <500000>;
 
-        // * NOTE:: Can't use IRQ as GPIO3 line is also tied to GPIO port expander on I2C_3 as IRQ. Disable here since
-        // *        kernel driver does not use IRQ for TPM chip.
-        // * pinctrl-0 = <&pinctrl_tpm_irq>;
-        // * interrupt-parent = <&gpio1>;
-        // * interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
+        // NOTE:: Can't use IRQ as GPIO3 line is also tied to GPIO port expander on I2C_3 as IRQ. Disable here since
+        //        kernel driver does not use IRQ for TPM chip.
+        // pinctrl-0 = <&pinctrl_tpm_irq>;
+        // interrupt-parent = <&gpio1>;
+        // interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
 
+        status = "okay";
+    };
+
+    // Flash on adapter board is not supported by Linux kernel, access with user space driver.
+    flash: spidev@1 {
+        compatible = "var,spidev";
+        reg = <1>;
+        spi-max-frequency = <500000>;
         status = "okay";
     };
 };
