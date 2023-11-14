@@ -53,6 +53,7 @@
         startup-delay-us = <100>;
         regulator-boot-on;
         regulator-always-on;
+        /delete-property/ gpio;
     };
 
     /delete-node/ reg_usdhc2_vqmmc;
