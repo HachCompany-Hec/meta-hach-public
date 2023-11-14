@@ -226,3 +226,16 @@
         status = "okay";
     };
 };
+
+&usbotg1 {
+    dr_mode = "peripheral";
+    picophy,pre-emp-curr-control = <3>;
+    picophy,dc-vol-level-adjust = <7>;
+    status = "okay";
+};
+
+&usbotg2 {
+    disable-over-current;
+    dr_mode = "host";
+    status = "okay";
+};
