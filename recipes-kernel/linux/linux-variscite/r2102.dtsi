@@ -284,9 +284,8 @@
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_tca9539>;
         reset-gpios = <&gpio2 11 GPIO_ACTIVE_LOW>;
-        cd-gpios = <&gpio3 00 GPIO_ACTIVE_LOW>;
-        interrupt-parent = <&gpio3>;
-        interrupts = <26 IRQ_TYPE_EDGE_FALLING>;
+        interrupt-parent = <&gpio1>;
+        interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
         #gpio-cells = <2>;
 
         gpio-line-names = "GPIO_P00",
