@@ -251,7 +251,7 @@
 &lpi2c5 {
     #address-cells = <1>;
     #size-cells = <0>;
-    clock-frequency = <400000>;
+    clock-frequency = <100000>;
     pinctrl-names = "default", "sleep", "gpio";
     pinctrl-0 = <&pinctrl_lpi2c5>;
     pinctrl-1 = <&pinctrl_lpi2c5_gpio>;
@@ -342,12 +342,12 @@
         status = "okay";
     };
 
-    // Flash on adapter board is not supported by Linux kernel, access with user space driver.
-    flash: spidev@1 {
-        compatible = "var,spidev";
-        reg = <1>;
+    // Adapter board serial NOR flash.
+    flash: at25df081a@1 {
+        compatible = "atmel,at25df081a","jedec,spi-nor";
         spi-max-frequency = <500000>;
-        status = "okay";
+        m25p,fast-read;
+        reg = <1>;
     };
 };
 

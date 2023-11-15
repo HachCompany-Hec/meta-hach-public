@@ -213,16 +213,18 @@
 
 &lpi2c5 {
     // EEPROM
-    at24c04c@54 {
+    /*
+    eeprom: at24c04c@54 {
         compatible = "atmel,24c04";
         reg = <0x54>;
         status = "okay";
     };
+    */
 
     // ADS1115 4 channel
-    ads1115@48 {
+    adc: ads1115@48 {
         compatible = "ti,ads1115";
-        reg = <0x4a>;
+        reg = <0x48>;
         status = "okay";
     };
 };
