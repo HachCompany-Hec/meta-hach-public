@@ -380,3 +380,9 @@
     // Resistive touch controller
     /delete-node/ ads7846@0;
 };
+
+&eqos {
+    // Pick an appropriate MDIO clock divider for the 312.5MHz input clock.
+    // The stmmac driver logic for this can't handle a clock that fast...
+    clk_csr = <6>;
+};
