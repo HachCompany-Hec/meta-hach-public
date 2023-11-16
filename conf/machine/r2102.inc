@@ -23,7 +23,6 @@ KERNEL_DEVICETREE = " \
     \
     freescale/imx93-var-som-wbe-symphony.dtb \
 "
-UBOOT_DTB_NAME = "imx93-var-som-symphony.dtb"
 
 LOADADDR = ""
 UBOOT_SUFFIX = "bin"
