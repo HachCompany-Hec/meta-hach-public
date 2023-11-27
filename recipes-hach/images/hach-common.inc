@@ -66,6 +66,8 @@ IMAGE_INSTALL += " \
     \
     spitools \
     i2c-tools \
+    \
+    sqlite3 \
 "
 
 #
