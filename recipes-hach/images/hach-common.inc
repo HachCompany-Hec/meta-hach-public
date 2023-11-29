@@ -68,6 +68,8 @@ IMAGE_INSTALL += " \
     i2c-tools \
     \
     sqlite3 \
+    \
+    mtd-utils \
 "
 
 #
