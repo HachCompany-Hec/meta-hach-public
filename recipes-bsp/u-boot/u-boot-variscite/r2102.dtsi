@@ -1,0 +1,388 @@
+//--------------------------------------------------------------------------------------------------------------------//
+// r2102.dtsi
+//
+// HEC adapter board device tree
+//
+// The adapter board device tree provides the hardware abstraction between the SOM and HEC-derived product boards.
+//
+//! @copyright     Hach Confidential
+//!                Copyright(c) (2023)
+//!                Hach
+//!                All Rights Reserved
+//! This product is protected by copyright and distributed under
+//! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
+//--------------------------------------------------------------------------------------------------------------------//
+
+/dts-v1/;
+
+#include "imx93-var-som.dtsi"
+
+/ {
+    model = "HEC adapter board.";
+
+    aliases {
+        ethernet0 = &eqos;
+        ethernet1 = &fec;
+        gpio4 = &tca9539;
+
+        // NOTE: Make r2102 RTC as main RTC module and make SoC's internal SNVS RTC as secondary.
+        rtc0 = &pcf8563_rtc;
+        rtc1 = &bbnsm_rtc;
+    };
+
+    // Specify the device to use for console output.
+    chosen {
+        stdout-path = &lpuart1;
+    };
+
+    // Provides support for ARM Cortex M4 Co-processor.
+    cm33: imx93-cm33 {
+        compatible = "fsl,imx93-cm33";
+        mbox-names = "tx", "rx", "rxdb";
+        mboxes = <&mu1 0 1
+              &mu1 1 1
+              &mu1 3 1>;
+        memory-region = <&vdevbuffer>, <&vdev0vring0>, <&vdev0vring1>,
+                <&vdev1vring0>, <&vdev1vring1>, <&rsc_table>;
+        fsl,startup-delay-ms = <500>;
+    };
+
+    // ARM Ethos-U micro Neural Processing Unit
+    ethosu {
+        compatible = "arm,ethosu";
+        fsl,cm33-proc = <&cm33>;
+        memory-region = <&ethosu_mem>;
+        power-domains = <&mlmix>;
+    };
+
+    // Voltage regulator specification for SD card.
+    // Note: HEC revision 1 adapter board did not implement control of the supply to the SD card, and therefore, the
+    // kernel driver is unable to throttle the sd card speed based on performance of the card. This impacts compatibility
+    // with most cards and needs to be reintroduced on subsequent revision.
+    reg_usdhc2_vmmc: regulator-usdhc2 {
+        compatible = "regulator-fixed";
+        regulator-name = "VSD_3V3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        enable-active-high;
+        startup-delay-us = <100>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+
+    // Voltage regulator specification for internal A/D.
+    reg_vref_1v8: regulator-adc-vref {
+        compatible = "regulator-fixed";
+        regulator-name = "vref_1v8";
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <1800000>;
+    };
+
+    // Reserve memory needed by various device drivers.
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+
+        linux,cma {
+            compatible = "shared-dma-pool";
+            reusable;
+            size = <0 0x4000000>;
+            linux,cma-default;
+        };
+
+        ethosu_mem: ethosu_region@88000000 {
+            compatible = "shared-dma-pool";
+            reusable;
+            reg = <0x0 0x88000000 0x0 0x8000000>;
+        };
+
+        vdev0vring0: vdev0vring0@87ee0000 {
+            reg = <0 0x87ee0000 0 0x8000>;
+            no-map;
+        };
+
+        vdev0vring1: vdev0vring1@87ee8000 {
+            reg = <0 0x87ee8000 0 0x8000>;
+            no-map;
+        };
+
+        vdev1vring0: vdev1vring0@87ef0000 {
+            reg = <0 0x87ef0000 0 0x8000>;
+            no-map;
+        };
+
+        vdev1vring1: vdev1vring1@87ef8000 {
+            reg = <0 0x87ef8000 0 0x8000>;
+            no-map;
+        };
+
+        rsc_table: rsc_table@2021f000 {
+            reg = <0 0x2021f000 0 0x1000>;
+            no-map;
+        };
+
+        vdevbuffer: vdevbuffer@87f00000 {
+            compatible = "shared-dma-pool";
+            reg = <0 0x87f00000 0 0x100000>;
+            no-map;
+        };
+
+        ele_reserved: ele-reserved@87de0000 {
+            compatible = "shared-dma-pool";
+            reg = <0 0x87de0000 0 0x100000>;
+            no-map;
+        };
+    };
+};
+
+// Use external instead of internal RTC.
+&bbnsm_rtc {
+    status = "disabled";
+};
+
+// 12-bit 4 channel internal A/D.
+&adc1 {
+    vref-supply = <&reg_vref_1v8>;
+    status = "okay";
+};
+
+// Edgelock Enclave MUAP driver.
+&ele_mu {
+    memory-region = <&ele_reserved>;
+};
+
+&flexcan1 {
+    status = "disabled";
+};
+
+// Console.
+&lpuart1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart1>;
+    status = "okay";
+};
+
+&iomuxc {
+    pinctrl_lpi2c5: lpi2c5grp {
+        fsl,pins = <
+            MX93_PAD_GPIO_IO23__LPI2C5_SCL          0x40000b9e
+            MX93_PAD_GPIO_IO22__LPI2C5_SDA          0x40000b9e
+        >;
+    };
+
+    pinctrl_lpi2c5_gpio: lpi2c5grp-gpio {
+        fsl,pins = <
+            MX93_PAD_GPIO_IO23__GPIO2_IO23          0x31e
+            MX93_PAD_GPIO_IO22__GPIO2_IO22          0x31e
+        >;
+    };
+
+    pinctrl_uart1: uart1grp {
+        fsl,pins = <
+            MX93_PAD_UART1_RXD__LPUART1_RX          0x31e
+            MX93_PAD_UART1_TXD__LPUART1_TX          0x31e
+        >;
+    };
+
+    pinctrl_lpspi6: lpspi6grp {
+        fsl,pins = <
+            MX93_PAD_GPIO_IO01__LPSPI6_SIN          0x31e
+            MX93_PAD_GPIO_IO02__LPSPI6_SOUT         0x31e
+            MX93_PAD_GPIO_IO03__LPSPI6_SCK          0x31e
+            MX93_PAD_GPIO_IO10__GPIO2_IO10          0x31e
+            MX93_PAD_GPIO_IO17__GPIO2_IO17          0x31e
+        >;
+    };
+
+    pinctrl_usdhc2: usdhc2grp {
+        fsl,pins = <
+            MX93_PAD_SD2_CLK__USDHC2_CLK            0x15fe
+            MX93_PAD_SD2_CMD__USDHC2_CMD            0x13fe
+            MX93_PAD_SD2_DATA0__USDHC2_DATA0        0x13fe
+            MX93_PAD_SD2_DATA1__USDHC2_DATA1        0x13fe
+            MX93_PAD_SD2_DATA2__USDHC2_DATA2        0x13fe
+            MX93_PAD_SD2_DATA3__USDHC2_DATA3        0x13fe
+            MX93_PAD_SD2_VSELECT__USDHC2_VSELECT    0x51e
+        >;
+    };
+
+    pinctrl_usdhc2_gpio: usdhc2gpiogrp {
+        fsl,pins = <
+            MX93_PAD_SD2_CD_B__GPIO3_IO00           0x31e
+        >;
+    };
+
+    // Pin  72, GPIO3
+    pinctrl_tca9539: gpioPEIrq {
+        fsl,pins = <
+            MX93_PAD_PDM_BIT_STREAM1__GPIO1_IO10    0x11e
+        >;
+    };
+
+    pinctrl_lpi2c1: lpi2c1grp {
+        fsl,pins = <
+            MX93_PAD_I2C1_SCL__LPI2C1_SCL           0x40000b9e
+            MX93_PAD_I2C1_SDA__LPI2C1_SDA           0x40000b9e
+        >;
+    };
+
+    pinctrl_lpi2c1_gpio: lpi2c1grp-gpio {
+        fsl,pins = <
+            MX93_PAD_I2C1_SCL__GPIO1_IO00           0x31e
+            MX93_PAD_I2C1_SDA__GPIO1_IO01           0x31e
+        >;
+    };
+};
+
+&lpi2c1 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    clock-frequency = <400000>;
+    pinctrl-names = "default", "sleep", "gpio";
+    pinctrl-0 = <&pinctrl_lpi2c1>;
+    pinctrl-1 = <&pinctrl_lpi2c1_gpio>;
+    pinctrl-2 = <&pinctrl_lpi2c1_gpio>;
+    scl-gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>;
+    status = "okay";
+};
+
+&lpi2c5 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    clock-frequency = <100000>;
+    pinctrl-names = "default", "sleep", "gpio";
+    pinctrl-0 = <&pinctrl_lpi2c5>;
+    pinctrl-1 = <&pinctrl_lpi2c5_gpio>;
+    pinctrl-2 = <&pinctrl_lpi2c5_gpio>;
+    scl-gpios = <&gpio2 23 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio2 22 GPIO_ACTIVE_HIGH>;
+    status = "okay";
+
+    /* NXP PCF8563 RTC [Adapter Board] */
+    pcf8563_rtc: pcf8563@51 {
+        compatible = "nxp,pcf8563";
+        reg = <0x51>;
+
+        /*
+        NOTE:: Adapter board does not use any interrrupt functionality from an RTC.
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_rtcIrq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <10 IRQ_TYPE_LEVEL_LOW>;
+        */
+
+        status = "okay";
+    };
+
+    tca9539: gpio@74 {
+        compatible = "ti,tca9539";
+        reg = <0x74>;
+        gpio-controller;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_tca9539>;
+        reset-gpios = <&gpio2 11 GPIO_ACTIVE_LOW>;
+        interrupt-parent = <&gpio1>;
+        interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
+        #gpio-cells = <2>;
+
+        gpio-line-names = "GPIO_P00",
+                          "GPIO_P01",
+                          "GPIO_P02",
+                          "GPIO_P03",
+                          "GPIO_P04",
+                          "GPIO_P05",
+                          "GPIO_P06",
+                          "GPIO_P07",
+                          "GPIO_P10",
+                          "GPIO_P11",
+                          "GPIO_P12",
+                          "GPIO_P13",
+                          "GPIO_P14",
+                          "GPIO_P15",
+                          "GPIO_P16",
+                          "GPIO_P17";
+
+        wakeup-source;
+        status = "okay";
+    };
+};
+
+// Messaging units.
+&mu1 {
+    status = "okay";
+};
+&mu2 {
+    status = "okay";
+};
+
+// SPI
+&lpspi6 {
+    pinctrl-names = "default";
+    fsl,spi-num-chipselects = <2>;
+    pinctrl-0 = <&pinctrl_lpspi6>;
+    cs-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>,
+               <&gpio2 17 GPIO_ACTIVE_LOW>;
+    status = "okay";
+
+    // Infineon TPM.
+    tpm: slb9670@0 {
+        compatible = "infineon,slb9670";
+        reg = <0>;
+        spi-max-frequency = <500000>;
+
+        // NOTE:: Can't use IRQ as GPIO3 line is also tied to GPIO port expander on I2C_3 as IRQ. Disable here since
+        //        kernel driver does not use IRQ for TPM chip.
+        // pinctrl-0 = <&pinctrl_tpm_irq>;
+        // interrupt-parent = <&gpio1>;
+        // interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
+
+        status = "okay";
+    };
+
+    // Adapter board serial NOR flash.
+    flash: at25df081a@1 {
+        compatible = "atmel,at25df081a","jedec,spi-nor";
+
+        spi-max-frequency = <500000>;
+        m25p,fast-read;
+        reg = <1>;
+    };
+};
+
+&usbotg1 {
+    status = "disabled";
+};
+
+&usbotg2 {
+    status = "disabled";
+};
+
+// SD card
+&usdhc2 {
+    pinctrl-names = "default", "state_100mhz", "state_200mhz";
+    pinctrl-0 = <&pinctrl_usdhc2>, <&pinctrl_usdhc2_gpio>;
+    pinctrl-1 = <&pinctrl_usdhc2>, <&pinctrl_usdhc2_gpio>;
+    pinctrl-2 = <&pinctrl_usdhc2>, <&pinctrl_usdhc2_gpio>;
+    cd-gpios = <&gpio3 00 GPIO_ACTIVE_LOW>;
+    vmmc-supply = <&reg_usdhc2_vmmc>;
+    bus-width = <4>;
+    status = "okay";
+    no-sdio;
+    no-mmc;
+};
+
+&lpspi8 {
+    status = "disabled";
+
+    // Resistive touch controller
+    /delete-node/ ads7846@0;
+};
+
+&eqos {
+    // Pick an appropriate MDIO clock divider for the 312.5MHz input clock.
+    // The stmmac driver logic for this can't handle a clock that fast...
+    clk_csr = <6>;
+};
