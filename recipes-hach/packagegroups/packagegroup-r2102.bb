@@ -3,10 +3,6 @@ DESCRIPTION = "ONLY OSS tool & packages for Hach's r2102 platform as common pack
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
-# Add machine learning for certain SoCs
-ML_PKGS ?= ""
-ML_PKGS:mx9-nxp-bsp = "packagegroup-var-ml"
-
 # Add security packages
 SEC_PKGS = "packagegroup-var-security"
 
@@ -69,7 +65,6 @@ R2102_PKGS:append = " \
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " \
-    ${ML_PKGS} \
     ${SEC_PKGS} \
     ${USE_GPU_TOOLS} \
     ${USE_GSTREAMER_TOOLS} \
