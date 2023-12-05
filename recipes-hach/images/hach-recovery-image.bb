@@ -27,4 +27,8 @@ EXTRA_USERS_PARAMS = "\
 # Finally, inherit var-recovery to generate the actual SD image
 inherit var-recovery
 
+# The version string appenended to the image name, just before the .wic.zst extension. By default it's a timestamp,
+# instead use the local.conf supplied version and build number so things are more clear.
+IMAGE_VERSION_SUFFIX = "-${IMAGE_VERSION}.${IMAGE_BUILD_NUMBER}"
+
 COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861)"
