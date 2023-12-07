@@ -100,7 +100,7 @@ main() {
         rm -rf $NFS_DIR/*
 
         echo -e "${CC}Loading rootfs into NFS...${CE}"
-        tar xf $IMAGE_DIR/hach-image-${MACHINE}.tar.gz -C $NFS_DIR
+        tar xf $IMAGE_DIR/hach-image-${MACHINE}.tar.zst -C $NFS_DIR
     fi
 
     if [ -n "$KERNEL_OPT" ]; then
