@@ -32,7 +32,7 @@ CMBUL="\e[35m\e[4m\e[1m";
 CRBFL="\e[31m\e[1m\e[5m"
 
 MACHINE=""
-SOM="var-imx8mp"
+SOM="var-imx93"
 IMAGE_DIR="/opt/hachdev/buildsystem/hec/${SOM}/build/tmp/deploy/images"
 TFTP_DIR="/srv/tftp"
 NFS_DIR="/srv/nfs/hec"
@@ -100,7 +100,7 @@ main() {
         rm -rf $NFS_DIR/*
 
         echo -e "${CC}Loading rootfs into NFS...${CE}"
-        tar xf $IMAGE_DIR/hach-image-${MACHINE}.tar.gz -C $NFS_DIR
+        tar xf $IMAGE_DIR/hach-image-${MACHINE}.tar.zst -C $NFS_DIR
     fi
 
     if [ -n "$KERNEL_OPT" ]; then
