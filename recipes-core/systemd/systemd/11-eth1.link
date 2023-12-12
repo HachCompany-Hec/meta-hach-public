@@ -1,0 +1,5 @@
+[Match]
+Path=platform-42890000.ethernet
+
+[Link]
+Name=eth_cdi

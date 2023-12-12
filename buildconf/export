@@ -84,7 +84,7 @@ main(){
         return 1
     else
         if [ -z "${WDIR}" ]; then
-            WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
+            WDIR="/opt/hachdev/buildsystem/hec/var-imx93"
         fi
 
         BUILDDIR="${WDIR}/build"

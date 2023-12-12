@@ -1,0 +1,5 @@
+[Match]
+Path=platform-428a0000.ethernet
+
+[Link]
+Name=eth_pri

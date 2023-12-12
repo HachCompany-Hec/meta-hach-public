@@ -1,0 +1,21 @@
+diff --git a/board/variscite/imx93_var_som/imx93_var_som.c b/board/variscite/imx93_var_som/imx93_var_som.c
+index e48b301edf..cf7cacabd8 100644
+--- a/board/variscite/imx93_var_som/imx93_var_som.c
++++ b/board/variscite/imx93_var_som/imx93_var_som.c
+@@ -108,10 +108,9 @@ int board_late_init(void)
+ 	char carrier_rev[CARRIER_REV_LEN] = {0};
+ 	char som_rev[CARRIER_REV_LEN] = {0};
+ 
+-	if (CONFIG_IS_ENABLED(EXTCON_PTN5150)) {
+-		extcon_ptn5150_setup(&usb_ptn5150);
+-	}
+-
++#ifdef CONFIG_EXTCON_PTN5150
++	extcon_ptn5150_setup(&usb_ptn5150);
++#endif
+ 	var_setup_mac(ep);
+ 	var_eeprom_print_prod_info(ep);
+ 
+-- 
+2.34.1
+
