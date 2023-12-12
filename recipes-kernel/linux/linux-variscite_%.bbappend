@@ -6,8 +6,6 @@ LOCALVERSION:${MACHINE} = "-${MACHINE}"
 KBUILD_DEFCONFIG:mx9-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
-BASE_DEVICETREE ?= "r2102.dtsi"
-
 # REV-1 Adapter Board File
 ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE ?= "r2102_rev_1.dtsi"
 
@@ -47,7 +45,6 @@ SRC_URI:append:r9861 = "\
 
 do_configure:append() {
     # For arm64 bit freescale/NXP devices
-    cp ${WORKDIR}/${BASE_DEVICETREE}   ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${CUSTOM_DEVICETREE} ${S}/arch/arm64/boot/dts/freescale
 
     # Adapter Board base device tree file.
