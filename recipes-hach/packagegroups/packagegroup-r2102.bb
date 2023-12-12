@@ -33,7 +33,7 @@ TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup
 #
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
-    docker-ce \
+    docker-moby \
     python3-distutils \
     python3-distutils-extra \
     python3-dateutil \
