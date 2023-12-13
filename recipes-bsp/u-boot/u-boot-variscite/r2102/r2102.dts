@@ -14,74 +14,37 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102.dtsi"
+#include "r2102_rev_1.dtsi"
 
 / {
-    model = "HEC evaluation board.";
+    model = "HEC evaluation board";
 
-    // 2nd Ethernet "FEC" related phy_supply property.
-    reg_fec_phy: regulator-fec-phy {
-        compatible = "regulator-fixed";
-        regulator-name = "fec-phy";
-        regulator-min-microvolt = <1800000>;
-        regulator-max-microvolt = <1800000>;
-        regulator-enable-ramp-delay = <20000>;
-        regulator-boot-on;
-        regulator-always-on;
+    memory@40000000 { 
+        device_type = "memory";
+        reg = <0x0 0x40000000 0 0xc0000000>,
+              <0x1 0x00000000 0 0xc0000000>;
     };
 
-    leds {
-        compatible = "gpio-leds";
-        status = "okay";
-
-        heartbeat {
-            label = "Heartbeat";
-            gpios = <&gpio2 0 GPIO_ACTIVE_HIGH>;
-            linux,default-trigger = "heartbeat";
-        };
-    };
 };
 
 &iomuxc {
-    pinctrl_hog: hoggrp {
-        fsl,pins = <
-            MX93_PAD_GPIO_IO00__GPIO2_IO00      0x21e       // SOM:  39, heartbeat.
-        >;
-    };
-
-    pinctrl_tpm3: tpm3grp {
-        fsl,pins = <
-            MX93_PAD_GPIO_IO24__TPM3_CH3        0x51e
-        >;
-    };
-
-    pinctrl_captouch: captouchgrp {
-        fsl,pins = <
-            MX93_PAD_GPIO_IO25__GPIO2_IO25          0x31e
-        >;
-    };
-
     pinctrl_fec: fecgrp {
         fsl,pins = <
-            MX93_PAD_ENET2_RD0__ENET1_RGMII_RD0     0x57e
-            MX93_PAD_ENET2_RD1__ENET1_RGMII_RD1     0x57e
-            MX93_PAD_ENET2_RD2__ENET1_RGMII_RD2     0x57e
-            MX93_PAD_ENET2_RD3__ENET1_RGMII_RD3     0x57e
-            MX93_PAD_ENET2_RXC__ENET1_RGMII_RXC     0x5fe
-            MX93_PAD_ENET2_RX_CTL__ENET1_RGMII_RX_CTL   0x57e
-            MX93_PAD_ENET2_TD0__ENET1_RGMII_TD0     0x57e
-            MX93_PAD_ENET2_TD1__ENET1_RGMII_TD1     0x57e
-            MX93_PAD_ENET2_TD2__ENET1_RGMII_TD2     0x57e
-            MX93_PAD_ENET2_TD3__ENET1_RGMII_TD3     0x57e
-            MX93_PAD_ENET2_TXC__ENET1_RGMII_TXC     0x5fe
-            MX93_PAD_ENET2_TX_CTL__ENET1_RGMII_TX_CTL   0x57e
+            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
+            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
+            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
+            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
+            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
+            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
+            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x16
+            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x16
+            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x16
+            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x16
+            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x16
+            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x16
         >;
     };
-};
 
-&lcdif {
-    status = "okay";
-    assigned-clock-rates = <498000000>, <71142857>, <400000000>, <133333333>;
 };
 
 &eqos {
@@ -92,7 +55,7 @@
             qca,disable-smarteee;
             eee-broken-1000t;
             adi,rx-internal-delay-ps = <2000>;
-            reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+            reset-gpios = <&tca9539_adapterBrdPortExp 0 GPIO_ACTIVE_LOW>;
             reset-assert-us = <10000>;
             reset-deassert-us = <20000>;
             vddio-supply = <&vddio1>;
@@ -110,37 +73,17 @@
     pinctrl-0 = <&pinctrl_fec>;
     phy-mode = "rgmii-rxid";
     phy-handle = <&ethphy1>;
-    phy-supply = <&reg_fec_phy>;
     status = "okay";
 };
 
-&lpi2c5 {
-    // EEPROM
-    /*
-    eeprom: at24c04c@54 {
-        compatible = "atmel,24c04";
-        reg = <0x54>;
-        status = "okay";
-    };
-    */
-
-    // ADS1115 4 channel
-    adc: ads1115@48 {
-        compatible = "ti,ads1115";
-        reg = <0x48>;
-        status = "okay";
-    };
-};
-
-&usbotg1 {
+&usb_dwc3_0 {
     dr_mode = "peripheral";
     picophy,pre-emp-curr-control = <3>;
     picophy,dc-vol-level-adjust = <7>;
     status = "okay";
 };
 
-&usbotg2 {
-    disable-over-current;
+&usb_dwc3_1 {
     dr_mode = "host";
     status = "okay";
 };
