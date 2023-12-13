@@ -1,0 +1,19 @@
+diff --git a/arch/arm/dts/imx8mp-var-common-u-boot.dtsi b/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
+index ca8463b1ad..bd822cc49c 100644
+--- a/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
++++ b/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
+@@ -48,11 +48,6 @@
+ 	};
+ };
+ 
+-&pinctrl_reg_usdhc2_vmmc {
+-	u-boot,dm-spl;
+-	u-boot,off-on-delay-us = <20000>;
+-};
+-
+ &reg_usdhc2_vmmc {
+ 	u-boot,dm-spl;
+ };
+-- 
+2.34.1
+

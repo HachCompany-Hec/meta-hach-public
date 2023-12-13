@@ -21,6 +21,7 @@ SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
     file://make_type_c_optional.diff \
+    file://remove_pinctrl_node.diff \
 "
 
 # it would be nice to use variables like ${MACHINE} for these paths, but that breaks SRCPV. Hence, a per machine SRC_URI
