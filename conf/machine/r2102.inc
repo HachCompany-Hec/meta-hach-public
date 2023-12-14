@@ -46,8 +46,7 @@ DDR_FIRMWARE_NAME = " \
 "
 
 # Set U-Boot DTB
-UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
-UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
+UBOOT_DTB_NAME  = "r2102.dtb"
 
 # Set imx-mkimage boot target
 IMXBOOT_TARGETS = "flash_evk"
