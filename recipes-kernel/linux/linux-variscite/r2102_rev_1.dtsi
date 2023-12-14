@@ -1,16 +1,24 @@
-// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
-/*
-* Copyright 2019 NXP
-* Copyright 2020-2021 Variscite Ltd.
-* Hach - r2102 Base device tree.
-*/
+//--------------------------------------------------------------------------------------------------------------------//
+// r2102.dtsi
+//
+// HEC adapter board device tree
+//
+// The adapter board device tree provides the hardware abstraction between the SOM and HEC-derived product boards.
+//
+//! @copyright     Hach Confidential
+//!                Copyright(c) (2023)
+//!                Hach
+//!                All Rights Reserved
+//! This product is protected by copyright and distributed under
+//! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
+//--------------------------------------------------------------------------------------------------------------------//
 
 #include "imx8mp-var-som.dtsi"
 
 / {
     compatible = "variscite,imx8mp-var-som", "fsl,imx8mp";
 
-    model = "Hach-r2102 BASE device tree file, Revision Hardware 1.0";
+    model = "HEC adapter board, Revision 1.0";
 
     aliases {
         // Ethernet 0 & 1 are swapped here compared to what is there in defailt NXP imx8mp.dtsi file. Variscite has done
@@ -41,6 +49,18 @@
         startup-delay-us = <100>;
         regulator-boot-on;
         regulator-always-on;
+    };
+
+    // Adjustable on-SOM regulator for SD I/O voltage.
+    reg_usdhc2_vqmmc: regulator-usdhc2-vqmmc {
+        compatible = "regulator-gpio";
+        regulator-name = "VSD_VSEL";
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <3300000>;
+        gpio = <&gpio2 12 GPIO_ACTIVE_HIGH>;
+        gpios-states = <1>;
+        states = <3300000 0
+              1800000 1>;
     };
 
     /*
@@ -145,10 +165,8 @@
     cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
     bus-width = <4>;
 
-    // Since SD card voltage is fixed power rails, No need to provide special VMMC and VQMMC regulator settings. Disable
-    // for now.
     vmmc-supply = <&reg_usdhc2_vmmc>;
-    //vqmmc-supply = <&reg_usdhc2_vqmmc>;
+    vqmmc-supply = <&reg_usdhc2_vqmmc>;
 
     status = "okay";
 };

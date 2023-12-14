@@ -51,6 +51,18 @@
         regulator-always-on;
     };
 
+    // Adjustable on-SOM regulator for SD I/O voltage.
+    reg_usdhc2_vqmmc: regulator-usdhc2-vqmmc {
+        compatible = "regulator-gpio";
+        regulator-name = "VSD_VSEL";
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <3300000>;
+        gpio = <&gpio2 12 GPIO_ACTIVE_HIGH>;
+        gpios-states = <1>;
+        states = <3300000 0
+              1800000 1>;
+    };
+
     /*
      * 2nd Ethernet "FEC" related phy_supply property. We may not this since we have fixed power supply, however it need
      * to be re-visit for downstream projects' use case.
@@ -153,10 +165,8 @@
     cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
     bus-width = <4>;
 
-    // Since SD card voltage is fixed power rails, No need to provide special VMMC and VQMMC regulator settings. Disable
-    // for now.
     vmmc-supply = <&reg_usdhc2_vmmc>;
-    //vqmmc-supply = <&reg_usdhc2_vqmmc>;
+    vqmmc-supply = <&reg_usdhc2_vqmmc>;
 
     status = "okay";
 };
