@@ -54,11 +54,12 @@
     // Adjustable on-SOM regulator for SD I/O voltage.
     reg_usdhc2_vqmmc: regulator-usdhc2-vqmmc {
         compatible = "regulator-gpio";
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_reg_usdhc2_vqmmc>;
         regulator-name = "VSD_VSEL";
         regulator-min-microvolt = <1800000>;
         regulator-max-microvolt = <3300000>;
-        gpio = <&gpio2 12 GPIO_ACTIVE_HIGH>;
-        gpios-states = <1>;
+        gpios = <&gpio2 12 GPIO_ACTIVE_HIGH>;
         states = <3300000 0
               1800000 1>;
     };
@@ -168,6 +169,7 @@
     vmmc-supply = <&reg_usdhc2_vmmc>;
     vqmmc-supply = <&reg_usdhc2_vqmmc>;
 
+    no-1-8-v;
     status = "okay";
 };
 
@@ -630,6 +632,11 @@
     };
 
     /*SD Card */
+    pinctrl_reg_usdhc2_vqmmc: usdhc2-vqmmcreggrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0
+        >;
+    };
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4           // Pin  80, SD2_CD_B

@@ -13,3 +13,11 @@
 &uart2 {
     u-boot,dm-spl;
 };
+
+&pinctrl_reg_usdhc2_vqmmc {
+    u-boot,dm-spl;
+};
+
+&reg_usdhc2_vqmmc {
+    u-boot,dm-spl;
+};
