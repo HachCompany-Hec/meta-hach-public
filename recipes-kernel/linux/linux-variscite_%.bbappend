@@ -19,6 +19,7 @@ CUSTOM_DEVICETREE:${MACHINE} = "${MACHINE}.dts"
 SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
+    file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
 "
 
 # Using variables in SRC_URI - like BASE_DEVICETREE - will break SRCPV which is used in the parent recipe.
