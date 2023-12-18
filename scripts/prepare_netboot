@@ -32,7 +32,7 @@ CMBUL="\e[35m\e[4m\e[1m";
 CRBFL="\e[31m\e[1m\e[5m"
 
 MACHINE=""
-SOM="var-imx93"
+SOM="var-imx8mp"
 IMAGE_DIR="/opt/hachdev/buildsystem/hec/${SOM}/build/tmp/deploy/images"
 TFTP_DIR="/srv/tftp"
 NFS_DIR="/srv/nfs/hec"

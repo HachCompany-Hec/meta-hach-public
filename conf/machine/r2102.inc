@@ -72,7 +72,7 @@ PREFERRED_PROVIDER_virtual/bootloader:imx8mp-var-dart = "u-boot-variscite"
 TEE_CFG_DDR_SIZE ?= "0x100000000"
 
 # -----------------------------------------------------------------------------
-# End imx93-var-som.conf config lines
+# End imx8mp-var-dart.conf config lines
 
 #
 ## Add machine features.
