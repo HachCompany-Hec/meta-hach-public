@@ -25,7 +25,7 @@ SRC_URI += "\
 # Using variables in SRC_URI - like BASE_DEVICETREE - will break SRCPV which is used in the parent recipe.
 # Hence the machine specific SRC_URIs below.
 SRC_URI:append:r2101 = "\
-    file://r2102_rev_1.dtsi \
+    file://r2102.dtsi \
     file://r2101.dts \
 "
 
@@ -35,12 +35,12 @@ SRC_URI:append:r2102 = "\
 "
 
 SRC_URI:append:r2103 = "\
-    file://r2102_rev_1.dtsi \
+    file://r2102.dtsi \
     file://r2103.dts \
 "
 
 SRC_URI:append:r9861 = "\
-    file://r2102_rev_1.dtsi \
+    file://r2102.dtsi \
     file://r9861.dts \
 "
 
