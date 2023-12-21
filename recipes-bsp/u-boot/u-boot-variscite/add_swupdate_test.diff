@@ -1,8 +1,8 @@
 diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 3063851cf9..5b72c369b2 100644
+index 0207e46009..45a466b91b 100644
 --- a/include/configs/imx8mp_var_dart.h
 +++ b/include/configs/imx8mp_var_dart.h
-@@ -136,6 +136,10 @@
+@@ -139,6 +139,10 @@
  				"echo WARN: Cannot load the DT; " \
  			"fi; " \
  		"fi;\0" \
@@ -13,11 +13,13 @@ index 3063851cf9..5b72c369b2 100644
  	"netargs=setenv bootargs ${mcore_clk} console=${console} " \
  		"root=/dev/nfs ${cma_size} cma_name=linux,cma " \
  		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
-@@ -160,6 +164,7 @@
+@@ -163,7 +167,8 @@
  			"fi; " \
  		"fi;\0" \
  	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
+-		"run ramsize_check; " \
 +        "run swupdate_test; " \
- 		"run ramsize_check; " \
++        "run ramsize_check; " \
  		"mmc dev ${mmcdev}; " \
  		"if mmc rescan; then " \
+ 			"if test ${use_m7} = yes && run loadm7bin; then " \

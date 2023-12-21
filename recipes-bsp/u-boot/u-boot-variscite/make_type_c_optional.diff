@@ -1,17 +1,16 @@
 diff --git a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.c b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.c
-index dbf8b319a1..8faa0f57e6 100644
+index 878d73f15a..7c04ae2829 100644
 --- a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.c
 +++ b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.c
-@@ -329,9 +329,9 @@ int board_ehci_usb_phy_mode(struct udevice *dev)
+@@ -302,8 +302,9 @@ int board_ehci_usb_phy_mode(struct udevice *dev)
  
  int board_init(void)
  {
--	if (CONFIG_IS_ENABLED(EXTCON_PTN5150)) {
+-	if (CONFIG_IS_ENABLED(EXTCON_PTN5150))
 -		extcon_ptn5150_setup(&usb_ptn5150);
--	}
 +#ifdef CONFIG_EXTCON_PTN5150
 +    extcon_ptn5150_setup(&usb_ptn5150);
 +#endif
  
- 	if (IS_ENABLED(CONFIG_FEC_MXC)) {
+ 	if (IS_ENABLED(CONFIG_FEC_MXC))
  		setup_fec();
