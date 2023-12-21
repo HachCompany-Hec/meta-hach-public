@@ -3,7 +3,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 LOCALVERSION:${MACHINE} = "-${MACHINE}"
 
 # Prevent the use of in-tree defconfig
-KBUILD_DEFCONFIG:mx9-nxp-bsp = ""
+KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
 # REV-1 Adapter Board File
