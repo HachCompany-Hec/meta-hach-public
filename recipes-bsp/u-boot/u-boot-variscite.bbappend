@@ -32,14 +32,14 @@ SRC_URI:append:r2102 = "\
     file://r2102_rev_1.dtsi \
     file://r2102-u-boot.dtsi \
 "
+SRC_URI:append:r2101 = "\
+    file://r2101.cfg \
+    file://r2101.dts \
+    file://r2101_rev_1.dtsi \
+    file://r2101-u-boot.dtsi \
+"
 
 BASE_DEVICETREE ?= "r2102_rev_1.dtsi"
-
-# These branch/rev strings come from meta-variscite-bsp-imx/recipes-bsp/u-boot/u-boot-common.inc.
-# The patches above target this particular u-boot version.
-SRCBRANCH = "lf_v2023.04_var01"
-SRCREV = "23a12fd49fcfe36007e5933fbe39aeabb14fb410"
-UBOOT_INITIAL_ENV_DEVICE:${MACHINE} = "sd"
 
 # Install our device trees into the uboot source, for machines that have custom trees
 do_configure:append() {
