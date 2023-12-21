@@ -1,23 +1,23 @@
-diff --git a/include/configs/imx93_var_som.h b/include/configs/imx93_var_som.h
-index f3ce5a9030..dfc88ec70b 100644
---- a/include/configs/imx93_var_som.h
-+++ b/include/configs/imx93_var_som.h
-@@ -124,6 +124,10 @@
- 				"fi; " \
- 			"fi;" \
+diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
+index 3063851cf9..5b72c369b2 100644
+--- a/include/configs/imx8mp_var_dart.h
++++ b/include/configs/imx8mp_var_dart.h
+@@ -136,6 +136,10 @@
+ 				"echo WARN: Cannot load the DT; " \
+ 			"fi; " \
  		"fi;\0" \
-+	"swupdate_test=" \
-+		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
-+			"setenv ustate 2; saveenv; " \
-+		"fi;\0" \
- 	"netargs=setenv bootargs ${jh_clk} console=${console} " \
- 		"${cma_size} cma_name=linux,cma " \
- 		"root=/dev/nfs " \
-@@ -163,6 +167,7 @@
- 			"setenv cma_size cma=128M; " \
++    "swupdate_test=" \
++        "if test -n \"${ustate}\" -a ${ustate} = 1; then " \
++            "setenv ustate 2; saveenv; " \
++        "fi;\0" \
+ 	"netargs=setenv bootargs ${mcore_clk} console=${console} " \
+ 		"root=/dev/nfs ${cma_size} cma_name=linux,cma " \
+ 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
+@@ -160,6 +164,7 @@
+ 			"fi; " \
  		"fi;\0" \
  	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
-+		"run swupdate_test; " \
++        "run swupdate_test; " \
  		"run ramsize_check; " \
- 		"mmc dev ${mmcdev}; if mmc rescan; then " \
- 		   "if test ${use_m33} = yes && run loadm33bin; then " \
+ 		"mmc dev ${mmcdev}; " \
+ 		"if mmc rescan; then " \
