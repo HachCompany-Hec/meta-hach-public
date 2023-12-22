@@ -32,12 +32,6 @@ SRC_URI:append:r2102 = "\
     file://r2102_rev_1.dtsi \
     file://r2102-u-boot.dtsi \
 "
-SRC_URI:append:r2101 = "\
-    file://r2101.cfg \
-    file://r2101.dts \
-    file://r2101_rev_1.dtsi \
-    file://r2101-u-boot.dtsi \
-"
 
 BASE_DEVICETREE ?= "r2102_rev_1.dtsi"
 
