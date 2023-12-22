@@ -19,7 +19,6 @@ SRC_URI += "\
 "
 
 do_configure:append() {
-    #cp ${WORKDIR}/${CUSTOM_DEVICETREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${LEGACY_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${MACHINE}.dts ${S}/arch/arm64/boot/dts/freescale
