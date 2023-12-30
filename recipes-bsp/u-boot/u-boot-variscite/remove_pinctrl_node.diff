@@ -14,6 +14,3 @@ index ca8463b1ad..bd822cc49c 100644
  &reg_usdhc2_vmmc {
  	u-boot,dm-spl;
  };
--- 
-2.34.1
-

@@ -19,6 +19,3 @@ index 4cb799ea4157..ac46764e3f4a 100644
  	phydev->master_slave_set = MASTER_SLAVE_CFG_UNKNOWN;
  
  	/* Deassert the reset signal */
--- 
-2.34.1
-

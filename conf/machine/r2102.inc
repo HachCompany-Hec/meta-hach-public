@@ -1,3 +1,6 @@
+# Lines from imx8mp-var-dart.conf below
+# -----------------------------------------------------------------------------
+
 MACHINEOVERRIDES =. "mx8mp:"
 
 require conf/machine/include/imx-base.inc
@@ -5,14 +8,16 @@ require conf/machine/include/arm/armv8a/tune-cortexa53.inc
 
 require conf/machine/variscite.inc
 
-# Lines from imx8mp-var-dart.conf below
-# -----------------------------------------------------------------------------
+# NOTE: Since our hardware doesn't use wireless i.MX8MP SoM, We don't need to include wireless Variscite's INC file.
+#require variscite_bcm43xx.inc
 
 # Variscite BSP default providers
 PREFERRED_PROVIDER_virtual/kernel:imx8mp-var-dart ?= "linux-variscite"
 PREFERRED_PROVIDER_u-boot:imx8mp-var-dart ?= "u-boot-variscite"
 PREFERRED_PROVIDER_u-boot-fw-utils:imx8mp-var-dart ?= "u-boot-fw-utils"
 PREFERRED_PROVIDER_virtual/bootloader:imx8mp-var-dart ?= "u-boot-variscite"
+
+MACHINE_FEATURES:remove = "nxpiw612-sdio"
 
 KERNEL_DEVICETREE = " \
     freescale/imx8mp-var-dart-dt8mcustomboard.dtb \
@@ -46,7 +51,8 @@ DDR_FIRMWARE_NAME = " \
 "
 
 # Set U-Boot DTB
-UBOOT_DTB_NAME  = "r2102.dtb"
+UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
+UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
 
 # Set imx-mkimage boot target
 IMXBOOT_TARGETS = "flash_evk"
@@ -77,13 +83,13 @@ TEE_CFG_DDR_SIZE ?= "0x100000000"
 #
 ## Add machine features.
 #
-DISTRO_FEATURES:append =  " virtualization tpm"
+DISTRO_FEATURES:append =  " tpm"
 MACHINE_FEATURES:append = " tpm2"
 
 #
 ## Remove global features that HACH doesn't use.
 #
-MACHINE_FEATURES:remove = " bluetooth wifi iw612"
+MACHINE_FEATURES:remove = " bluetooth wifi"
 MACHINE_EXTRA_RDEPENDS:remove = " packagegroup-tools-bluetooth bluealsa wpa-supplicant wireless-regdb-static"
 DISTRO_FEATURES:remove = " 3g"
 

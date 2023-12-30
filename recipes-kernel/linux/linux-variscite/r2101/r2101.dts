@@ -5,7 +5,7 @@
 * Copyright 2023 Hach Company.
 */
 
-#include "r2102.dtsi"
+#include "r2102-legacy.dtsi"
 
 / {
     model = "Hach r2101 based on VAR-SOM-MX8M-PLUS";

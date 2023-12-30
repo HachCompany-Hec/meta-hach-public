@@ -14,7 +14,7 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
-    bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
+        bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
 "
 
 IMAGE_FEATURES += " \

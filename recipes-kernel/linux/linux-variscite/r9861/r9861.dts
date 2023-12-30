@@ -5,7 +5,7 @@
  * Hach r2102 device tree.
  */
 
-#include "r2102.dtsi"
+#include "r2102-legacy.dtsi"
 
 / {
     model = "Hach r9861 Spectrophotometer.";
