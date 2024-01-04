@@ -80,6 +80,12 @@ TEE_CFG_DDR_SIZE ?= "0x100000000"
 # -----------------------------------------------------------------------------
 # End imx8mp-var-dart.conf config lines
 
+# Set WKS file to configure image partitioning
+WKS_FILE:mx8-nxp-bsp = "r2102.wks.in"
+
+# Add wic bitmap, for more efficient flashing. This file maps which blocks are actually used in the .wic image.
+IMAGE_FSTYPES += " wic.bmap"
+
 #
 ## Add machine features.
 #
