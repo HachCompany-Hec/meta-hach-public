@@ -82,7 +82,6 @@
         >;
     };
 
-    // ? - Not sure what used for and different than symphony
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4           // Pin  80, SD2_CD_B
