@@ -1,14 +1,182 @@
-// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
-/*
- * Copyright 2019 NXP
- * Copyright 2020-2021 Variscite Ltd.
- * Hach r2103 custom device tree.
- */
+//--------------------------------------------------------------------------------------------------------------------//
+// r2103.dts
+//
+// r2103 main board rev 1 device tree
+//
+// The r2103 main board device tree is for internal use only and provides implementation of SOM interfaces
+// not implemented by the adapter board.
+//
+//! @copyright     Hach Confidential
+//!                Copyright(c) (2023)
+//!                Hach
+//!                All Rights Reserved
+//! This product is protected by copyright and distributed under
+//! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
+//--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102-legacy.dtsi"
+#include "r2102_rev_1.dtsi"
 
 / {
-    model = "Hach r2103 controller.";
+    model = "Hach r2103 controller main board.";
+
+    aliases {
+        ethernet0 = &eqos;
+        ethernet1 = &fec;
+    };
+
+    // 2nd Ethernet "FEC" related phy_supply property.
+    reg_fec_phy: regulator-fec-phy {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy";
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <1800000>;
+        regulator-enable-ramp-delay = <20000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+
+    gpio-leds {
+        compatible = "gpio-leds";
+        status = "okay";
+
+        heartbeat {
+            label = "Heartbeat";
+            linux,default-trigger = "heartbeat";
+            gpios = <&gpio5 13 GPIO_ACTIVE_HIGH>;
+        };
+    };
+
+    // TODO :check parameters for pwms
+    backlight: backlight {
+        compatible = "pwm-backlight";
+        pwms = <&pwm1 0 1000000 0>;
+        status = "okay";
+
+        brightness-levels = < 0  1  2  3  4  5  6  7  8  9
+                             10 11 12 13 14 15 16 17 18 19
+                             20 21 22 23 24 25 26 27 28 29
+                             30 31 32 33 34 35 36 37 38 39
+                             40 41 42 43 44 45 46 47 48 49
+                             50 51 52 53 54 55 56 57 58 59
+                             60 61 62 63 64 65 66 67 68 69
+                             70 71 72 73 74 75 76 77 78 79
+                             80 81 82 83 84 85 86 87 88 89
+                             90 91 92 93 94 95 96 97 98 99
+                            100>;
+        default-brightness-level = <80>;
+    };
+
+    // TODO: replace this section with FEMA/HT/Densitron definitions
+    lvds_panel {
+        compatible = "fema", "panel-lvds";
+        backlight = <&backlight>;
+        width-mm = <153>;
+        height-mm = <87>;
+        label = "fema";
+        data-mapping = "jeida-24";
+        status = "okay";
+
+        // TODO: check these values for Rialto display
+        // This is for the Varscite display
+        panel-timing {
+            clock-frequency = <71000000>;
+            hactive = <800>;
+            vactive = <480>;
+            hback-porch = <40>;
+            hfront-porch = <40>;
+            vback-porch = <29>;
+            vfront-porch = <13>;
+            hsync-len = <48>;
+            vsync-len = <3>;
+            hsync-active = <0>;
+            vsync-active = <0>;
+            de-active = <1>;
+        };
+        // End of Panel-specific definitions
+        port {
+            panel_lvds_in: endpoint {
+                remote-endpoint = <&lvds_out>;
+            };
+        };
+    };
+};
+
+&iomuxc {
+    pinctrl_pwm1: pwm1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116           // Pin  17, PWM_A
+        >;
+    };
+
+    /* PWM_C */
+    pinctrl_pwm2_4to20_a: pwm2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO11__PWM2_OUT                   0x116           // Pin  69, PWM_C
+        >;
+    };
+
+    /* PWM_B */
+    pinctrl_pwm3_4to20_a: pwm3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116           // Pin  68, PWM_B
+        >;
+    };
+    
+    /* UART_B */
+    pinctrl_uart3: uart3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_ECSPI1_SCLK__UART3_DCE_RX              0x140           // Pin  53, UART_B_RX
+            MX8MP_IOMUXC_ECSPI1_MOSI__UART3_DCE_TX              0x140           // Pin  52, UART_B_TX
+            MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x140           // Pin  50, UART_B_CTS
+            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x140           // Pin  51, UART_B_RTS
+        >;
+    };
+
+    /* UART_C */
+    pinctrl_uart4: uart4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40            // Pin 115
+            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40            // Pin 171
+        >;
+    };
+
+    pinctrl_captouch: captouchgrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03       0x16
+        >;
+    };
+
+    pinctrl_fec: fecgrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
+            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
+            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
+            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
+            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
+            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
+            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x00
+            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x00
+            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x00
+            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x00
+            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x00
+            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
+        >;
+    };
+
+    /* Port Expander - IRQ */
+    pinctrl_pcal9539_mb: gpioMBPEIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                 0x12            // Pin  22, GPIO14
+        >;
+    };
+
+
+};
+
+&pwm1 {
+    pinctrl-0 = <&pinctrl_pwm1>;
+    pinctrl-names = "default";
+    status = "okay";
 };
 
 &pwm2 {
@@ -17,12 +185,227 @@
     status = "okay";
 };
 
-&iomuxc {
-    pinctrl-names = "default";
-    
-    pinctrl_pwm2_4to20_a: pwm2grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO11__PWM2_OUT                   0x116           // Pin  69, WIPER_PWM_REV
-        >;
+/* Display and touch screen interfaces declared in parent file */
+
+&ldb {
+    status = "okay";
+
+    lvds-channel@0 {
+        status = "okay";
+
+        port@1 {
+            reg = <1>;
+
+            lvds_out: endpoint {
+                remote-endpoint = <&panel_lvds_in>;
+            };
+        };
     };
+};
+
+&ldb_phy {
+    status = "okay";
+};
+
+&lcdif2 {
+    status = "okay";
+};
+
+/* Networking interfaces declared previously */
+
+&eqos {
+    mdio {
+        ethphy1: ethernet-phy@5 {
+            compatible = "ethernet-phy-ieee802.3-c22";
+            reg = <5>;
+            qca,disable-smarteee;
+            eee-broken-1000t;
+            vddio-supply = <&vddio1>;
+
+            vddio1: vddio-regulator {
+                regulator-min-microvolt = <1800000>;
+                regulator-max-microvolt = <1800000>;
+            };
+        };
+    };
+};
+
+&fec {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_fec>;
+    phy-mode = "rgmii-rxid";
+    phy-handle = <&ethphy1>;
+/*            reset-gpios = <&tca9539_adapterBrdPortExp 0 GPIO_ACTIVE_LOW>;
+            reset-assert-us = <10000>;
+            reset-deassert-us = <20000>;
+*/
+    phy-supply = <&reg_fec_phy>;
+    status = "okay";
+};
+
+/*
+ * USB interfaces -
+ */
+&usb3_phy0 {
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+    status = "okay";
+};
+
+&usb3_0 {
+    status = "okay";
+};
+
+&usb_dwc3_0 {
+    dr_mode = "otg";
+    hnp-disable;
+    srp-disable;
+    adp-disable;
+    usb-role-switch;
+    role-switch-default-mode = "none";
+    snps,dis-u1-entry-quirk;
+    snps,dis-u2-entry-quirk;
+    status = "okay";
+};
+
+&usb3_phy1 {
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vref-tune = <0xb>;
+    status = "okay";
+};
+
+&usb3_1 {
+    status = "okay";
+};
+
+&usb_dwc3_1 {
+    dr_mode = "host";
+    status = "okay";
+};
+
+/* I2C bus devices */
+/*
+ * I2C_B interface -
+ */
+&i2c1 {
+
+};
+
+/*
+ * I2C_A interface - Rialto main board additions
+ */
+&i2c3 {
+    /* This adds to what is defined for the HEC adapter board */
+
+    /* GPIO expander [Main Board] NXP PCAL9539APW -
+     * NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
+     * interrupts and reset. Voltages, addressing and packaging differ. */
+    pcal9539_mainBrdPortExp: gpio@75 {
+        compatible = "nxp,pcal6416";
+        reg = <0x75>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pcal9539_mb>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        /* uses GPIO14, SOM pin 22 for interrupt which is on GPIO4_IO22 */
+        interrupt-parent = <&gpio4>;
+        interrupts = <22 IRQ_TYPE_EDGE_FALLING>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
+
+        /*
+         * GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
+         */
+        reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
+
+        gpio-line-names = "GPIO_RELAY1",
+                          "GPIO_RELAY2",
+                          "GPIO_RELAY3",
+                          "GPIO_TEMP_MEAS_INT",
+                          "GPIO_M04", // GPIO_LCD_TFT_RESET - relocated to display board IOEXP
+                          "GPIO_M05", // GPIO_LCD_TFT_STBYB - relocated to display board IOEXP
+                          "GPIO_USBH_VBUS_EN",
+                          "GPIO_USBH_FAULT",
+                          "GPIO_POE_TPH",
+                          "GPIO_POE_TPL",
+                          "GPIO_SC_SEN_CURR_SEL",
+                          "GPIO_TP35",
+                          "GPIO_TP36",
+                          "GPIO_TP37",
+                          "GPIO_TP39", /* TP38 is elsewhere */
+                          "GPIO_TP40";
+
+        //SC sensor is an input line which needs to wake the system up using an IRQ.
+        wakeup-source;
+
+        status = "okay";
+    };
+
+    tcn75a_mb_temp: tcn75a_mb_temp@4f {
+        compatible = "microchip,tcn75";
+        reg = <0x4f>;
+         /* uses main board GPIO port expander P0_3, pin 7 for interrupt which is on GPIO_TEMP_MEAS_INT */
+         /* Note: inclusion of the interrupt may or may not make a difference. Initial testing does not */
+         interrupt-parent = <&pcal9539_mainBrdPortExp>;
+         interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
+
+         status = "okay";
+        };
+
+    //EEPROM for Hardware ID on the main board
+    eeprom_mb: at24c04c@56 {
+        compatible = "atmel,24c04";
+        reg = <0x56>;
+        status = "okay";
+    };
+
+    // ADS1115 4 channel for current measurement on the main board
+    adc_current: ads1115@48 {
+        compatible = "ti,ads1115";
+        reg = <0x48>;
+        status = "okay";
+    };
+};
+
+/*
+ * I2C_C interface - Rialto display board additions
+ */
+&i2c4 {
+// Capacitive touch controller.
+/* Symphony display touch
+ft5x06_ts: ft5x06_ts@38 {
+    status = "okay";
+    compatible = "edt,edt-ft5206";
+    reg = <0x38>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_captouch>;
+    interrupt-parent = <&gpio5>;
+    interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
+    touchscreen-size-x = <800>;
+    touchscreen-size-y = <480>;
+    touchscreen-inverted-x;
+    touchscreen-inverted-y;
+    wakeup-source;
+}; */
+//  Capacitive touch controller
+
+// for Curtis: <<<<<<<<<<<<<
+
+/* uses GPIO16, SOM pin 24 for interrupt which is on GPIO4_IO24 */
+/*        interrupt-parent = <&gpio4>;
+        interrupts = <24 IRQ_TYPE_EDGE_FALLING>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
+*/
+/*
+ * GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+ */
+//        reset-gpios = <&tca9539_adapterBrdPortExp 4 GPIO_ACTIVE_LOW>;
+
 };
