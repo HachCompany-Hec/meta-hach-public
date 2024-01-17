@@ -16,8 +16,9 @@
 
 #include "r2102_rev_1.dtsi"
 
+
 / {
-    model = "Hach r2103 controller main board.";
+    model = "Hach r2103 controller main board. CURT - 17";
 
     aliases {
         ethernet0 = &eqos;
@@ -66,39 +67,39 @@
         default-brightness-level = <80>;
     };
 
-    // TODO: replace this section with FEMA/HT/Densitron definitions
+    /* FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler. 
+    */
     lvds_panel {
-        compatible = "fema", "panel-lvds";
+        compatible = "sgd,ek79001h", "panel-lvds";
         backlight = <&backlight>;
-        width-mm = <153>;
-        height-mm = <87>;
-        label = "fema";
-        data-mapping = "jeida-24";
+        width-mm = <154>;
+        height-mm = <86>;
+        label = "fema_ek79001h_display";
+        data-mapping = "vesa-24";
         status = "okay";
 
-        // TODO: check these values for Rialto display
-        // This is for the Varscite display
         panel-timing {
-            clock-frequency = <71000000>;
-            hactive = <800>;
-            vactive = <480>;
-            hback-porch = <40>;
-            hfront-porch = <40>;
-            vback-porch = <29>;
-            vfront-porch = <13>;
-            hsync-len = <48>;
-            vsync-len = <3>;
+            clock-frequency = <44900000 51200000 63000000>;
+            hactive = <1024>;
+            vactive = <600>;
+            hback-porch = <160>;
+            hfront-porch = <16 160 216>;
+            vback-porch = <23>;
+            vfront-porch = <1 12 127>;
+            hsync-len = <1 70 140>;
+            vsync-len = <1 10 20>;
             hsync-active = <0>;
             vsync-active = <0>;
-            de-active = <1>;
+            de-active = <0x01>;
         };
-        // End of Panel-specific definitions
+
         port {
             panel_lvds_in: endpoint {
                 remote-endpoint = <&lvds_out>;
             };
         };
     };
+ 
 };
 
 &iomuxc {
@@ -163,12 +164,21 @@
         >;
     };
 
-    /* Port Expander - IRQ */
+    /* Main Board Port Expander - IRQ */
     pinctrl_pcal9539_mb: gpioMBPEIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                 0x12            // Pin  22, GPIO14
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x12            // Pin  22, GPIO14
         >;
     };
+
+    /* Display Board Port Expander - IRQ */
+    pinctrl_pcal9539_displaybd: gpioDisplayPEIrq {
+        // PUll Disabled, CMOS, WEAK Pull Down, Open Drain Disable, Fast Slew, x4 drive strength.
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x12            // Pin  24, GPIO16
+        >;
+    };
+
 
 
 };
@@ -190,7 +200,9 @@
 &ldb {
     status = "okay";
 
-    lvds-channel@0 {
+    lvds-channel@1 {
+        fsl,data-mapping = "spwg";
+        fsl,data-width = <24>;
         status = "okay";
 
         port@1 {
@@ -292,7 +304,7 @@
  * I2C_B interface -
  */
 &i2c1 {
-
+    //nothing defined presently on main board
 };
 
 /*
@@ -316,6 +328,7 @@
         /* uses GPIO14, SOM pin 22 for interrupt which is on GPIO4_IO22 */
         interrupt-parent = <&gpio4>;
         interrupts = <22 IRQ_TYPE_EDGE_FALLING>;
+        #address-cells = <0>; // to stop warning
         interrupt-controller;
         #interrupt-cells = <2>;
 
@@ -377,6 +390,75 @@
  * I2C_C interface - Rialto display board additions
  */
 &i2c4 {
+
+    /* GPIO expander on the Display Board 
+    */
+    pcal9539_displayBrdPortExp: gpio@74 {
+        compatible = "nxp,pca9539";
+        reg = <0x74>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pcal9539_displaybd>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        // SOM pin 24 for interrupt which is on GPIO4_IO24 
+        interrupt-parent = <&gpio4>;
+        interrupts = <24 IRQ_TYPE_EDGE_FALLING>;
+
+        interrupt-controller;
+        #interrupt-cells = <2>;
+
+        // GPIO_PO4 line is a reset line tied to the Port expander on the adapter board.
+        reset-gpios = <&tca9539 4 GPIO_ACTIVE_LOW>;
+
+        gpio-line-names = "LED_RED_LO",
+                          "LED_RED_HI",
+                          "LED_AMB_LO",
+                          "LED_AMB_HI",
+                          "LED_WHT1_LO", 
+                          "LED_WHT1_HI", 
+                          "LED_WHT2_LO",
+                          "LED_WHT2_HI",
+                          "LCD_TFT_BIAS_EN",
+                          "LCD_TFT_SELB",
+                          "LCD_TFT_L/R",
+                          "LCD_TFT_U/D",
+                          "LCD_TFT_VDD_NOT",  // Active Low enable. 
+                          "LCD_TP_RESET",
+                          "LCD_TFT_RESET",
+                          "LCD_TFT_STBYB";
+
+        //SC sensor is an input line which needs to wake the system up using an IRQ.
+        wakeup-source;
+        status = "okay";
+    };
+
+    /* FEMA Capacitive touch controller 
+    */
+    gt911ts: gt911ts@5d {
+        compatible = "goodix,gt911";
+        reg = <0x5d>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_captouch>;
+        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        interrupt-parent = <&gpio4>;
+        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+
+        interrupt-controller;
+        #interrupt-cells = <2>;
+
+        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
+        touchscreen-size-x = <1024>;
+        touchscreen-size-y = <600>;
+        touchscreen-inverted-x;
+        touchscreen-inverted-y;
+        wakeup-source;
+        status = "okay";
+    };
+
+
 // Capacitive touch controller.
 /* Symphony display touch
 ft5x06_ts: ft5x06_ts@38 {
