@@ -429,7 +429,7 @@
                           "LCD_TFT_RESET",
                           "LCD_TFT_STBYB";
 
-        //SC sensor is an input line which needs to wake the system up using an IRQ.
+        //Touch panel touch IRQ line (13) which needs to wake the system up using an IRQ.
         wakeup-source;
         status = "okay";
     };
