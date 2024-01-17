@@ -18,7 +18,7 @@
 
 
 / {
-    model = "Hach r2103 controller main board. CURT - 17";
+    model = "Hach r2103 controller main board.";
 
     aliases {
         ethernet0 = &eqos;
