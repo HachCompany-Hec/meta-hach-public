@@ -123,6 +123,13 @@
     status = "okay";
 };
 
+// uart1, labled "A" on the board - useful for testing.
+&uart1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart1>;
+    status = "okay";
+};
+
 &i2c4 {
     // Capacitive touch controller.
     ft5x06_ts: ft5x06_ts@38 {
