@@ -126,6 +126,13 @@
             MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
         >;
     };
+
+    pinctrl_uart1: uart1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART1_RXD__UART1_DCE_RX                0x40
+            MX8MP_IOMUXC_UART1_TXD__UART1_DCE_TX                0x40
+        >;
+    };
 };
 
 &pwm1 {
@@ -157,6 +164,13 @@
     phy-mode = "rgmii-rxid";
     phy-handle = <&ethphy1>;
     phy-supply = <&reg_fec_phy>;
+    status = "okay";
+};
+
+// uart1, labled "A" on the board - useful for testing.
+&uart1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart1>;
     status = "okay";
 };
 
