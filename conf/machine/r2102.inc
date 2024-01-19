@@ -62,7 +62,7 @@ IMX_BOOT_SOC_TARGET = "iMX8MP"
 # Extra firmware package name, that is required to build boot container for fslc bsp
 IMX_EXTRA_FIRMWARE = "firmware-imx-8m"
 
-SERIAL_CONSOLES = "115200;ttymxc0 115200;ttymxc1"
+SERIAL_CONSOLES = "115200;ttymxc1"
 
 IMAGE_BOOTLOADER = "imx-boot"
 
