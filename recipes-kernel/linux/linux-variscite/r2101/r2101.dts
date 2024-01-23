@@ -147,8 +147,14 @@
     };
 
     // Photo-diode board - SPI CS line.
+    // PD_BD_DPOT_CS: spidev@3 {
+    //     compatible = "var,spidev";
+    //     reg = <3>;
+    //     spi-max-frequency = <20000000>;
+    //     status = "okay";
+    // };
     PD_BD_DPOT_CS: spidev@3 {
-        compatible = "var,spidev";
+        compatible = "ad5204", "adi,ad5204", "ad,ad5204";
         reg = <3>;
         spi-max-frequency = <20000000>;
         status = "okay";
