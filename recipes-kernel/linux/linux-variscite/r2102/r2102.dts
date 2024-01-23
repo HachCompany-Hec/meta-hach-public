@@ -14,7 +14,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102_rev_1.dtsi"
+#include "r2102_rev_2.dtsi"
 
 / {
     model = "HEC evaluation board.";
@@ -98,12 +98,6 @@
 };
 
 &iomuxc {
-    pinctrl_pwm1: pwm1grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116           // Pin  17, PWM_A
-        >;
-    };
-
     pinctrl_captouch: captouchgrp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03       0x16
@@ -126,12 +120,6 @@
             MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
         >;
     };
-};
-
-&pwm1 {
-    pinctrl-names = "default";
-    pinctrl-0 = <&pinctrl_pwm1>;
-    status = "okay";
 };
 
 &eqos {
@@ -263,4 +251,12 @@
         reg = <0x48>;
         status = "okay";
     };
+};
+
+&i2c5 {
+    status = "disabled";
+};
+
+&flexcan2 {
+	status = "disabled";
 };
