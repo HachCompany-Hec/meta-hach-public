@@ -258,5 +258,5 @@
 };
 
 &flexcan2 {
-	status = "disabled";
+    status = "disabled";
 };
