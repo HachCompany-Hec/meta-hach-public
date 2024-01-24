@@ -245,11 +245,70 @@
     };
     */
 
-    // ADS1115 4 channel
+    // ADS1115 4 channel, where
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // pga (full scale):    0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
     adc: ads1115@48 {
         compatible = "ti,ads1115";
         reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
     };
 };
 
