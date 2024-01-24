@@ -147,7 +147,7 @@
     };
 
     // Photo-diode board - SPI CS line.
-    // PD_BD_DPOT_CS: spidev@3 {
+    // PD_BD_DPOT_CS: digitalPot@3 {
     //     compatible = "var,spidev";
     //     reg = <3>;
     //     spi-max-frequency = <20000000>;
