@@ -188,44 +188,262 @@
         reg = <0x41>;
         gpio-controller;
         #gpio-cells = <2>;
-        gpio-line-names = "charge_boost_disable", "charge_disable", "heater_enable", "ignition_enable";
+        gpio-line-names = "charge_boost_disable",
+                          "charge_disable",
+                          "heater_enable",
+                          "ignition_enable";
         status = "okay";
     };
+
+    // ADS1115 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // pga (full scale):    0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
+    //
+    // Samples per second (ADS1015):
+    //                      0: 128
+    //                      1: 250
+    //                      2: 490
+    //                      3: 920
+    //                      4: 1600 (default)
+    //                      5: 2400
+    //                      6: 3300
+    //                      7: 3300
+    //
+    // Samples per second (ADS1115):
+    //                      0: 8
+    //                      1: 16
+    //                      2: 32
+    //                      3: 64
+    //                      4: 128 (default)
+    //                      5: 250
+    //                      6: 475
+    //                      7: 860
     ads1015_i16_fb@48 {
         compatible = "ti,ads1015";
         reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <0>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <0>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <0>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <0>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
     };
+
     ads1015_i15_fb@49 {
         compatible = "ti,ads1015";
         reg = <0x49>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <0>;
+            ti,datarate = <1>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <0>;
+            ti,datarate = <1>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+            ti,datarate = <1>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <0>;
+            ti,datarate = <1>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <0>;
+            ti,datarate = <1>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+            ti,datarate = <1>;
+        };
     };
     /* Flash Board Devices - END */
+
 
     /* Photo Diode Board Devices - START */
     ads1115_u12_pd@4a {
         compatible = "ti,ads1115";
         reg = <0x4a>;
 
-        //         pinctrl-names = "default";
-        //         pinctrl-0 = <&pinctrl_ads1115_u12_pd_Irq>;
-        //         interrupt-parent = <&gpioX>;
-        //         interrupts = <YZ IRQ_TYPE_LEVEL_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_ads1115_u12_pd_Irq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <12 IRQ_TYPE_LEVEL_LOW>;
+
+        #address-cells = <1>;
+        #size-cells = <0>;
 
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
     };
     ads1115_u22_pd@4b{
         compatible = "ti,ads1115";
         reg = <0x4b>;
 
-        //         pinctrl-names = "default";
-        //         pinctrl-0 = <&pinctrl_ads1115_u22_pd_Irq>;
-        //         interrupt-parent = <&gpioX>;
-        //         interrupts = <YZ IRQ_TYPE_LEVEL_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_ads1115_u22_pd_Irq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <13 IRQ_TYPE_LEVEL_LOW>;
+
+        #address-cells = <1>;
+        #size-cells = <0>;
 
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
     };
+
     tca9539_pd: gpio@74 {
         compatible = "ti,tca9539";
         reg = <0x74>;
@@ -295,7 +513,51 @@
         interrupt-parent = <&gpio1>;
         interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
 
+        #address-cells = <1>;
+        #size-cells = <0>;
+
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+            ti,datarate = <4>;
+        };
     };
 
     // EEPROM (Main Board)
@@ -593,7 +855,7 @@
 
             // Photo-Diode board related.
             MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, PD_BD_LED
-            MX8MP_IOMUXC_SAI1_TXD0__GPIO4_IO12                  0x12            // Pin  73, PD_BD_MEAS_RDY
+            //MX8MP_IOMUXC_SAI1_TXD0__GPIO4_IO12                  0x12            // Pin  73, PD_BD_MEAS_RDY
             MX8MP_IOMUXC_SAI1_TXD4__GPIO4_IO16                  0x12            // Pin 113, PD_BD_RST_BAR
 
             // Both Shutter control.
@@ -662,6 +924,18 @@
     pinctrl_adc1115_Irq: adc1115Irq {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO00__GPIO1_IO00                 0x12            // Pin  40, ADC_TEMP_RDY
+        >;
+    };
+
+    pinctrl_ads1115_u12_pd_Irq: pdAds1115MeasIrq {
+        fs,pins = <
+            MX8MP_IOMUXC_SAI1_TXD0__GPIO4_IO12                  0x12            // Pin  73, PD_BD_MEAS_RDY
+        >;
+    };
+
+    pinctrl_ads1115_u22_pd_Irq: pdAds1115MeasIrq {
+        fs,pins = <
+            MX8MP_IOMUXC_SAI1_TXD1__GPIO4_IO13                  0x12            // Pin 177, PD_BD_PRESCALE_RDY
         >;
     };
 
