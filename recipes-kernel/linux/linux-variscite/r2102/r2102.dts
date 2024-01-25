@@ -14,7 +14,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102_rev_1.dtsi"
+#include "r2102_rev_2.dtsi"
 
 / {
     model = "HEC evaluation board.";
@@ -98,12 +98,6 @@
 };
 
 &iomuxc {
-    pinctrl_pwm1: pwm1grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116           // Pin  17, PWM_A
-        >;
-    };
-
     pinctrl_captouch: captouchgrp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03       0x16
@@ -133,12 +127,6 @@
             MX8MP_IOMUXC_UART1_TXD__UART1_DCE_TX                0x40
         >;
     };
-};
-
-&pwm1 {
-    pinctrl-names = "default";
-    pinctrl-0 = <&pinctrl_pwm1>;
-    status = "okay";
 };
 
 &eqos {
@@ -271,10 +259,77 @@
     };
     */
 
-    // ADS1115 4 channel
+    // ADS1115 4 channel, where
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // pga (full scale):    0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
     adc: ads1115@48 {
         compatible = "ti,ads1115";
         reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+	        ti,datarate = <5>;
+        };
     };
+};
+
+&i2c5 {
+    status = "disabled";
+};
+
+&flexcan2 {
+    status = "disabled";
 };

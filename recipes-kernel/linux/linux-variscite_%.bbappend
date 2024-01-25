@@ -8,6 +8,7 @@ unset KBUILD_DEFCONFIG
 
 LEGACY_BASE_DEVICE_TREE ?= "r2102-legacy.dtsi"
 ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE ?= "r2102_rev_1.dtsi"
+ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE ?= "r2102_rev_2.dtsi"
 
 SRC_URI += "\
     file://defconfig \
@@ -15,12 +16,14 @@ SRC_URI += "\
     file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
     file://${LEGACY_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
+    file://${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} \
     file://${MACHINE}.dts \
 "
 
 do_configure:append() {
     cp ${WORKDIR}/${LEGACY_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
+    cp ${WORKDIR}/${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${MACHINE}.dts ${S}/arch/arm64/boot/dts/freescale
 }
 

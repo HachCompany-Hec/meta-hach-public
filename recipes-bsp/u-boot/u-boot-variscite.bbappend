@@ -29,11 +29,11 @@ SRC_URI += "\
 SRC_URI:append:r2102 = "\
     file://r2102.cfg \
     file://r2102.dts \
-    file://r2102_rev_1.dtsi \
+    file://r2102_rev_2.dtsi \
     file://r2102-u-boot.dtsi \
 "
 
-BASE_DEVICETREE ?= "r2102_rev_1.dtsi"
+BASE_DEVICETREE ?= "r2102_rev_2.dtsi"
 
 # Install our device trees into the uboot source, for machines that have custom trees
 do_configure:append() {
