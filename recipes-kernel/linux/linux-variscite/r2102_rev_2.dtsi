@@ -39,158 +39,6 @@
     };
 };
 
-&iomuxc {
-    pinctrl_pwm1: pwm1grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116
-        >;
-    };
-
-    pinctrl_pwm2: pwm2grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO11__PWM2_OUT                   0x116
-        >;
-    };
-
-    pinctrl_pwm3: pwm3grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
-        >;
-    };
-
-    pinctrl_tca9539: gpioPEIrq {
-        fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin  72, GPIO3
-        >;
-    };
-
-    pinctrl_i2c4: i2c4grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2      // Pin  92
-            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2      // Pin  90
-        >;
-    };
-
-    pinctrl_i2c4_gpio: i2c4gpiogrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2           // Pin  92
-            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2           // Pin  90
-        >;
-    };
-
-    pinctrl_i2c5: i2c5grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_HDMI_DDC_SCL__I2C5_SCL                 0x400001c2
-            MX8MP_IOMUXC_HDMI_DDC_SDA__I2C5_SDA                 0x400001c2
-        >;
-    };
-
-    pinctrl_i2c5_gpio: i2c5gpiogrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x1c2
-            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x1c2
-        >;
-    };
-
-    pinctrl_uart1: uart1grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART1_RXD__UART1_DCE_RX                0x40
-            MX8MP_IOMUXC_UART1_TXD__UART1_DCE_TX                0x40
-        >;
-    };
-
-    pinctrl_uart2: uart2grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART2_RXD__UART2_DCE_RX                0x40            // Pin  83
-            MX8MP_IOMUXC_UART2_TXD__UART2_DCE_TX                0x40            // Pin  85
-        >;
-    };
-
-    pinctrl_uart4: uart4grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40
-            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40
-        >;
-    };
-
-    pinctrl_usdhc2_gpio: usdhc2grp-gpio {
-        fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4           // Pin  80, SD2_CD_B
-			MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24				    0x10
-			MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12				    0xc0
-        >;
-    };
-
-    pinctrl_usdhc2: usdhc2grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x190
-            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d0
-            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d0
-            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d0
-            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d0
-            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d0
-        >;
-    };
-
-    pinctrl_usdhc2_100mhz: usdhc2grp-100mhz {
-        fsl,pins = <
-            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x194
-            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d4
-            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d4
-            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d4
-            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d4
-            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d4
-        >;
-    };
-
-    pinctrl_usdhc2_200mhz: usdhc2grp-200mhz {
-        fsl,pins = <
-            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x196
-            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d6
-            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d6
-            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
-            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
-            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
-        >;
-    };
-
-    pinctrl_ecspi2: ecspi12grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
-            MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
-            MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
-            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  86, GPIO6 (...aka FLASH CS)
-        >;
-    };
-
-	pinctrl_i2c3: i2c3grp {
-		fsl,pins = <
-			MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL					0x400001c2
-			MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA					0x400001c2
-		>;
-	};
-
-	pinctrl_i2c3_gpio: i2c3gpiogrp {
-		fsl,pins = <
-			MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18				0x1c2
-			MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19				0x1c2
-		>;
-	};
-
-    pinctrl_rtcIrq: rtcIrq {
-        fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22               0x1c0           // Pin 120, RTC_INQ*
-        >;
-    };
-
-	pinctrl_flexcan2: flexcan2grp {
-		fsl,pins = <
-			MX8MP_IOMUXC_UART3_RXD__CAN2_TX					0x154
-			MX8MP_IOMUXC_UART3_TXD__CAN2_RX					0x154
-		>;
-	};
-};
-
 &pwm1 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm1>;
@@ -222,7 +70,6 @@
         compatible = "nxp,pcf8563";
         reg = <0x51>;
 
-         // NOTE:: Adapter board doesn't use any interrrupt functionality from an RTC. It's floating pin in Rev 1
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_rtcIrq>;
         interrupt-parent = <&gpio4>;
@@ -237,7 +84,7 @@
         gpio-controller;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_tca9539>;
-		interrupt-controller;
+        interrupt-controller;
         interrupt-parent = <&gpio4>;
         interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
         #gpio-cells = <2>;
@@ -267,12 +114,12 @@
 
         // GPIO_P10
         // Note: TPM binding does not support reset.
-		tpm_reset-hog {
-			gpio-hog;
-			gpios = <10 0>;
-			output-high;
-			line-name = "TPM_RST";
-		};
+        tpm_reset-hog {
+            gpio-hog;
+            gpios = <10 GPIO_ACTIVE_LOW>;
+            output-high;
+            line-name = "TPM_RST";
+        };
     };
 };
 
@@ -392,8 +239,159 @@
 };
 
 &flexcan2 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_flexcan2>;
-	status = "okay";
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_flexcan2>;
+    status = "okay";
 };
 
+&iomuxc {
+    pinctrl_pwm1: pwm1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116
+        >;
+    };
+
+    pinctrl_pwm2: pwm2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO11__PWM2_OUT                   0x116
+        >;
+    };
+
+    pinctrl_pwm3: pwm3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
+        >;
+    };
+
+    pinctrl_tca9539: gpioPEIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin  72, GPIO3
+        >;
+    };
+
+    pinctrl_i2c4: i2c4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2      // Pin  92
+            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2      // Pin  90
+        >;
+    };
+
+    pinctrl_i2c4_gpio: i2c4gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2           // Pin  92
+            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2           // Pin  90
+        >;
+    };
+
+    pinctrl_i2c5: i2c5grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_HDMI_DDC_SCL__I2C5_SCL                 0x400001c2
+            MX8MP_IOMUXC_HDMI_DDC_SDA__I2C5_SDA                 0x400001c2
+        >;
+    };
+
+    pinctrl_i2c5_gpio: i2c5gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x1c2
+            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x1c2
+        >;
+    };
+
+    pinctrl_uart1: uart1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART1_RXD__UART1_DCE_RX                0x40
+            MX8MP_IOMUXC_UART1_TXD__UART1_DCE_TX                0x40
+        >;
+    };
+
+    pinctrl_uart2: uart2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART2_RXD__UART2_DCE_RX                0x40            // Pin  83
+            MX8MP_IOMUXC_UART2_TXD__UART2_DCE_TX                0x40            // Pin  85
+        >;
+    };
+
+    pinctrl_uart4: uart4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40
+            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40
+        >;
+    };
+
+    pinctrl_usdhc2_gpio: usdhc2grp-gpio {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4           // Pin  80, SD2_CD_B
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x10
+            MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0
+        >;
+    };
+
+    pinctrl_usdhc2: usdhc2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x190
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d0
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d0
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d0
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d0
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d0
+        >;
+    };
+
+    pinctrl_usdhc2_100mhz: usdhc2grp-100mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x194
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d4
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d4
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d4
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d4
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d4
+        >;
+    };
+
+    pinctrl_usdhc2_200mhz: usdhc2grp-200mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x196
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d6
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d6
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
+        >;
+    };
+
+    pinctrl_ecspi2: ecspi2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
+            MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
+            MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
+            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  86, GPIO6 (...aka FLASH CS)
+        >;
+    };
+
+    pinctrl_i2c3: i2c3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL                 0x400001c2
+            MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA                 0x400001c2
+        >;
+    };
+
+    pinctrl_i2c3_gpio: i2c3gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18               0x1c2
+            MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19               0x1c2
+        >;
+    };
+
+    pinctrl_rtcIrq: rtcIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22               0x1c0           // Pin 120, RTC_INQ*
+        >;
+    };
+
+    pinctrl_flexcan2: flexcan2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART3_RXD__CAN2_TX                 0x154
+            MX8MP_IOMUXC_UART3_TXD__CAN2_RX                 0x154
+        >;
+    };
+};
