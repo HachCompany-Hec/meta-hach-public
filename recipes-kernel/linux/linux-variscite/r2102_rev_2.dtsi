@@ -35,7 +35,7 @@
         gpio = <&gpio4 24 GPIO_ACTIVE_HIGH>;
         enable-active-high;
         startup-delay-us = <100>;
-		off-on-delay-us = <12000>;
+        off-on-delay-us = <12000>;
     };
 };
 
