@@ -337,10 +337,10 @@
         compatible = "ti,ads1115";
         reg = <0x4a>;
 
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_ads1115_u12_pd_Irq>;
-        interrupt-parent = <&gpio4>;
-        interrupts = <12 IRQ_TYPE_LEVEL_LOW>;
+        // pinctrl-names = "default";
+        // pinctrl-0 = <&pinctrl_ads1115_u12_pd_Irq>;
+        // interrupt-parent = <&gpio4>;
+        // interrupts = <12 IRQ_TYPE_LEVEL_LOW>;
 
         #address-cells = <1>;
         #size-cells = <0>;
@@ -392,10 +392,10 @@
         compatible = "ti,ads1115";
         reg = <0x4b>;
 
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_ads1115_u22_pd_Irq>;
-        interrupt-parent = <&gpio4>;
-        interrupts = <13 IRQ_TYPE_LEVEL_LOW>;
+        // pinctrl-names = "default";
+        // pinctrl-0 = <&pinctrl_ads1115_u22_pd_Irq>;
+        // interrupt-parent = <&gpio4>;
+        // interrupts = <13 IRQ_TYPE_LEVEL_LOW>;
 
         #address-cells = <1>;
         #size-cells = <0>;
