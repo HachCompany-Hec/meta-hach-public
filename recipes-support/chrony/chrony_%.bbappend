@@ -19,7 +19,7 @@ do_install:append() {
 
     # this command will wait for chrony to create the unix socket for IPC, then adjust permissions so cdi_mgr can access
     # the socket
-    START_POST_CMD="/bin/sh -c \"test -S /var/run/chrony/chronyd.sock || inotifywait -e create --include chronyd.sock -qq /var/run/chrony/ \\&\\& chown :cdi_mgr /var/run/chrony/chronyd.sock \\&\\& chmod g+w /var/run/chrony/chronyd.sock\""
+    START_POST_CMD="/bin/sh -c \"test -S /var/run/chrony/chronyd.sock || inotifywait -e create --include chronyd.sock -qq /var/run/chrony/ \\&\\& chown -R :cdi_mgr /var/run/chrony \\&\\& chmod -R g+w /var/run/chrony\""
 
     # set up permissions so our blogic process can write to the chronyd socket
     sed -r -i 's,^ExecStart=.*$,\0\rExecStartPost='"${START_POST_CMD}," ${D}${systemd_unitdir}/system/chronyd.service
