@@ -17,10 +17,14 @@ do_install:append() {
     install -d ${D}${sysconfdir}/avahi/services
     install -m 0755 ${WORKDIR}/chrony.service ${D}${sysconfdir}/avahi/services/chrony.service
 
-    # this command will wait for chrony to create the unix socket for IPC, then adjust permissions so cdi_mgr can access
-    # the socket
-    START_POST_CMD="/bin/sh -c \"test -S /var/run/chrony/chronyd.sock || inotifywait -e create --include chronyd.sock -qq /var/run/chrony/ \\&\\& chown :cdi_mgr /var/run/chrony/chronyd.sock \\&\\& chmod g+w /var/run/chrony/chronyd.sock\""
+    # This command will wait for chrony to create the unix socket for IPC, then adjust permissions so cdi_mgr can access
+    # the socket. First, it checks if chronyd.sock exists, and if it doesn't it uses inotify to wait for it to be
+    # created. Then it run chown to set the directory group ownership to cdi_mgr and chmod to give the group write
+    # access.
+    START_POST_CMD="/bin/sh -c \"test -S /var/run/chrony/chronyd.sock || inotifywait -e create --include chronyd.sock -qq /var/run/chrony/ \\&\\& chown -R :cdi_mgr /var/run/chrony \\&\\& chmod -R g+w /var/run/chrony\""
 
-    # set up permissions so our blogic process can write to the chronyd socket
+    # Set up permissions so our blogic process can write to the chronyd socket. This sed command adds an ExecStartPost
+    # line to the systemd unit file (immediately after the existing ExecStart line) that runs the $START_POST_CMD line
+    # above.
     sed -r -i 's,^ExecStart=.*$,\0\rExecStartPost='"${START_POST_CMD}," ${D}${systemd_unitdir}/system/chronyd.service
 }
