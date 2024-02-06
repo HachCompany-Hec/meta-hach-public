@@ -320,7 +320,7 @@
             port@4 {
                 reg = <4>;
                 ethernet = <&fec>;
-                phy-mode = "rgmii";
+                phy-mode = "rgmii-txid";
 
                 fixed-link {
                     speed = <1000>;
