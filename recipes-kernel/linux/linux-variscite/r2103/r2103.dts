@@ -67,7 +67,7 @@
         default-brightness-level = <80>;
     };
 
-    /* FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler.*/
+    // FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler.
     lvds_panel {
         compatible = "sgd,ek79001h", "panel-lvds";
         backlight = <&backlight>;
