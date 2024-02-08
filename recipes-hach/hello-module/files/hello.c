@@ -1,11 +1,12 @@
 /*References: Linux Device Drivers, 3rd Edition
               https://stackoverflow.com/questions/44165208/no-such-device-or-address-linux-device-driver-development
-              https://embetronicx.com/tutorials/linux/device-drivers/cdev-structure-and-file-operations-of-character-drivers/*/
+              https://embetronicx.com/tutorials/linux/device-drivers/cdev-structure-and-file-operations-of-character-drivers/
+              https://tldp.org/LDP/lkmpg/2.6/html/x569.html*/
 
-#include <linux/module.h>    // included for all kernel modules
-#include <linux/kernel.h>    // included for KERN_INFO
-#include <linux/init.h>      // included for __init and __exit macros
-#include <linux/types.h>     // included for dev_t
+#include <linux/module.h>   
+#include <linux/kernel.h>    
+#include <linux/init.h>     
+#include <linux/types.h>     
 #include <linux/device.h>
 #include <linux/kdev_t.h>
 #include <linux/printk.h>
