@@ -1,13 +1,13 @@
-SUMMARY = "Hello World Module"
+SUMMARY = "Sandbox Test Module"
 DESCRIPTION = "A friendly program that prints Hello World!"
 LICENSE = "CLOSED"
 
 inherit module
 
 SRC_URI = "file://Makefile \
-           file://hello.c \
+           file://sandbox.c \
           "
                     
 S = "${WORKDIR}"
 
-RPROVIDES_${PN} += "kernel-module-hello"
+RPROVIDES:${PN} += "kernel-module-sandbox"
