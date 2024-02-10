@@ -1,0 +1,102 @@
+diff --git a/drivers/net/dsa/microchip/ksz8795.c b/drivers/net/dsa/microchip/ksz8795.c
+index 22250ae222b5..90005a4b85b7 100644
+--- a/drivers/net/dsa/microchip/ksz8795.c
++++ b/drivers/net/dsa/microchip/ksz8795.c
+@@ -60,7 +60,14 @@ static int ksz8_ind_write8(struct ksz_device *dev, u8 table, u16 addr, u8 data)
+ 
+ int ksz8_reset_switch(struct ksz_device *dev)
+ {
+-	if (ksz_is_ksz88x3(dev)) {
++	int ret;
++	if (dev->reset_gpio) {
++		gpiod_set_value_cansleep(dev->reset_gpio, 1);
++		usleep_range(10000, 12000);
++		gpiod_set_value_cansleep(dev->reset_gpio, 0);
++		msleep(200);
++		dev_info(dev->dev,"ksz8_reset_switch used GPIO reset with 200ms recovery delay");
++	} else if (ksz_is_ksz88x3(dev)) {
+ 		/* reset switch */
+ 		ksz_cfg(dev, KSZ8863_REG_SW_RESET,
+ 			KSZ8863_GLOBAL_SOFTWARE_RESET | KSZ8863_PCS_RESET, true);
+diff --git a/drivers/net/dsa/microchip/ksz_common.c b/drivers/net/dsa/microchip/ksz_common.c
+index 3d59298eaa5c..b0d64899a32f 100644
+--- a/drivers/net/dsa/microchip/ksz_common.c
++++ b/drivers/net/dsa/microchip/ksz_common.c
+@@ -1940,24 +1940,35 @@ static int ksz_setup(struct dsa_switch *ds)
+ 	if (!dev->vlan_cache)
+ 		return -ENOMEM;
+ 
+-	ret = dev->dev_ops->reset(dev);
+-	if (ret) {
+-		dev_err(ds->dev, "failed to reset switch\n");
+-		return ret;
++	/* Don't perform a soft reset if we just reset the device with a hardware line.
++	 * Doing so scrambles the FSM etc. of the switch.
++	 */
++	if (!dev->reset_gpio) {
++		ret = dev->dev_ops->reset(dev);
++		if (ret) {
++			dev_err(ds->dev, "failed to reset switch\n");
++			return ret;
++		}
++	} else {
++		dev_info(dev->dev, "GPIO reset assumed, skipping reset during setup");
+ 	}
+ 
+ 	/* set broadcast storm protection 10% rate */
+-	regmap_update_bits(dev->regmap[1], regs[S_BROADCAST_CTRL],
++	ret = regmap_update_bits(dev->regmap[1], regs[S_BROADCAST_CTRL],
+ 			   BROADCAST_STORM_RATE,
+ 			   (BROADCAST_STORM_VALUE *
+ 			   BROADCAST_STORM_PROT_RATE) / 100);
++	if (ret)
++		return ret;
+ 
+ 	dev->dev_ops->config_cpu_port(ds);
+ 
+ 	dev->dev_ops->enable_stp_addr(dev);
+ 
+-	regmap_update_bits(dev->regmap[0], regs[S_MULTICAST_CTRL],
++	ret = regmap_update_bits(dev->regmap[0], regs[S_MULTICAST_CTRL],
+ 			   MULTICAST_STORM_DISABLE, MULTICAST_STORM_DISABLE);
++	if (ret)
++		return ret;
+ 
+ 	ksz_init_mib_timer(dev);
+ 
+@@ -2727,6 +2738,7 @@ static int ksz_switch_detect(struct ksz_device *dev)
+ 	ret = ksz_read16(dev, REG_CHIP_ID0, &id16);
+ 	if (ret)
+ 		return ret;
++	printk("ksz_common.c: ksz_switch_detect - Chip ID register: 0x%x", id16);
+ 
+ 	id1 = FIELD_GET(SW_FAMILY_ID_M, id16);
+ 	id2 = FIELD_GET(SW_CHIP_ID_M, id16);
+diff --git a/drivers/net/dsa/microchip/ksz_spi.c b/drivers/net/dsa/microchip/ksz_spi.c
+index 1b6ab891b986..826f4656db8c 100644
+--- a/drivers/net/dsa/microchip/ksz_spi.c
++++ b/drivers/net/dsa/microchip/ksz_spi.c
+@@ -45,7 +45,7 @@ static int ksz_spi_probe(struct spi_device *spi)
+ 	struct regmap_config rc;
+ 	struct ksz_device *dev;
+ 	int i, ret = 0;
+-
++	printk("ksz_spi.c: start ksz_spi_probe");
+ 	dev = ksz_switch_alloc(&spi->dev, spi);
+ 	if (!dev)
+ 		return -ENOMEM;
+@@ -82,12 +82,14 @@ static int ksz_spi_probe(struct spi_device *spi)
+ 	if (spi->dev.platform_data)
+ 		dev->pdata = spi->dev.platform_data;
+ 
++	printk("ksz_spi.c ksz_spi_probe: calling spi_setup");
+ 	/* setup spi */
+ 	spi->mode = SPI_MODE_3;
+ 	ret = spi_setup(spi);
+ 	if (ret)
+ 		return ret;
+ 
++	printk("ksz_spi.c ksz_spi_probe: spi_setup succeeded, registering switch");
+ 	dev->irq = spi->irq;
+ 
+ 	ret = ksz_switch_register(dev);
