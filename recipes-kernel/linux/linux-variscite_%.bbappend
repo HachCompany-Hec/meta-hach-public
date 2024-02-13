@@ -20,6 +20,11 @@ SRC_URI += "\
     file://${MACHINE}.dts \
 "
 
+# MACHINE r2103 specific.
+SRC_URI:append:r2103 = " \
+    file://Reduce-unnecessary-resets-to-ksz-switch.patch \
+"
+
 do_configure:append() {
     cp ${WORKDIR}/${LEGACY_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
