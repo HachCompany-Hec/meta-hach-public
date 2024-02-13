@@ -17,7 +17,7 @@
 #include "r2102_rev_1.dtsi"
 
 / {
-    model = "Hach r2103 controller main board. 07";
+    model = "Hach r2103 controller main board.";
 
     aliases {
         ethernet0 = &eqos;
