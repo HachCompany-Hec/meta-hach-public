@@ -149,7 +149,6 @@
 /*
 */
 &ecspi1 {
-    // /delete-node/ ecspi1; 
     /delete-node/ads7846@0;  // Defined/imported from ixm8mp-var-som.dtsi
 };
 
