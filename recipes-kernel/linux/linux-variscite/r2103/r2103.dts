@@ -22,7 +22,6 @@
     aliases {
         ethernet0 = &eqos;
         ethernet1 = &fec;
-        // /delete-property/ spi1;
     };
 
     // 2nd Ethernet "FEC" related phy_supply property.
