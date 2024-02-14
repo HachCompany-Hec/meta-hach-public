@@ -863,6 +863,7 @@
 
 
     // HT Capacitive touch controller 
+    /*
     ilitek2511: ilitek2511@41 {
         //compatible = "tchip,ilitek", "ilitek,ili251x";
         compatible = "ilitek,ili251x";
@@ -887,10 +888,10 @@
         //wakeup-source;
         status = "okay";
     };
+    */
 
 
     // FEMA Capacitive touch controller 
-    /* 
     gt911ts: gt911ts@5d {
         compatible = "goodix,gt911";
         reg = <0x5d>;
@@ -912,7 +913,7 @@
         wakeup-source;
         status = "okay";
     };
-    */
+
 
     // Microchip AT24C04C EEPROM on the Display Adaptor Board.
     eeprom@50 {
