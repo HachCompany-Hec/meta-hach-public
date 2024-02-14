@@ -7,7 +7,6 @@ inherit module
 SRC_URI = "file://Makefile \
            file://sandbox.c \
           "
-                    
 S = "${WORKDIR}"
 
 RPROVIDES:${PN} += "kernel-module-sandbox"
