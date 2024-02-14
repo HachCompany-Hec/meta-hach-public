@@ -4,7 +4,7 @@
               https://tldp.org/LDP/lkmpg/2.6/html/x569.html*/
 
 #include <linux/module.h>
-#include <linux/kernel.h>    
+#include <linux/kernel.h>
 #include <linux/init.h>     
 #include <linux/types.h>     
 #include <linux/device.h>
