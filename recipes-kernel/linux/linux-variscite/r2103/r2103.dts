@@ -67,9 +67,10 @@
     };
 
 
-    /* Densitron 1024x600 Display part ??? with Himax HX8282-A01 
-     * Copy of the FEMA. Hasn't been modified/updated for display.
-     * Requires porting the driver they provided.
+    // Densitron 1024x600 Display part ??? with Himax HX8282-A01 
+    // Copy of the FEMA. Hasn't been modified/updated for display.
+    // Requires porting the driver they provided.
+    /* 
     lvds_panel: lvds_panel {
         compatible = "sgd,ek79001h", "panel-lvds";
         backlight = <&backlight>;
@@ -107,9 +108,8 @@
     */
 
 
-    /* FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler. 
-     * Looks like HT 1024x600 Display has the same values as the FEMA.
-    */
+    // FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler. 
+    // Looks like HT 1024x600 Display has the same values as the FEMA.
     lvds_panel: lvds_panel {
         compatible = "sgd,ek79001h", "panel-lvds";
         backlight = <&backlight>;
@@ -146,8 +146,6 @@
     };
 };
 
-/*
-*/
 &ecspi1 {
     /delete-node/ads7846@0;  // Defined/imported from ixm8mp-var-som.dtsi
 };
@@ -311,7 +309,6 @@
 
 &fec {
     status = "okay";
-/*    phy-supply = <&reg_fec_phy>; */
     pinctrl-0 = <&pinctrl_fec>;
     phy-mode = "rgmii";
     fixed-link {
@@ -382,8 +379,9 @@
             };
         };
     };
-/*
- * Use this for debugging probe sequence problems
+
+    // Use this for debugging probe sequence problems
+    /*
     switch_access: spidev@0 {
         compatible = "var,spidev";
         reg = <0>;
@@ -474,9 +472,9 @@
     //nothing defined presently on main board
 };
 
-/*
- * Just naming all the gpio pins. Use gpioinfo to see these names.
- */
+//
+// Just naming all the gpio pins. Use gpioinfo to see these names.
+//
 
 // gpiochip0
 &gpio1 {
@@ -551,7 +549,7 @@
 };
 
 // gpiochip2
-/* Non of them used for now, so not changing default of unnamed. */
+// Non of them used for now, so not changing default of unnamed.
 
 // gpiochip3
 &gpio4 {
@@ -628,9 +626,9 @@
 };
 
 
-/*
- * I2C_A interface - Rialto main board additions
- */
+//
+// I2C_A interface - Rialto main board additions
+//
 &i2c3 {
     // This adds to what is defined for the HEC adapter board
 
@@ -680,11 +678,17 @@
 
         status = "okay";
 
-        // Setting low Powers on the host USB port.
+        // GPIO_USBH_VBUS_EN* is inverted logic; i.e. digitally speaking, 0 is
+        // enabled and 1 is disabled. Gpio hogging is a bit confusing. The
+        // phrases "output-high" and "output-low" would have been better named
+        // enabled and disabled, because there values depend on if we use 
+        // gpios = GPIO_ACTIVE_HIGH or gpios = GPIO_ACTIVE_LOW on the line above
+        // it. Because GPIO_ACTIVE_LOW is used, the "output-high" line is causing
+        // the output to be enabled, i.e. the signal coming out of the pin is 0.
         host-usb-power-hog {
             gpio-hog;
-            gpios = <6 GPIO_ACTIVE_HIGH>;
-            output-low;
+            gpios = <6 GPIO_ACTIVE_LOW>;
+            output-high; 
             line-name = "GPIO_USBH_VBUS_EN";
         };
     };
@@ -723,16 +727,14 @@
     };
 };
 
-/*
- * I2C_C interface - Rialto display board additions
- */
+//
+// I2C_C interface - Rialto display board additions
+//
 &i2c4 {
 
-    /* 
-     *GPIO expander on the Display Board 
-     * NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
-     * interrupts and reset. Voltages, addressing and packaging differ.
-     */
+    // GPIO expander on the Display Board 
+    // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
+    // interrupts and reset. Voltages, addressing and packaging differ.
     pcal9539_displayBrdPortExp: gpio@74 {
         compatible = "nxp,pcal6416";
         reg = <0x74>;
@@ -774,17 +776,14 @@
         wakeup-source;
         status = "okay";
 
-
-        /* panel-lvds driver should control this line.
+        // panel-lvds driver should control this line.
         // Setting Bias enabled on display. Output of high on line enables the display.
-        */
         lcd-tft-bias-en-hog {
             gpio-hog;
             gpios = <8 GPIO_ACTIVE_HIGH>;
             output-high;
             line-name = "lcd-tft-bias-en";
         };
-
 
         // Setting low set's display to 24-bit out line high, line low = 18-bit color.
         lcd-tft-selb-hog {
@@ -810,8 +809,6 @@
             line-name = "lcd-tft-up-down";
         };
 
-        /* 
-        */
         // Display driver controls this line. VDD Line is inverted logic.
         // WARNGIN: HW Documentation says this line should come up before Bias
         // enable line, but doesn't specify any specific timing constraints. 
@@ -824,36 +821,9 @@
             line-name = "lcd-tft-vdd";
         };
 
-        /* 
-        // Touch pad driver controls this line. TP Reset Line is inverted logic.
-        // Outputing high on the line takes it out of reset. 
-        // Outputing low on the line keeps it in reset. 
-        lcd-tp-reset-hog {
-            gpio-hog;
-            gpios = <13 GPIO_ACTIVE_HIGH>;
-            output-high;
-            line-name = "lcd-tp-reset";
-        };
-        */ 
-
-
-        /*
-        // Display driver controls this line. TFT Reset Line is inverted logic.
-        // Outputing high on the line takes it out of reset. 
-        // Outputing low on the line keeps it in reset. 
-        lcd-tft-reset-hog {
-            gpio-hog;
-            gpios = <14 GPIO_ACTIVE_HIGH>;
-            output-high;
-            line-name = "lcd-tft-reset";
-        };
-        */
-
-        /*
         // Display driver controls this line.
         // Outputing high on the line takes it out of standbye. 
         // Outputing low on the line keeps it in standbye. 
-        */
         lcd-tft-stbyb-hog {
             gpio-hog;
             gpios = <15 GPIO_ACTIVE_HIGH>;
@@ -863,7 +833,8 @@
 
     };
 
-    /* Densitron Capacitive touch controller 
+    // Densitron Capacitive touch controller 
+    /*
     sitronix-st1633: sitronix-st1633@55 {
         compatible = "sitronix,st1633";
         reg = <0x55>;
@@ -891,9 +862,7 @@
     */ 
 
 
-    /* HT Capacitive touch controller 
-     * Might Require porting the driver they provided.
-     */
+    // HT Capacitive touch controller 
     ilitek2511: ilitek2511@41 {
         //compatible = "tchip,ilitek", "ilitek,ili251x";
         compatible = "ilitek,ili251x";
@@ -920,7 +889,8 @@
     };
 
 
-    /* FEMA Capacitive touch controller 
+    // FEMA Capacitive touch controller 
+    /* 
     gt911ts: gt911ts@5d {
         compatible = "goodix,gt911";
         reg = <0x5d>;
@@ -944,27 +914,7 @@
     };
     */
 
-    /*
-    // Symphony display Capacitive touch controller.
-    ft5x06_ts: ft5x06_ts@38 {
-        status = "okay";
-        compatible = "edt,edt-ft5206";
-        reg = <0x38>;
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_touchPadIrq>;
-        interrupt-parent = <&gpio5>;
-        interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
-        touchscreen-size-x = <800>;
-        touchscreen-size-y = <480>;
-        touchscreen-inverted-x;
-        touchscreen-inverted-y;
-        wakeup-source;
-    };  
-    */
-
-    /*
-     * Microchip AT24C04C EEPROM on the Display Adaptor Board.
-     */
+    // Microchip AT24C04C EEPROM on the Display Adaptor Board.
     eeprom@50 {
         compatible = "microchip,24c04", "atmel,24c04";
         reg = <0x50>;
@@ -972,11 +922,7 @@
         status = "okay";
     };
 
-    /*
-     * TI Ambient Light Sensor on the Display Adaptor Board.
-     */
-    #include <dt-bindings/interrupt-controller/irq.h>
-
+    // TI Ambient Light Sensor on the Display Adaptor Board.
     light-sensor@44 {
         #address-cells = <1>;
         #size-cells = <0>;
