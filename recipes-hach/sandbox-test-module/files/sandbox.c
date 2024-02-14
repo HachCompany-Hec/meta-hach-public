@@ -3,7 +3,7 @@
               https://embetronicx.com/tutorials/linux/device-drivers/cdev-structure-and-file-operations-of-character-drivers/
               https://tldp.org/LDP/lkmpg/2.6/html/x569.html*/
 
-#include <linux/module.h>   
+#include <linux/module.h>
 #include <linux/kernel.h>    
 #include <linux/init.h>     
 #include <linux/types.h>     
