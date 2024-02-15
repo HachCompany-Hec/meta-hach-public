@@ -47,7 +47,6 @@
         };
     };
 
-    // TODO :check parameters for pwms
     backlight: backlight {
         compatible = "pwm-backlight";
         pwms = <&pwm1 0 1000000 0>;
@@ -67,8 +66,12 @@
         default-brightness-level = <80>;
     };
 
-    // FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler.
-    lvds_panel {
+
+    // Densitron 1024x600 Display part ??? with Himax HX8282-A01 
+    // Copy of the FEMA. Hasn't been modified/updated for display.
+    // Requires porting the driver they provided.
+    /* 
+    lvds_panel: lvds_panel {
         compatible = "sgd,ek79001h", "panel-lvds";
         backlight = <&backlight>;
         width-mm = <154>;
@@ -76,6 +79,10 @@
         label = "fema_ek79001h_display";
         data-mapping = "vesa-24";
         status = "okay";
+
+        //enable-gpios = <&pcal9539_displayBrdPortExp 8 GPIO_ACTIVE_HIGH>;
+        //power-supply = <&pcal9539_displayBrdPortExp 12 GPIO_ACTIVE_HIGH>;
+        //reset-gpios =  <&pcal9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
 
         panel-timing {
             clock-frequency = <44900000 51200000 63000000>;
@@ -98,6 +105,49 @@
             };
         };
     };
+    */
+
+
+    // FEMA 1024x600 Display part GM1024600A-70-TIX2-HACH with fitipower EK79001H Controler. 
+    // Looks like HT 1024x600 Display has the same values as the FEMA.
+    lvds_panel: lvds_panel {
+        compatible = "sgd,ek79001h", "panel-lvds";
+        backlight = <&backlight>;
+        width-mm = <154>;
+        height-mm = <86>;
+        label = "fema_ek79001h_display";
+        data-mapping = "vesa-24";
+        status = "okay";
+
+        //enable-gpios = <&pcal9539_displayBrdPortExp 8 GPIO_ACTIVE_HIGH>;
+        //power-supply = <&pcal9539_displayBrdPortExp 12 GPIO_ACTIVE_HIGH>;
+        reset-gpios =  <&pcal9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
+
+        panel-timing {
+            clock-frequency = <44900000 51200000 63000000>;
+            hactive = <1024>;
+            vactive = <600>;
+            hback-porch = <160>;
+            hfront-porch = <16 160 216>;
+            vback-porch = <23>;
+            vfront-porch = <1 12 127>;
+            hsync-len = <1 70 140>;
+            vsync-len = <1 10 20>;
+            hsync-active = <0>;
+            vsync-active = <0>;
+            de-active = <0x01>;
+        };
+
+        port {
+            panel_lvds_in: endpoint {
+                remote-endpoint = <&lvds_out>;
+            };
+        };
+    };
+};
+
+&ecspi1 {
+    /delete-node/ads7846@0;  // Defined/imported from ixm8mp-var-som.dtsi
 };
 
 &iomuxc {
@@ -139,9 +189,10 @@
         >;
     };
 
-    pinctrl_captouch: captouchgrp {
+    pinctrl_touchPadIrq: touchPadIrq {
+        // PUll Disabled, CMOS, WEAK Pull Up, Open Drain Disable, Fast Slew, x4 drive strength.
         fsl,pins = <
-            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03       0x16
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23       0x52            // Pin  21, GPIO13
         >;
     };
 
@@ -184,15 +235,15 @@
     // Main Board Port Expander - IRQ
     pinctrl_pcal9539_mb: gpioMBPEIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x12            // Pin  22, GPIO14
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22        0x12            // Pin  22, GPIO14
         >;
     };
 
     // Display Board Port Expander - IRQ
     pinctrl_pcal9539_displaybd: gpioDisplayPEIrq {
-        // Pull Disabled, CMOS, WEAK Pull Down, Open Drain Disable, Fast Slew, x4 drive strength.
+        // PUll Disabled, CMOS, WEAK Pull Up, Open Drain Disable, Fast Slew, x4 drive strength.
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x12            // Pin  24, GPIO16
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24       0x52            // Pin  24, GPIO16
         >;
     };
 };
@@ -258,7 +309,6 @@
 
 &fec {
     status = "okay";
-/*    phy-supply = <&reg_fec_phy>; */
     pinctrl-0 = <&pinctrl_fec>;
     phy-mode = "rgmii";
     fixed-link {
@@ -329,8 +379,9 @@
             };
         };
     };
-/*
- * Use this for debugging probe sequence problems
+
+    // Use this for debugging probe sequence problems
+    /*
     switch_access: spidev@0 {
         compatible = "var,spidev";
         reg = <0>;
@@ -421,8 +472,163 @@
     //nothing defined presently on main board
 };
 
-// I2C_A interface - Rialto main board additions
+//
+// Just naming all the gpio pins. Use gpioinfo to see these names.
+//
 
+// gpiochip0
+&gpio1 {
+    gpio-line-names = "unused",                 // Line 0 
+                      "unused",                 // Line 1
+                      "unused",                 // Line 2
+                      "unused",                 // Line 3
+                      "unused",                 // Line 4
+                      "HecAdptrIoExpInt",       // Line 5 Interrupt Line for tca9539 IO Expander on HEC Adapter.
+                      "HecAdptrSpiFlashCS",     // Line 6 Chip Select Line for flash Spi
+                      "unused",                 // Line 7
+                      "HecAdptrIoExpReset",     // Line 8 Reset Line for tca9539 IO Expander on HEC Adapter.
+                      "unused",                 // Line 9
+                      "PhyReset",               // Line 10 ?????
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "unused",                 // Line 13
+                      "cd",                     // Line 14 ?????
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "unused",                 // Line 20
+                      "unused",                 // Line 21
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "unused",                 // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+// gpiochip1
+&gpio2 {
+    gpio-line-names = "unused",                 // Line 0 
+                      "unused",                 // Line 1
+                      "unused",                 // Line 2
+                      "unused",                 // Line 3
+                      "unused",                 // Line 4
+                      "unused",                 // Line 5
+                      "???",                 // Line 6
+                      "???",                 // Line 7
+                      "unused",                 // Line 8
+                      "unused",                 // Line 9
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "VSD_VSEL",               // Line 12
+                      "unused",                 // Line 13
+                      "unused",                 // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "???",                 // Line 20
+                      "unused",                 // Line 21
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "unused",                 // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+// gpiochip2
+// Non of them used for now, so not changing default of unnamed.
+
+// gpiochip3
+&gpio4 {
+    gpio-line-names = "unused",                 // Line 0 
+                      "unused",                 // Line 1
+                      "unused",                 // Line 2
+                      "unused",                 // Line 3
+                      "unused",                 // Line 4
+                      "unused",                 // Line 5
+                      "unused",                 // Line 6
+                      "unused",                 // Line 7
+                      "unused",                 // Line 8
+                      "unused",                 // Line 9
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "unused",                 // Line 13
+                      "unused",                 // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "unused",                 // Line 20
+                      "unused",                 // Line 21
+                      "MainBrdIoExpInt",        // Line 22 Interrupt line comming from pcal9539_mainBrdPortExp
+                      "TouchPannelInt",         // Line 23 Interrupt line comming from gt911ts
+                      "DisplayBrdIoExpInt",     // Line 24 Interrupt line comming from pcal9539_mainBrdPortExp
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "spi22 CS0",              // Line 27 output
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+
+// gpiochip4
+&gpio5 {
+    gpio-line-names = "unused",                 // Line 0 
+                      "unused",                 // Line 1
+                      "unused",                 // Line 2
+                      "unused",                 // Line 3
+                      "???",                 // Line 4
+                      "unused",                 // Line 5
+                      "unused",                 // Line 6
+                      "unused",                 // Line 7
+                      "unused",                 // Line 8
+                      "unused",                 // Line 9
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "gpio-leds",              // Line 13
+                      "unused",                 // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "i2c2-scl",               // Line 18 scl signal to &i2c3
+                      "i2c2-sda",               // Line 19 sda signal to &i2c3
+                      "i2c3-scl",               // Line 20 scl signal to &i2c4
+                      "i2c3-sda",               // Line 21 sda signal to &i2c4
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "unused",                 // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+
+//
+// I2C_A interface - Rialto main board additions
+//
 &i2c3 {
     // This adds to what is defined for the HEC adapter board
 
@@ -449,6 +655,7 @@
          // GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
         reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
 
+        // List as gpiochip6 by gpioinfo command.
         gpio-line-names = "GPIO_RELAY1",
                           "GPIO_RELAY2",
                           "GPIO_RELAY3",
@@ -470,6 +677,20 @@
         wakeup-source;
 
         status = "okay";
+
+        // GPIO_USBH_VBUS_EN* is inverted logic; i.e. digitally speaking, 0 is
+        // enabled and 1 is disabled. Gpio hogging is a bit confusing. The
+        // phrases "output-high" and "output-low" would have been better named
+        // enabled and disabled, because there values depend on if we use 
+        // gpios = GPIO_ACTIVE_HIGH or gpios = GPIO_ACTIVE_LOW on the line above
+        // it. Because GPIO_ACTIVE_LOW is used, the "output-high" line is causing
+        // the output to be enabled, i.e. the signal coming out of the pin is 0.
+        host-usb-power-hog {
+            gpio-hog;
+            gpios = <6 GPIO_ACTIVE_LOW>;
+            output-high; 
+            line-name = "GPIO_USBH_VBUS_EN";
+        };
     };
 
     tcn75a_mb_temp: tcn75a_mb_temp@4f {
@@ -506,15 +727,16 @@
     };
 };
 
-/*
- * I2C_C interface - Rialto display board additions
- */
+//
+// I2C_C interface - Rialto display board additions
+//
 &i2c4 {
 
-    /* GPIO expander on the Display Board 
-    */
+    // GPIO expander on the Display Board 
+    // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
+    // interrupts and reset. Voltages, addressing and packaging differ.
     pcal9539_displayBrdPortExp: gpio@74 {
-        compatible = "nxp,pca9539";
+        compatible = "nxp,pcal6416";
         reg = <0x74>;
 
         pinctrl-names = "default";
@@ -525,13 +747,14 @@
         // SOM pin 24 for interrupt which is on GPIO4_IO24 
         interrupt-parent = <&gpio4>;
         interrupts = <24 IRQ_TYPE_EDGE_FALLING>;
-
+        #address-cells = <0>; // to stop warning
         interrupt-controller;
         #interrupt-cells = <2>;
 
         // GPIO_PO4 line is a reset line tied to the Port expander on the adapter board.
         reset-gpios = <&tca9539 4 GPIO_ACTIVE_LOW>;
-
+       
+        // List as gpiochip7 by gpioinfo command.
         gpio-line-names = "LED_RED_LO",
                           "LED_RED_HI",
                           "LED_AMB_LO",
@@ -552,29 +775,164 @@
         //Touch panel touch IRQ line (13) which needs to wake the system up using an IRQ.
         wakeup-source;
         status = "okay";
+
+        // panel-lvds driver should control this line.
+        // Setting Bias enabled on display. Output of high on line enables the display.
+        lcd-tft-bias-en-hog {
+            gpio-hog;
+            gpios = <8 GPIO_ACTIVE_HIGH>;
+            output-high;
+            line-name = "lcd-tft-bias-en";
+        };
+
+        // Setting low set's display to 24-bit out line high, line low = 18-bit color.
+        lcd-tft-selb-hog {
+            gpio-hog;
+            gpios = <9 GPIO_ACTIVE_HIGH>;
+            output-low;
+            line-name = "lcd-tft-selb";
+        };
+
+        // Setting L/R scanning setting on the display
+        lcd-tft-l-r-hog {
+            gpio-hog;
+            gpios = <10 GPIO_ACTIVE_HIGH>;
+            output-high;
+            line-name = "lcd-tft-left-right";
+        };
+
+        // Setting U/D scanning setting on the display
+        lcd-tft-u-d-hog {
+            gpio-hog;
+            gpios = <11 GPIO_ACTIVE_HIGH>;
+            output-low;
+            line-name = "lcd-tft-up-down";
+        };
+
+        // Display driver controls this line. VDD Line is inverted logic.
+        // WARNGIN: HW Documentation says this line should come up before Bias
+        // enable line, but doesn't specify any specific timing constraints. 
+        // Outputing high on this line turns off power to the display. 
+        // Outputing low on this line turns on power to the display. 
+        lcd-tft-vdd-hog {
+            gpio-hog;
+            gpios = <12 GPIO_ACTIVE_HIGH>;
+            output-low;
+            line-name = "lcd-tft-vdd";
+        };
+
+        // Display driver controls this line.
+        // Outputing high on the line takes it out of standbye. 
+        // Outputing low on the line keeps it in standbye. 
+        lcd-tft-stbyb-hog {
+            gpio-hog;
+            gpios = <15 GPIO_ACTIVE_HIGH>;
+            output-high;
+            line-name = "lcd-tft-stbyb";
+        };
+
     };
 
-    /* FEMA Capacitive touch controller 
-    */
-    gt911ts: gt911ts@5d {
-        compatible = "goodix,gt911";
-        reg = <0x5d>;
+    // Densitron Capacitive touch controller 
+    /*
+    sitronix-st1633: sitronix-st1633@55 {
+        compatible = "sitronix,st1633";
+        reg = <0x55>;
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_captouch>;
+        pinctrl-0 = <&pinctrl_touchPadIrq>;
+        panel = <&lvds_panel>;
         // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
         interrupt-parent = <&gpio4>;
         interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
 
-        interrupt-controller;
-        #interrupt-cells = <2>;
-
+        irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
         // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
-        touchscreen-size-x = <1024>;
-        touchscreen-size-y = <600>;
-        touchscreen-inverted-x;
-        touchscreen-inverted-y;
+        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_HIGH>;
+
+        //touchscreen-size-x = <1024>;
+        //touchscreen-size-y = <600>;
+        //touchscreen-x-mm = <154>;
+        //touchscreen-y-mm = <86>;
+        //touchscreen-inverted-x;
+        //touchscreen-inverted-y;
+
         wakeup-source;
         status = "okay";
     };
+    */ 
+
+
+    // HT Capacitive touch controller 
+    /*
+    ilitek2511: ilitek2511@41 {
+        //compatible = "tchip,ilitek", "ilitek,ili251x";
+        compatible = "ilitek,ili251x";
+        //compatible = "tchip,ilitek";
+        reg = <0x41>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_touchPadIrq>;
+        panel = <&lvds_panel>;
+        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        interrupt-parent = <&gpio4>;
+        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+
+        //irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
+        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
+
+        touchscreen-size-x = <1024>;
+        touchscreen-size-y = <600>;
+        touchscreen-x-mm = <154>;
+        touchscreen-y-mm = <86>;
+
+        //wakeup-source;
+        status = "okay";
+    };
+    */
+
+
+    // FEMA Capacitive touch controller 
+    gt911ts: gt911ts@5d {
+        compatible = "goodix,gt911";
+        reg = <0x5d>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_touchPadIrq>;
+        panel = <&lvds_panel>;
+        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        interrupt-parent = <&gpio4>;
+        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+
+        irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
+        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_HIGH>;
+        touchscreen-size-x = <1024>;
+        touchscreen-size-y = <600>;
+        touchscreen-x-mm = <154>;
+        touchscreen-y-mm = <86>;
+        
+        wakeup-source;
+        status = "okay";
+    };
+
+
+    // Microchip AT24C04C EEPROM on the Display Adaptor Board.
+    eeprom@50 {
+        compatible = "microchip,24c04", "atmel,24c04";
+        reg = <0x50>;
+        label="DispBoardEEProm";
+        status = "okay";
+    };
+
+    // TI Ambient Light Sensor on the Display Adaptor Board.
+    light-sensor@44 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        compatible = "ti,opt3001";
+        label="DispBoardLightSensor";
+        reg = <0x44>;
+        // Connected to HEC Adapter Board GPIO Expander P03
+        interrupt-parent = <&pcal9539_displayBrdPortExp >;
+        interrupts = <4 IRQ_TYPE_EDGE_FALLING>;
+    };
+
 };
