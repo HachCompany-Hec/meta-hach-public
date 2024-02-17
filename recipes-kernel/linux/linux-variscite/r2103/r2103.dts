@@ -7,7 +7,7 @@
 // not implemented by the adapter board.
 //
 //! @copyright     Hach Confidential
-//!                Copyright(c) (2023)
+//!                Copyright(c) (2024)
 //!                Hach
 //!                All Rights Reserved
 //! This product is protected by copyright and distributed under
@@ -168,16 +168,6 @@
     pinctrl_pwm3_4to20_a: pwm3grp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116           // Pin  68, PWM_B
-        >;
-    };
-    
-    // UART_B
-    pinctrl_uart3: uart3grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_ECSPI1_SCLK__UART3_DCE_RX              0x140           // Pin  53, UART_B_RX
-            MX8MP_IOMUXC_ECSPI1_MOSI__UART3_DCE_TX              0x140           // Pin  52, UART_B_TX
-            MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x140           // Pin  50, UART_B_CTS
-            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x140           // Pin  51, UART_B_RTS
         >;
     };
 
