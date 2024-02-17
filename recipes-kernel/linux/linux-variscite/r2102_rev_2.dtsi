@@ -6,12 +6,13 @@
 // The adapter board device tree provides the hardware abstraction between the SOM and HEC-derived product boards.
 //
 //! @copyright     Hach Confidential
-//!                Copyright(c) (2023)
+//!                Copyright(c) (2024)
 //!                Hach
 //!                All Rights Reserved
 //! This product is protected by copyright and distributed under
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
+
 #include "imx8mp-var-som.dtsi"
 
 / {
@@ -62,8 +63,8 @@
     pinctrl-names = "default", "gpio";
     pinctrl-0 = <&pinctrl_i2c3>;
     pinctrl-1 = <&pinctrl_i2c3_gpio>;
-    scl-gpios = <&gpio5 18 GPIO_ACTIVE_HIGH>;   // Pin 88
-    sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;   // Pin 87
+    scl-gpios = <&gpio5 18 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;
     status = "okay";
 
     pcf8563_rtc: pcf8563@51 {
@@ -126,17 +127,13 @@
     };
 };
 
-&i2c3 {
-    status = "okay";
-};
-
 &i2c4 {
     clock-frequency = <400000>;
     pinctrl-names = "default", "gpio";
     pinctrl-0 = <&pinctrl_i2c4>;
     pinctrl-1 = <&pinctrl_i2c4_gpio>;
-    scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;   // Pin  92
-    sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;   // Pin  90
+    scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
     status = "okay";
 };
 
@@ -145,8 +142,8 @@
     pinctrl-names = "default", "gpio";
     pinctrl-0 = <&pinctrl_i2c5>;
     pinctrl-1 = <&pinctrl_i2c5_gpio>;
-    scl-gpios = <&gpio3 26 GPIO_ACTIVE_HIGH>;   // Pin  92
-    sda-gpios = <&gpio3 27 GPIO_ACTIVE_HIGH>;   // Pin  90
+    scl-gpios = <&gpio3 26 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio3 27 GPIO_ACTIVE_HIGH>;
     status = "okay";
 };
 
@@ -268,21 +265,35 @@
 
     pinctrl_tca9539: gpioPEIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12            // Pin  72, GPIO3
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12
+        >;
+    };
+
+    pinctrl_i2c3: i2c3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA                     0x400001c2
+        >;
+    };
+
+    pinctrl_i2c3_gpio: i2c3gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18                   0x1c2
+            MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19                   0x1c2
         >;
     };
 
     pinctrl_i2c4: i2c4grp {
         fsl,pins = <
-            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2      // Pin  92
-            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2      // Pin  90
+            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2
         >;
     };
 
     pinctrl_i2c4_gpio: i2c4gpiogrp {
         fsl,pins = <
-            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2           // Pin  92
-            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2           // Pin  90
+            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2
+            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2
         >;
     };
 
@@ -309,8 +320,8 @@
 
     pinctrl_uart2: uart2grp {
         fsl,pins = <
-            MX8MP_IOMUXC_UART2_RXD__UART2_DCE_RX                0x40            // Pin  83
-            MX8MP_IOMUXC_UART2_TXD__UART2_DCE_TX                0x40            // Pin  85
+            MX8MP_IOMUXC_UART2_RXD__UART2_DCE_RX                0x40
+            MX8MP_IOMUXC_UART2_TXD__UART2_DCE_TX                0x40
         >;
     };
 
@@ -323,7 +334,7 @@
 
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
-            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4           // Pin  80, SD2_CD_B
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4
             MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x10
             MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0
         >;
@@ -367,27 +378,13 @@
             MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
             MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
-            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12            // Pin  86, GPIO6 (...aka FLASH CS)
-        >;
-    };
-
-    pinctrl_i2c3: i2c3grp {
-        fsl,pins = <
-            MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL                 0x400001c2
-            MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA                 0x400001c2
-        >;
-    };
-
-    pinctrl_i2c3_gpio: i2c3gpiogrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18               0x1c2
-            MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19               0x1c2
+            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12
         >;
     };
 
     pinctrl_rtcIrq: rtcIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22               0x1c0           // Pin 120, RTC_INQ*
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22               0x1c0
         >;
     };
 
