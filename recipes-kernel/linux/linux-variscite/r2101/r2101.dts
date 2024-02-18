@@ -47,8 +47,6 @@
         status = "disabled";
     };
     /delete-node/ ads7846@0;
-
-
 };
 
 // Second Ethernet NIC.
