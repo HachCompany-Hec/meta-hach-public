@@ -125,15 +125,13 @@
         wakeup-source;
         status = "okay";
 
-        // Note: Adapter board revision 2 mistakenly routes the port expander reset back to itself. For now, depend
-        // on reset being pulled up by hardware.
         gpio-line-names = "BRD_ID0",
                           "BRD_ID1",
                           "BRD_ID2",
                           "BRD_ID3",
                           "SPCTR_AUX0",
                           "SPI_CS3",                    // Active Low line
-                          "ADC_TEMP_RDY",
+                          "ADC_TEMP_RDY",               // NOTE: Using it as IRQ for MB ADC is not working, RC: TBD...
                           "PHOTO_PRESCALE_ADC_RDY",
                           "SOM_SPCTR_TRIG",
                           "PHOTO_LED",
@@ -141,7 +139,8 @@
                           "WIPER_FWD",                  // Active Low line
                           "SHUTTER_EN",                 // Active Low line
                           "SHUTTER_DIR",
-                          "TP198";
+                          "TP198",
+                          "LED_COMMON";
     };
 
     // Temperature & Humidity sensor, SHT4XI
@@ -155,55 +154,9 @@
     mainBrdAdc: ads1115@4a {
         compatible = "ti,ads1115";
         reg = <0x4a>;
-
-        interrupt-parent = <&mainBrdPortExp>;
-        interrupts = <6 IRQ_TYPE_EDGE_FALLING>;
-
-        #address-cells = <1>;
-        #size-cells = <0>;
-
+        //interrupt-parent = <&mainBrdPortExp>;
+        //interrupts = <6 IRQ_TYPE_EDGE_FALLING>;
         status = "okay";
-
-        channel@0{
-            reg = <0>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@1{
-            reg = <1>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@2{
-            reg = <2>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@3{
-            reg = <3>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@4{
-            reg = <4>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@5{
-            reg = <5>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@6{
-            reg = <6>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@7{
-            reg = <7>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
     };
 
     // EEPROM
