@@ -10,11 +10,13 @@ LEGACY_BASE_DEVICE_TREE ?= "r2102-legacy.dtsi"
 ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE ?= "r2102_rev_1.dtsi"
 ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE ?= "r2102_rev_2.dtsi"
 
+DTS_KERNEL_SRC_LOCATION ?= ""
+DTS_KERNEL_SRC_LOCATION:mx8-nxp-bsp = "arch/arm64/boot/dts/freescale"
+
 SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
-    file://${LEGACY_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} \
     file://${MACHINE}.dts \
@@ -26,10 +28,9 @@ SRC_URI:append:r2103 = " \
 "
 
 do_configure:append() {
-    cp ${WORKDIR}/${LEGACY_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
-    cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
-    cp ${WORKDIR}/${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} ${S}/arch/arm64/boot/dts/freescale
-    cp ${WORKDIR}/${MACHINE}.dts ${S}/arch/arm64/boot/dts/freescale
+    cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/${MACHINE}.dts ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 
 # Add these TPM kernel module to auto load.
