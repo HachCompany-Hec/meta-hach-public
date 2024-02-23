@@ -414,12 +414,6 @@
 
 // USB interfaces -
 &usb3_phy0 {
-    fsl,phy-tx-vref-tune = <0xe>;
-    fsl,phy-tx-preemp-amp-tune = <3>;
-    fsl,phy-tx-vboost-level = <5>;
-    fsl,phy-comp-dis-tune = <7>;
-    fsl,pcs-tx-deemph-3p5db = <0x21>;
-    fsl,phy-pcs-tx-swing-full = <0x7f>;
     status = "okay";
 };
 
@@ -428,14 +422,7 @@
 };
 
 &usb_dwc3_0 {
-    dr_mode = "otg";
-    hnp-disable;
-    srp-disable;
-    adp-disable;
-    usb-role-switch;
-    role-switch-default-mode = "none";
-    snps,dis-u1-entry-quirk;
-    snps,dis-u2-entry-quirk;
+    dr_mode = "host";
     status = "okay";
 };
 

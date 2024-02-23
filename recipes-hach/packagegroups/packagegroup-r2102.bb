@@ -61,6 +61,7 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
+    sandbox-test-module \
 "
 
 # Add depends lists, if any.
