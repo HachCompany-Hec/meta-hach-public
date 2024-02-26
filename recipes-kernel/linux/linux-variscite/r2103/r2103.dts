@@ -379,47 +379,6 @@
             };
         };
     };
-
-    // Use this for debugging probe sequence problems
-    /*
-    switch_access: spidev@0 {
-        compatible = "var,spidev";
-        reg = <0>;
-        status = "okay";
-        spi-max-frequency = <20000000>;
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_ksz>;
-        reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>; // GPIO_P00
-        reset-duration = <100>;
-        interrupt-parent = <&gpio5>;  // GPIO19, Pin 44 GPIO5_IO26
-        interrupts = <26 IRQ_TYPE_EDGE_FALLING>;
-        spi-cpha; // need both, ksz driver sets SPI_MODE_3
-        spi-cpol;
-    };
-    */
-
-    // Adapter board serial NOR flash.
-    flash: at25df081a@1 {
-        compatible = "atmel,at25df081a","jedec,spi-nor";
-        spi-max-frequency = <20000000>;
-        m25p,fast-read;
-        reg = <1>;
-    };
-
-    // Infineon TPM.
-    tpm: slb9670@0 {
-        compatible = "infineon,slb9670";
-        reg = <0>;
-        spi-max-frequency = <20000000>;
-
-        // NOTE:: Can't use IRQ as GPIO3 line is also tied to GPIO port expander on I2C_3 as IRQ. Disable here since
-        //        kernel driver does not use IRQ for TPM chip.
-        // pinctrl-0 = <&pinctrl_tpm_irq>;
-        // interrupt-parent = <&gpio1>;
-        // interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
-
-        status = "okay";
-    };
 };
 
 // USB interfaces -
