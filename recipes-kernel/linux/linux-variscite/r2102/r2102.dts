@@ -219,13 +219,11 @@
 
 &i2c3 {
     // EEPROM
-    /*
     eeprom: at24c04c@54 {
         compatible = "atmel,24c04";
-        reg = <0x54>;
+        reg = <0x52>;
         status = "okay";
     };
-    */
 
     // ADS1115 4 channel, where
     //
