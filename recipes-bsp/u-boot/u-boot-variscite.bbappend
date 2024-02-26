@@ -20,7 +20,6 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
-    file://make_type_c_optional.diff \
     file://remove_pinctrl_node.diff \
 "
 

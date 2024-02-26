@@ -1,9 +1,9 @@
 diff --git a/arch/arm64/boot/dts/freescale/Makefile b/arch/arm64/boot/dts/freescale/Makefile
-index 54cbbc36479d..5e9188a0860c 100644
+index 1d8433ea56e9..4f51eef2cc85 100644
 --- a/arch/arm64/boot/dts/freescale/Makefile
 +++ b/arch/arm64/boot/dts/freescale/Makefile
-@@ -261,3 +261,4 @@ dtb-$(CONFIG_ARCH_MXC) += imx93-var-som-symphony.dtb
- 
- dtb-$(CONFIG_ARCH_S32) += s32v234-evb.dtb \
+@@ -495,3 +495,4 @@ dtb-$(CONFIG_ARCH_S32) += s32v234-evb.dtb \
  			  s32v234-sbc.dtb
+ dtb-$(CONFIG_ARCH_MXC) += imx8qm-mek-sof-cs42888.dtb imx8qm-mek-sof-wm8960.dtb \
+ 			  imx8qm-mek-revd-sof-wm8962.dtb imx8qm-mek-sof.dtb
 +dtb-$(CONFIG_ARCH_MXC) += r2102.dtb

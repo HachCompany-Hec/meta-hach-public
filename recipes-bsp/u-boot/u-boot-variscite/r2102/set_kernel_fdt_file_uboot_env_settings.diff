@@ -1,13 +1,18 @@
 diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 0207e46009..b7ea3c2334 100644
+index d5f0254c7e..12079e2f8d 100644
 --- a/include/configs/imx8mp_var_dart.h
 +++ b/include/configs/imx8mp_var_dart.h
-@@ -105,7 +105,7 @@
- 	"findfdt=" \
+@@ -106,11 +106,11 @@
  		"if test $fdt_file = undefined; then " \
  			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
--				"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
-+				"setenv fdt_file r2102.dtb; " \
+ 				"if test ${som_rev} -lt 2; then " \
+-					"setenv fdt_file imx8mp-var-som-1.x-symphony.dtb; " \
++					"setenv fdt_file r2102.dtb; " \
+ 				"elif test ${som_has_wbe} = 1; then " \
+ 					"setenv fdt_file imx8mp-var-som-wbe-symphony.dtb; " \
+ 				"else " \
+-					"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
++					"setenv fdt_file r2102.dtb; " \
+ 				"fi; " \
  			"else " \
  				"if test $carrier_rev = legacy; then " \
- 					"setenv fdt_file imx8mp-var-dart-dt8mcustomboard-legacy.dtb;" \

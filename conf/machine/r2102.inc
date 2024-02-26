@@ -17,7 +17,7 @@ PREFERRED_PROVIDER_u-boot:imx8mp-var-dart ?= "u-boot-variscite"
 PREFERRED_PROVIDER_u-boot-fw-utils:imx8mp-var-dart ?= "u-boot-fw-utils"
 PREFERRED_PROVIDER_virtual/bootloader:imx8mp-var-dart ?= "u-boot-variscite"
 
-MACHINE_FEATURES:remove = "nxpiw612-sdio"
+MACHINE_FEATURES:remove = "nxpiw612-sdio nxpiw416-sdio"
 
 KERNEL_DEVICETREE = " \
     freescale/imx8mp-var-dart-dt8mcustomboard.dtb \
@@ -111,6 +111,12 @@ IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"
 # python runtime dependency. Let's use latest from meta-virtualization so that this new version works on Kirkstone Yocto.
 #
 PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
+
+#
+# If any machine disables wireless kernel configurations then due to the NXP's implementation under meta-imx dependency
+# it will fail to build recipe. However we do not need these SDK & kernel module since our hardware is non-wireless.
+#
+MACHINE_EXTRA_RRECOMMENDS:remove = " nxp-wlan-sdk kernel-module-nxp-wlan imx-m7-demos"
 
 # Accept the license for libft4222, which is a binary from FTDI
 LICENSE_FLAGS_ACCEPTED += "ftdi"
