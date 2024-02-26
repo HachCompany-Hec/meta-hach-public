@@ -258,9 +258,7 @@
     bus-width = <4>;
     status = "okay";
 };
-/* TODO: Commented out temporarily until root cause is determined of the KSZ8795 switch being sensitive to the
- * probing sequence. Devices are probed in the sequence in which they are declared in the DTS files.
- *
+
 // SPI
 &ecspi2 {
     pinctrl-names = "default";
@@ -293,4 +291,3 @@
         reg = <1>;
     };
 };
-*/
