@@ -70,6 +70,7 @@ IMAGE_INSTALL += " \
     sqlite3 \
     \
     mtd-utils \
+    quota \
 "
 
 #
