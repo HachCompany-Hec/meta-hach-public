@@ -42,7 +42,7 @@
         heartbeat {
             label = "Heartbeat";
             linux,default-trigger = "heartbeat";
-            gpios = <&gpio5 13 GPIO_ACTIVE_HIGH>;
+            gpios = <&tca9539 4 GPIO_ACTIVE_HIGH>;
         };
     };
 
