@@ -866,9 +866,9 @@
         compatible = "ti,opt3001";
         label="DispBoardLightSensor";
         reg = <0x44>;
-        // Connected to HEC Adapter Board GPIO Expander P03
-        interrupt-parent = <&pcal9539_displayBrdPortExp >;
-        interrupts = <4 IRQ_TYPE_EDGE_FALLING>;
+        // Interrupt is SOM pin 23, GPIO4_IO21
+        interrupt-parent = <&gpio4 >;
+        interrupts = <21 IRQ_TYPE_EDGE_FALLING>;
     };
 
 };
