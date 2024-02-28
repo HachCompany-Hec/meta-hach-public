@@ -304,8 +304,13 @@
         #address-cells = <0>;
         #interrupt-cells = <2>;
 
+        //
+        // NOTE: Do not enable RESET line, There is a race condition in kernel how I2C bus 3 & 4 are being initialized.
+        //       Since reset line for this node depends on port expander which is defined on another I2C bus. So each
+        //       time kernel unable to probe this device and error out with "-16" code, i.e. "EBUSY"
+        //
         // GPIO_PO0 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+        // reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
 
         wakeup-source;
         gpio-line-names = "postgain-meas_1-B-X32",
