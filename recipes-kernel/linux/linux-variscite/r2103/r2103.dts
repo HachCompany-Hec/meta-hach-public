@@ -866,9 +866,9 @@
         compatible = "ti,opt3001";
         label="DispBoardLightSensor";
         reg = <0x44>;
-        // Interrupt is SOM pin 23, GPIO4_IO21
-        interrupt-parent = <&gpio4 >;
-        interrupts = <21 IRQ_TYPE_EDGE_FALLING>;
+        // Interrupt is TCA9539 GPIO_P03
+        interrupt-parent = <&tca9539 >;
+        interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
     };
 
 };
