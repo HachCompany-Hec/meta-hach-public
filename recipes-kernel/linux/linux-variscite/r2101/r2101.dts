@@ -86,6 +86,14 @@
     status = "okay";
 };
 
+// Primary Ethernet - Fix speed at 100 Mbps, Since r2101 hardware is fixed with 2 Pairs of PoE+ connection and CDI bus
+//                    along with protocol fix at 100Mbps from r2102 communication standard. 2 Pairs of PoE+ ONLY can
+//                    drive 100 Mbps Max throughput. It fixes the auto negotiation with various Modems & company network
+//                    link up/down.
+&ethphy0 {
+    max-speed = <100>;
+};
+
 // I2C_A, P/S71, SOM 87/88, MAIN_I2C_SCL/SDA
 &i2c3 {
 
@@ -99,12 +107,13 @@
     //
     // r2101 - Devices
     //
+    // Device 1 (0x44) - Sensirion SHT4X Temperature & Humidity Sensor
+    // Device 2 (0x4A) - TI ADC ADS1115, 4 Channel ADC
+    // Device 3 (0x54) - Atmel 24C04 EEPROM
+    // Device 3 (0x75) - GPIO port expander NXP PCAL9539APW
+    //                   NOTE: Use the PCAL6416 driver link since it is programmatically identical with latching, 
+    //                         interrupts and reset. Voltages, addressing and packaging differ.
 
-    // GPIO expander NXP PCAL9539APW,
-    //
-    // NOTE: Use the PCAL6416 driver link since it is programmatically identical with latching, interrupts and reset.
-    //       Voltages, addressing and packaging differ.
-    //
     mainBrdPortExp: gpio@75 {
         compatible = "nxp,pcal6416";
         reg = <0x75>;
@@ -123,8 +132,6 @@
         reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
 
         wakeup-source;
-        status = "okay";
-
         gpio-line-names = "BRD_ID0",
                           "BRD_ID1",
                           "BRD_ID2",
@@ -141,16 +148,16 @@
                           "SHUTTER_DIR",
                           "TP198",
                           "LED_COMMON";
+
+        status = "okay";
     };
 
-    // Temperature & Humidity sensor, SHT4XI
     mainBrdTempHumidity: sht4xi@44 {
         compatible = "sensirion,sht4x", "sht4x";
         reg = <0x44>;
         status = "okay";
     };
 
-    // ADS1115 4 channel ADC
     mainBrdAdc: ads1115@4a {
         compatible = "ti,ads1115";
         reg = <0x4a>;
@@ -159,7 +166,6 @@
         status = "okay";
     };
 
-    // EEPROM
     mainBrdEeprom: at24c04c@54 {
         compatible = "atmel,24c04";
         reg = <0x54>;
@@ -173,6 +179,159 @@
 // I2C_C, S72/73, SOM 90/92, DB_I2C_SCL/SDA
 &i2c4 {
     status = "okay";
+
+    //
+    // r2101 - Devices
+    //
+    // Device 1 (0x4A) - TI ADC ADS1115, 4 Channel ADC
+    // Device 2 (0x4B) - TI ADC ADS1115, 4 Channel ADC
+    // Device 3 (0x74) - GPIO port expander NXP PCAL9539APW
+    //                   NOTE: Use the PCAL6416 driver link since it is programmatically identical with latching, 
+    //                         interrupts and reset. Voltages, addressing and packaging differ.
+    //
+
+    dbAdc_u12: ads1115@4a {
+        compatible = "ti,ads1115";
+        reg = <0x4a>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+    };
+
+    dbAdc_u22: ads1115@4b {
+        compatible = "ti,ads1115";
+        reg = <0x4b>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+    };
+
+    dbPortExp: gpio@74 {
+        compatible = "nxp,pcal6416";
+        reg = <0x74>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_dbPortExp_Irq>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        interrupt-parent = <&gpio5>;
+        interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
+        interrupt-controller;
+        #address-cells = <0>;
+        #interrupt-cells = <2>;
+
+        //
+        // NOTE: Do not enable RESET line, There is a race condition in kernel how I2C bus 3 & 4 are being initialized.
+        //       Since reset line for this node depends on port expander which is defined on another I2C bus. So each
+        //       time kernel unable to probe this device and error out with "-16" code, i.e. "EBUSY"
+        //
+        // GPIO_PO0 line is a reset line tied with Port expander Reset line with external pullup.
+        // reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+
+        wakeup-source;
+        gpio-line-names = "postgain-meas_1-B-X32",
+                          "postgain-meas_1-B-X64",
+                          "postgain-meas_1-A-X4",
+                          "postgain-meas_1-A-X16",
+                          "factorygain-meas_1-poti_cs_bar",
+                          "wiper1_overcurrent-bar",
+                          "integrator-selectcap_en-meas_1",
+                          "integrator-selectcap-meas_1",
+                          "factorygain-poti_ud_bar",
+                          "factorygain-poti_inc_var",
+                          "wiper2_overcurrent-bar",
+                          "avcc_ref_gain",
+                          "avcc_ref_divisor",
+                          "TP31",
+                          "TP11",
+                          "integrator-reset_en-meas_1";
+
+        status = "okay";
+    };
 };
 
 // I2C_B, S129/130, SOM 174/176, LAMP_I2C_SDA/SCL
@@ -192,42 +351,6 @@
     };
 
     // ADS1115 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
-    //
-    // reg:                 0: Voltage over AIN0 and AIN1.
-    //                      1: Voltage over AIN0 and AIN3.
-    //                      2: Voltage over AIN1 and AIN3.
-    //                      3: Voltage over AIN2 and AIN3.
-    //                      4: Voltage over AIN0 and GND.
-    //                      5: Voltage over AIN1 and GND.
-    //                      6: Voltage over AIN2 and GND.
-    //                      7: Voltage over AIN3 and GND.
-    //
-    // pga (full scale):    0: +/- 6.144 V
-    //                      1: +/- 4.096 V
-    //                      2: +/- 2.048 V
-    //                      3: +/- 1.024 V
-    //                      4: +/- 0.512 V
-    //                      5: +/- 0.256 V
-    //
-    // Samples per second (ADS1015):
-    //                      0: 128
-    //                      1: 250
-    //                      2: 490
-    //                      3: 920
-    //                      4: 1600 (default)
-    //                      5: 2400
-    //                      6: 3300
-    //                      7: 3300
-    //
-    // Samples per second (ADS1115):
-    //                      0: 8
-    //                      1: 16
-    //                      2: 32
-    //                      3: 64
-    //                      4: 128 (default)
-    //                      5: 250
-    //                      6: 475
-    //                      7: 860
     fbAdc_i16: ads1015@48 {
         compatible = "ti,ads1015";
         reg = <0x48>;
@@ -421,8 +544,6 @@
         fsl,pins = <
             MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26          0x12    // SOM_026, AB_S020_GPIO_04, SPCTR_DRDY as Input Line
 
-            MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13         0x12    // SOM_039, AB_P032_GPIO_08, DB_GPIO_EXP_INT* as IRQ
-
             MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27          0x12    // SOM_048, AB_S038_GPIO_07, WIPER1_ENCODER_A
             MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05         0x12    // SOM_072, AB_S057_GPIO_09, WIPER1_ENCODER_B
 
@@ -442,6 +563,12 @@
     pinctrl_mainBrdPortExp_Irq: mainBrdPortExpIrq {
         fsl,pins = <
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25           0x12    // SOM_025, AB_P020_GPIO_03, MAIN_IOEXP_INT*
+        >;
+    };
+
+    pinctrl_dbPortExp_Irq: dbPortExpIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13         0x12    // SOM_039, AB_P032_GPIO_08, DB_GPIO_EXP_INT*
         >;
     };
 };
