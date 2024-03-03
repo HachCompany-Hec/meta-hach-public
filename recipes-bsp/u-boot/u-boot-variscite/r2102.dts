@@ -18,64 +18,9 @@
 
 / {
     model = "HEC evaluation board";
-
-    memory@40000000 { 
-        device_type = "memory";
-        reg = <0x0 0x40000000 0 0xc0000000>,
-              <0x1 0x00000000 0 0xc0000000>;
-    };
-
 };
 
-&iomuxc {
-    pinctrl_fec: fecgrp {
-        fsl,pins = <
-            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
-            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
-            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
-            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
-            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
-            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
-            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x16
-            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x16
-            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x16
-            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x16
-            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x16
-            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x16
-        >;
-    };
-
-};
-
-&eqos {
-    mdio {
-        ethphy1: ethernet-phy@5 {
-            compatible = "ethernet-phy-ieee802.3-c22";
-            reg = <5>;
-            qca,disable-smarteee;
-            eee-broken-1000t;
-            adi,rx-internal-delay-ps = <2000>;
-            reset-gpios = <&tca9539_adapterBrdPortExp 0 GPIO_ACTIVE_LOW>;
-            reset-assert-us = <10000>;
-            reset-deassert-us = <20000>;
-            vddio-supply = <&vddio1>;
-
-            vddio1: vddio-regulator {
-                regulator-min-microvolt = <1800000>;
-                regulator-max-microvolt = <1800000>;
-            };
-        };
-    };
-};
-
-&fec {
-    pinctrl-names = "default";
-    pinctrl-0 = <&pinctrl_fec>;
-    phy-mode = "rgmii-rxid";
-    phy-handle = <&ethphy1>;
-    status = "okay";
-};
-
+// NOTE:: Due to OTG design issue, Use USB-1 as Peripheral model ONLY.
 &usb_dwc3_0 {
     dr_mode = "peripheral";
     picophy,pre-emp-curr-control = <3>;
@@ -83,7 +28,28 @@
     status = "okay";
 };
 
-&usb_dwc3_1 {
-    dr_mode = "host";
-    status = "okay";
+// Pin Mux
+&iomuxc {
+    // pinctrl-names = "default";
+    // pinctrl-0 = <&pinctrl_hog>;
+
+    pinctrl_hog: hoggrp {
+        fsl,pins = <
+        MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26                  0x12    // SOM_026, AB_S020_GPIO_04
+
+        MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12    // SOM_048, AB_S038_GPIO_07
+        MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05                 0x12    // SOM_072, AB_S057_GPIO_09
+
+        MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08                 0x12    // SOM_077, AB_P060_GPIO_12
+        MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06                0x12    // SOM_084, AB_S067_GPIO_10
+
+        MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14                   0x12    // SOM_189, AB_P139_GPIO_15
+
+        MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17                   0x12    // SOM_191, AB_P140_GPIO_16
+        MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16                   0x12    // SOM_193, AB_P141_GPIO_17
+
+        MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12    // SOM_086, AB_S068_GPIO_11
+        MX8MP_IOMUXC_I2C1_SDA__GPIO5_IO15                   0x12    // SOM_187, AB_P138_GPIO_14
+        >;
+    };
 };
