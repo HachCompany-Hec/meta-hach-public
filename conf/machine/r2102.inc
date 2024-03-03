@@ -31,6 +31,8 @@ KERNEL_DEVICETREE = " \
     freescale/imx8mp-var-som-symphony-m7.dtb \
     freescale/imx8mp-var-som-symphony-2nd-ov5640-m7.dtb \
     freescale/imx8mp-var-som-symphony-basler-isp0.dtb \
+    \
+    freescale/hach.dtb \
 "
 
 MACHINE_EXTRA_RRECOMMENDS:remove = " imx-m7-demos"
@@ -51,8 +53,10 @@ DDR_FIRMWARE_NAME = " \
 "
 
 # Set U-Boot DTB
-UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
-UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
+#UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
+#UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
+UBOOT_DTB_NAME  = "r2102.dtb"
+UBOOT_DTB_EXTRA = ""
 
 # Set imx-mkimage boot target
 IMXBOOT_TARGETS = "flash_evk"

@@ -19,7 +19,7 @@ SRC_URI += "\
     file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
     file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} \
-    file://${MACHINE}.dts \
+    file://hach.dts \
 "
 
 # MACHINE r2103 specific.

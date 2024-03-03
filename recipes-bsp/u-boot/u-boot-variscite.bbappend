@@ -21,11 +21,6 @@ SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
     file://remove_pinctrl_node.diff \
-"
-
-# it would be nice to use variables like ${MACHINE} for these paths, but that breaks SRCPV. Hence, a per machine SRC_URI
-# append here. These SRC_URI appends pull in config fragments and device tree files for each machine.
-SRC_URI:append:r2102 = "\
     file://r2102.cfg \
     file://r2102.dts \
     file://r2102_rev_2.dtsi \
