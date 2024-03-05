@@ -159,15 +159,25 @@
     /delete-node/ ads7846@0;
 };
 
+/* MIPI-DSI */
+&lcdif1 {
+	status = "disabled";
+};
+
 // LVDS
 &lcdif2 {
     status = "okay";
 };
 
+// HDMI
+&lcdif3 {
+	status = "disabled";
+};
+
 &ldb {
     status = "okay";
 
-    lvds-channel@0 {
+    lvds-channel@1 {
         fsl,data-mapping = "jeida";
         fsl,data-width = <24>;
         status = "okay";
