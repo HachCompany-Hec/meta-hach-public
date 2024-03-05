@@ -31,8 +31,6 @@ KERNEL_DEVICETREE = " \
     freescale/imx8mp-var-som-symphony-m7.dtb \
     freescale/imx8mp-var-som-symphony-2nd-ov5640-m7.dtb \
     freescale/imx8mp-var-som-symphony-basler-isp0.dtb \
-    \
-    freescale/hach.dtb \
 "
 
 MACHINE_EXTRA_RRECOMMENDS:remove = " imx-m7-demos"
