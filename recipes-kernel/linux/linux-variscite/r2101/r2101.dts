@@ -338,117 +338,31 @@
 &i2c5 {
     status = "okay";
 
-    fbPortExp: gpio@41 {
+    //
+    // r2101 - Devices
+    //
+    // Device 1 (0x41) - GPIO port expander NXP PCA9536
+    // Device 2 (0x48) - TI ADC ADS1015, 4 Channel ADC
+    // Device 3 (0x2E) - Digital Potentiometer (User Space Driver only)
+    //
+
+    interfaceBrdPortExp: gpio@41 {
         compatible = "nxp,pca9536";
         reg = <0x41>;
         gpio-controller;
         #gpio-cells = <2>;
-        gpio-line-names = "charge_boost_disable",
-        "charge_disable",
-        "heater_enable",
-        "ignition_enable";
-        status = "disabled";
+        gpio-line-names = "HEATER_ENABLE",
+                          "TP5",
+                          "ADC_ALERT_RDY",
+                          "LAMP_12V_ENA";   // Active low output enable pin.
+        status = "okay";
     };
 
-    // ADS1115 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
-    fbAdc_i16: ads1015@48 {
+    // ADS1015 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
+    interfaceBrdAdc: ads1015@48 {
         compatible = "ti,ads1015";
         reg = <0x48>;
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        status = "disabled";
-
-        channel@0{
-            reg = <0>;
-            ti,gain = <0>;
-            ti,datarate = <4>;
-        };
-        channel@1{
-            reg = <1>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@2{
-            reg = <2>;
-            ti,gain = <0>;
-            ti,datarate = <4>;
-        };
-        channel@3{
-            reg = <3>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@4{
-            reg = <4>;
-            ti,gain = <0>;
-            ti,datarate = <4>;
-        };
-        channel@5{
-            reg = <5>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@6{
-            reg = <6>;
-            ti,gain = <0>;
-            ti,datarate = <4>;
-        };
-        channel@7{
-            reg = <7>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-    };
-
-    fbAdc_i15: ads1015@49 {
-        compatible = "ti,ads1015";
-        reg = <0x49>;
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        status = "disabled";
-
-        channel@0{
-            reg = <0>;
-            ti,gain = <0>;
-            ti,datarate = <1>;
-        };
-        channel@1{
-            reg = <1>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@2{
-            reg = <2>;
-            ti,gain = <0>;
-            ti,datarate = <1>;
-        };
-        channel@3{
-            reg = <3>;
-            ti,gain = <1>;
-            ti,datarate = <1>;
-        };
-        channel@4{
-            reg = <4>;
-            ti,gain = <0>;
-            ti,datarate = <1>;
-        };
-        channel@5{
-            reg = <5>;
-            ti,gain = <1>;
-            ti,datarate = <4>;
-        };
-        channel@6{
-            reg = <6>;
-            ti,gain = <0>;
-            ti,datarate = <1>;
-        };
-        channel@7{
-            reg = <7>;
-            ti,gain = <1>;
-            ti,datarate = <1>;
-        };
+        status = "okay";
     };
 };
 
