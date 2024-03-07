@@ -42,7 +42,7 @@
         heartbeat {
             label = "Heartbeat";
             linux,default-trigger = "heartbeat";
-            gpios = <&gpio5 13 GPIO_ACTIVE_HIGH>;
+            gpios = <&tca9539 4 GPIO_ACTIVE_HIGH>;
         };
     };
 
@@ -148,15 +148,36 @@
     };
 };
 
+// SPI Bus on SOM.
+&ecspi1 {
+    status = "disabled";
+
+    // Resistive touch controller, HACH SOM Part doesn't have it.
+    ads7846@0 {
+        status = "disabled";
+    };
+    /delete-node/ ads7846@0;
+};
+
+/* MIPI-DSI */
+&lcdif1 {
+	status = "disabled";
+};
+
 // LVDS
 &lcdif2 {
     status = "okay";
 };
 
+// HDMI
+&lcdif3 {
+	status = "disabled";
+};
+
 &ldb {
     status = "okay";
 
-    lvds-channel@0 {
+    lvds-channel@1 {
         fsl,data-mapping = "jeida";
         fsl,data-width = <24>;
         status = "okay";
@@ -219,13 +240,11 @@
 
 &i2c3 {
     // EEPROM
-    /*
     eeprom: at24c04c@54 {
         compatible = "atmel,24c04";
-        reg = <0x54>;
+        reg = <0x52>;
         status = "okay";
     };
-    */
 
     // ADS1115 4 channel, where
     //
