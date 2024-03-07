@@ -126,3 +126,9 @@ LICENSE_FLAGS_ACCEPTED += "ftdi"
 # Bitbake command line variables to allow CI to control the build parameters.
 FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
+
+
+# Completely remove timesyncd package, which can prevent chronyd from starting in certain cases. This is a workaround
+# solution for HEC-1320. The chronyd recipe attempts to disable the timesyncd service, but fails if another recipe has a
+# first-boot script (eg. blogic). Since it fails to disable timesyncd, chronyd doesn't start on first boot.
+PACKAGECONFIG:remove:pn-systemd = "timesyncd"
