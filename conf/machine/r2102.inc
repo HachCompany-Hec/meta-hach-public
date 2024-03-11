@@ -51,10 +51,8 @@ DDR_FIRMWARE_NAME = " \
 "
 
 # Set U-Boot DTB
-#UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
-#UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
-UBOOT_DTB_NAME  = "r2102.dtb"
-UBOOT_DTB_EXTRA = ""
+UBOOT_DTB_NAME  = "imx8mp-var-dart-dt8mcustomboard.dtb"
+UBOOT_DTB_EXTRA = "imx8mp-var-dart-dt8mcustomboard-legacy.dtb imx8mp-var-som-symphony.dtb"
 
 # Set imx-mkimage boot target
 IMXBOOT_TARGETS = "flash_evk"
@@ -81,6 +79,21 @@ TEE_CFG_DDR_SIZE ?= "0x100000000"
 
 # -----------------------------------------------------------------------------
 # End imx8mp-var-dart.conf config lines
+
+#
+# Generic Linux Kernel DTS Name for all MACHINEs, Do Note that each MACHINE needs to have their hardware specific DTS
+# file in to respective MACHINE directory under kernel recipe override so that during runtime appropriate DTS will be
+# compiled and installed. ONLY Name is generic but not the content.
+#
+KERNEL_DEVICETREE = " \
+    freescale/hach.dtb \
+"
+
+#
+# Set U-Boot DTB as HACH generic bootloader. This is one genric bootloader for all HACH Machines.
+#
+UBOOT_DTB_NAME  = "r2102.dtb"
+UBOOT_DTB_EXTRA = ""
 
 # Set WKS file to configure image partitioning
 WKS_FILE:mx8-nxp-bsp = "r2102.wks.in"
