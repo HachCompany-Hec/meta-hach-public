@@ -92,7 +92,7 @@ KERNEL_DEVICETREE = " \
 #
 # Set U-Boot DTB as HACH generic bootloader. This is one genric bootloader for all HACH Machines.
 #
-UBOOT_DTB_NAME  = "r2102.dtb"
+UBOOT_DTB_NAME  = "hach.dtb"
 UBOOT_DTB_EXTRA = ""
 
 # Set WKS file to configure image partitioning

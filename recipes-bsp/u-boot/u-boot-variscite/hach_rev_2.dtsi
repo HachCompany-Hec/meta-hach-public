@@ -1,7 +1,7 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// r2102.dtsi
+// hach.dtsi
 //
-// HEC adapter board device tree
+// HACH common bootloader device tree include file.
 //
 // The adapter board device tree provides the hardware abstraction between the SOM and HEC-derived product boards.
 //
@@ -18,7 +18,7 @@
 / {
     compatible = "variscite,imx8mp-var-som", "fsl,imx8mp";
 
-    model = "r2102, Revision 2.0";
+    model = "HACH Platform, Revision 2.0";
 
     chosen {
         // Console.

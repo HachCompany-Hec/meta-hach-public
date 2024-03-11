@@ -1,10 +1,7 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// r2102.dts
+// hach.dts
 //
-// HEC evaluation board device tree
-//
-// The HEC evaluation board device tree is for internal use only and provides implementation examples of SOM interfaces
-// not implemented by the adapter board.
+// HACH Generic bootloader deice tree for all HEC based products.
 //
 //! @copyright     Hach Confidential
 //!                Copyright(c) (2024)
@@ -14,10 +11,10 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102_rev_2.dtsi"
+#include "hach_rev_2.dtsi"
 
 / {
-    model = "HEC evaluation board";
+    model = "HACH generic bootloader";
 };
 
 // NOTE:: Due to OTG design issue, Use USB-1 as Peripheral model ONLY.
