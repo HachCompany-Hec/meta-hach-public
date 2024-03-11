@@ -151,6 +151,7 @@
 };
 
 &iomuxc {
+    // PWM_A
     pinctrl_pwm1: pwm1grp {
         fsl,pins = <
             MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116           // Pin  17, PWM_A
@@ -247,6 +248,12 @@
 &pwm2 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm2_4to20_a>;
+    status = "okay";
+};
+
+&pwm3 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_pwm3_4to20_a>;
     status = "okay";
 };
 
