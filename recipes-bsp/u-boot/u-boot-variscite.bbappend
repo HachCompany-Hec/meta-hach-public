@@ -21,26 +21,17 @@ SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
     file://remove_pinctrl_node.diff \
+    file://set-hach-dtb-file-and-config.diff \
+    file://hec.dts \
+    file://hec_rev_2.dtsi \
+    file://hec-u-boot.dtsi \
 "
 
-# it would be nice to use variables like ${MACHINE} for these paths, but that breaks SRCPV. Hence, a per machine SRC_URI
-# append here. These SRC_URI appends pull in config fragments and device tree files for each machine.
-SRC_URI:append:r2102 = "\
-    file://r2102.cfg \
-    file://r2102.dts \
-    file://r2102_rev_2.dtsi \
-    file://r2102-u-boot.dtsi \
-"
-
-BASE_DEVICETREE ?= "r2102_rev_2.dtsi"
-
-# Install our device trees into the uboot source, for machines that have custom trees
+# Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
-    if [ "${MACHINE}" = "r2102" ]; then
-        cp ${WORKDIR}/${MACHINE}.dts ${S}/arch/arm/dts
-        cp ${WORKDIR}/${BASE_DEVICETREE} ${S}/arch/arm/dts
-        cp ${WORKDIR}/${MACHINE}-u-boot.dtsi ${S}/arch/arm/dts
-    fi
+    cp ${WORKDIR}/hec.dts ${S}/arch/arm/dts
+    cp ${WORKDIR}/hec_rev_2.dtsi ${S}/arch/arm/dts
+    cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }
 
 COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

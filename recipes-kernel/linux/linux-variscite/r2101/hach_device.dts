@@ -1,10 +1,9 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// r2101.dts - Rev 2
+// r2101 (hach_device) - Rev 2
 //
-// HEC evaluation board device tree
+// R2101 device tree
 //
-// The HEC evaluation board device tree is for internal use only and provides implementation examples of SOM interfaces
-// not implemented by the adapter board.
+// The r2101 device tree.
 //
 //! @copyright     Hach Confidential
 //!                Copyright(c) (2024)
@@ -14,7 +13,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102_rev_2.dtsi"
+#include "hec_rev_2.dtsi"
 
 / {
     model = "HACH UV1000 Sensor";
