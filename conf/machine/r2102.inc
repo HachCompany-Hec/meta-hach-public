@@ -86,13 +86,13 @@ TEE_CFG_DDR_SIZE ?= "0x100000000"
 # compiled and installed. ONLY Name is generic but not the content.
 #
 KERNEL_DEVICETREE = " \
-    freescale/hach.dtb \
+    freescale/hach_device.dtb \
 "
 
 #
 # Set U-Boot DTB as HACH generic bootloader. This is one genric bootloader for all HACH Machines.
 #
-UBOOT_DTB_NAME  = "hach.dtb"
+UBOOT_DTB_NAME  = "hec.dtb"
 UBOOT_DTB_EXTRA = ""
 
 # Set WKS file to configure image partitioning

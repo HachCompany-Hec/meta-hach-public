@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// r2103.dts
+// r2103 - hach_device.dts
 //
 // r2103 main board rev 1 device tree
 //
@@ -14,7 +14,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "r2102_rev_1.dtsi"
+#include "hec_rev_1.dtsi"
 
 / {
     model = "Hach r2103 controller main board.";

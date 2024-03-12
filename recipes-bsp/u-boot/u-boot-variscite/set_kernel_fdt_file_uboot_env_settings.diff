@@ -7,12 +7,12 @@ index d5f0254c7e..12079e2f8d 100644
  			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
  				"if test ${som_rev} -lt 2; then " \
 -					"setenv fdt_file imx8mp-var-som-1.x-symphony.dtb; " \
-+					"setenv fdt_file hach.dtb; " \
++					"setenv fdt_file hach_device.dtb; " \
  				"elif test ${som_has_wbe} = 1; then " \
  					"setenv fdt_file imx8mp-var-som-wbe-symphony.dtb; " \
  				"else " \
 -					"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
-+					"setenv fdt_file hach.dtb; " \
++					"setenv fdt_file hach_device.dtb; " \
  				"fi; " \
  			"else " \
  				"if test $carrier_rev = legacy; then " \
