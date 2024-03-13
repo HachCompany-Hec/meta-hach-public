@@ -104,6 +104,9 @@
             reg = <5>;
             at803x,eee-disabled;
             eee-broken-1000t;
+            reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+            reset-assert-us = <10000>;
+            reset-deassert-us = <20000>;
             vddio-supply = <&vddio1>;
 
             vddio1: vddio-regulator {
