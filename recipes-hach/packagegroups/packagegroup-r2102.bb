@@ -61,6 +61,8 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
+    \
+    sandbox-mod \
 "
 
 # Add depends lists, if any.
