@@ -133,6 +133,9 @@ PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
 #
 MACHINE_EXTRA_RRECOMMENDS:remove = " nxp-wlan-sdk kernel-module-nxp-wlan imx-m7-demos"
 
+# Add Test kernel module for testing the security features and workflow design.
+MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " kernel-module-sandbox"
+
 # Accept the license for libft4222, which is a binary from FTDI
 LICENSE_FLAGS_ACCEPTED += "ftdi"
 

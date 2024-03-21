@@ -13,5 +13,5 @@ SRC_URI = " \
 
 S = "${WORKDIR}"
 
-RPROVIDES_${PN} += "sandbox-mod"
+RPROVIDES_${PN} += "kernel-module-sandbox"
 

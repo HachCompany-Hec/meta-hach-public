@@ -71,6 +71,8 @@ IMAGE_INSTALL += " \
     \
     mtd-utils \
     quota \
+    \
+    kernel-module-sandbox \
 "
 
 #
