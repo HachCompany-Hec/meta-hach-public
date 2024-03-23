@@ -175,6 +175,26 @@
     };
 };
 
+// Override names w.r.t. what NPD team use.
+&tca9539 {
+    gpio-line-names = "AB_PE_MAIN_RST",
+                      "AB_PE_EEPROM_WP",
+                      "AB_PE_SPCTR_RST",
+                      "AB_PE_SPCTR_CS0_CONFIG",
+                      "AB_PE_SPCTR_CS1_DATA",
+                      "AB_PE_SOM_TRIG_OUT",
+                      "AB_PE_PHOTO_ADC_RDY",
+                      "EXP_RST",
+                      "TPM_IRQ",
+                      "TPM_CS",
+                      "TPM_RST",
+                      "FLASH_WP",
+                      "REV_ID0",
+                      "REV_ID1",
+                      "REV_ID2",
+                      "REV_ID3";
+};
+
 // I2C_C, S72/73, SOM 90/92, DB_I2C_SCL/SDA
 &i2c4 {
     status = "okay";
@@ -446,8 +466,9 @@
 };
 
 // PWM_B, S55, SOM_68, SHUTTER_STEP_PWM
+// NOTE: Using it as GPIO.
 &pwm3 {
-    status = "okay";
+    status = "disabled";
 };
 
 // PINMUX
@@ -464,6 +485,7 @@
             MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06        0x12    // SOM_084, AB_S067_GPIO_10, WIPER2_ENCODER_B
 
             MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14           0x12    // SOM_189, AB_P139_GPIO_15, SHUTTER_HOME*
+            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03           0x12    // SOM_068, AB_S055_PWM_B,   SHUTTER_STEP_PWM as GPIO
 
             MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17           0x12    // SOM_191, AB_P140_GPIO_16, HEC_NATIVE_GPIO_SPARE0
             MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16           0x12    // SOM_193, AB_P141_GPIO_17, HEC_NATIVE_GPIO_SPARE1
