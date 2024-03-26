@@ -4,7 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2101_PKGS ?= ""
-R2101_PKGS:append:r2101 = "openvpn networkmanager-openvpn"
+#R2101_PKGS:append:r2101 = ""
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R2101_PKGS}"
