@@ -73,6 +73,9 @@ IMAGE_INSTALL += " \
     quota \
     \
     kernel-module-sandbox \
+    \
+    openvpn \
+    networkmanager-openvpn \
 "
 
 #
