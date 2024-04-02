@@ -148,6 +148,22 @@
                           "TP198",
                           "LED_COMMON";
 
+        // GPIO_P10
+        wiper1_en-hog {
+            gpio-hog;
+            gpios = <10 GPIO_ACTIVE_LOW>;
+            output-high;
+            line-name = "WIPER1_EN";
+        };
+
+        // GPIO_P11
+        wiper_fwd-hog {
+            gpio-hog;
+            gpios = <11 GPIO_ACTIVE_LOW>;
+            output-high;
+            line-name = "WIPER_FWD";
+        };
+
         status = "okay";
     };
 
@@ -504,6 +520,15 @@
     pinctrl_dbPortExp_Irq: dbPortExpIrq {
         fsl,pins = <
             MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13         0x12    // SOM_039, AB_P032_GPIO_08, DB_GPIO_EXP_INT*
+        >;
+    };
+
+    pinctrl_pwm1: pwm1grp {
+        fsl,pins = <
+            // Bit_8      - PE_1_PULL_ENABLE
+            // Bit_[7..4] - HYS_0_CMOS, PUE_1_WEAK_PULL_UP, ODE_0_OPEN_DRAIN_DISABLE, FSEL_1_FAST_SLEW_RATE
+            // Bit_[3..0] - Reserved, DSE_X6 (1 1), Reserved
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT        0x156   // SOM_017, AB_P014_PWM_A, WIPER_PWM*
         >;
     };
 };
