@@ -14,6 +14,7 @@
 //--------------------------------------------------------------------------------------------------------------------//
 
 #include "hec_rev_2.dtsi"
+#include <dt-bindings/pwm/pwm.h>
 
 / {
     model = "HACH UV1000 Sensor";
@@ -147,22 +148,6 @@
                           "SHUTTER_DIR",
                           "TP198",
                           "LED_COMMON";
-
-        // GPIO_P10
-        wiper1_en-hog {
-            gpio-hog;
-            gpios = <10 GPIO_ACTIVE_LOW>;
-            output-high;
-            line-name = "WIPER1_EN";
-        };
-
-        // GPIO_P11
-        wiper_fwd-hog {
-            gpio-hog;
-            gpios = <11 GPIO_ACTIVE_LOW>;
-            output-high;
-            line-name = "WIPER_FWD";
-        };
 
         status = "okay";
     };
@@ -472,13 +457,15 @@
 };
 
 // PWM_A, P14, SOM_17, WIPER_PWM*
+// NOTE:: Using it as Software PWM using GPIO toggle due to hardware issue on r2101 Hardware One.
 &pwm1 {
-    status = "okay";
+    status = "disabled";
 };
 
 // PWM_C, P56, SOM_69, TP66
+// NOTE: Using it as GPIO.
 &pwm2 {
-    status = "okay";
+    status = "disabled";
 };
 
 // PWM_B, S55, SOM_68, SHUTTER_STEP_PWM
@@ -500,14 +487,18 @@
             MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08         0x12    // SOM_077, AB_P060_GPIO_12, WIPER2_ENCODER_A
             MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06        0x12    // SOM_084, AB_S067_GPIO_10, WIPER2_ENCODER_B
 
-            MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14           0x12    // SOM_189, AB_P139_GPIO_15, SHUTTER_HOME*
-            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03           0x12    // SOM_068, AB_S055_PWM_B,   SHUTTER_STEP_PWM as GPIO
-
             MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17           0x12    // SOM_191, AB_P140_GPIO_16, HEC_NATIVE_GPIO_SPARE0
             MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16           0x12    // SOM_193, AB_P141_GPIO_17, HEC_NATIVE_GPIO_SPARE1
 
             MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06         0x12    // SOM_086, AB_S068_GPIO_11, WIPER1_HOME*
             MX8MP_IOMUXC_I2C1_SDA__GPIO5_IO15           0x12    // SOM_187, AB_P138_GPIO_14, WIPER2_HOME*
+
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__GPIO5_IO05      0x12    // SOM_017, AB_P014_PWM_A,   WIPER_PWM* as GPIO
+
+            MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14           0x12    // SOM_189, AB_P139_GPIO_15, SHUTTER_HOME*
+            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03           0x12    // SOM_068, AB_S055_PWM_B,   SHUTTER_STEP_PWM as GPIO
+
+            MX8MP_IOMUXC_GPIO1_IO11__GPIO1_IO11         0x12    // SOM_069, AB_P056_PWM_C,   TP66 as GPIO
         >;
     };
 
