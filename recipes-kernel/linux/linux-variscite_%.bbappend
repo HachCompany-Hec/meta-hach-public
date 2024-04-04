@@ -1,6 +1,6 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-LOCALVERSION:${MACHINE} = "-${MACHINE}"
+LOCALVERSION:${MACHINE} = "-${PROJECT}"
 
 # Prevent the use of in-tree defconfig
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
@@ -22,8 +22,8 @@ SRC_URI += "\
     file://${HACH_DTS_FILENAME} \
 "
 
-# MACHINE r2103 specific.
-SRC_URI:append:r2103 = " \
+# Project r2103 specific.
+SRC_URI:append:r2103-hw = " \
     file://Reduce-unnecessary-resets-to-ksz-switch.patch \
 "
 
@@ -35,6 +35,3 @@ do_configure:append() {
 
 # Add these TPM kernel module to auto load.
 KERNEL_MODULE_AUTOLOAD += " tpm tpm_tis_core tpm_tis_spi"
-
-# Add HACH Machines to compatible list.
-COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

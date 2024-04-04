@@ -94,4 +94,4 @@ IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contai
 #   Variscite       - imx8mp-var-dart
 #   NXP/Freescale   - mx8-nxp-bsp, mx9-nxp-bsp
 #
-COMPATIBLE_MACHINE = "(imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(qemuall|imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp)"
