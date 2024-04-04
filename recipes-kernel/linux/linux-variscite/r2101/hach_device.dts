@@ -14,7 +14,6 @@
 //--------------------------------------------------------------------------------------------------------------------//
 
 #include "hec_rev_2.dtsi"
-#include <dt-bindings/pwm/pwm.h>
 
 / {
     model = "HACH UV1000 Sensor";
@@ -148,22 +147,6 @@
                           "SHUTTER_DIR",
                           "TP198",
                           "LED_COMMON";
-
-        // GPIO_P10
-        wiper1_en-hog {
-            gpio-hog;
-            gpios = <10 GPIO_ACTIVE_LOW>;
-            output-high;
-            line-name = "WIPER1_EN";
-        };
-
-        // GPIO_P11
-        wiper_fwd-hog {
-            gpio-hog;
-            gpios = <11 GPIO_ACTIVE_LOW>;
-            output-high;
-            line-name = "WIPER_FWD";
-        };
 
         status = "okay";
     };
