@@ -148,3 +148,7 @@ FW_COMMIT ?= "${AUTOREV}"
 # solution for HEC-1320. The chronyd recipe attempts to disable the timesyncd service, but fails if another recipe has a
 # first-boot script (eg. blogic). Since it fails to disable timesyncd, chronyd doesn't start on first boot.
 PACKAGECONFIG:remove:pn-systemd = "timesyncd"
+
+# Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
+# not be desired on a user network.
+PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"
