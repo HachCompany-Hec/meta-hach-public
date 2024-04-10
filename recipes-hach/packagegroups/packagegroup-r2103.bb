@@ -4,7 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2103_PKGS ?= ""
-#R2103_PKGS:append:r2103 = ""
+R2103_PKGS:append:r2103 = " kernel-tools-dbg"
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R2103_PKGS}"
