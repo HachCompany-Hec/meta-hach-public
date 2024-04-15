@@ -14,10 +14,10 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "hec_rev_1.dtsi"
+#include "hec_rev_2.dtsi"
 
 / {
-    model = "Hach r2103 controller main board.";
+    model = "Hach r2103 controller main board. Rev 2";
 
     aliases {
         ethernet0 = &eqos;
@@ -205,28 +205,27 @@
     };
 
     // For the FEC ethernet switch control
-    pinctrl_ecspi2: ecspi12grp {
+    pinctrl_ecspi2: ecspi2grp {
         fsl,pins = <
             MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
             MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
-            MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27                  0x12            // Pin  48, GPIO2 (...aka TPM CS)
             MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06                 0x12            // Pin  86, GPIO6 (...aka FLASH CS)
-            MX8MP_IOMUXC_UART3_TXD__GPIO5_IO27                  0x12            // Pin  46, GPIO20 FEC/Switch SPI CS
+            MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin  25, FEC/Switch SPI CS
         >;
     };
 
     // For the CDI Ethernet switch control via SPI (ecspi2)
     pinctrl_ksz: kszgrp {
         fsl,pins = <
-            MX8MP_IOMUXC_UART3_RXD__GPIO5_IO26                  0x12           // IRQ - Pin 44
+            MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26       0x12           // IRQ - Pin 26, GPIO_4, GPIO4_IO26
          >;
     };
 
     // Main Board Port Expander - IRQ
     pinctrl_pcal9539_mb: gpioMBPEIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22        0x12            // Pin  22, GPIO14
+            MX8MP_IOMUXC_SAI1_RXD2__GPIO4_IO04       0x12            // Pin  72, GPIO_9 IMX8MP shows GPIO1_IO05 also valid
         >;
     };
 
@@ -234,7 +233,7 @@
     pinctrl_pcal9539_displaybd: gpioDisplayPEIrq {
         // PUll Disabled, CMOS, WEAK Pull Up, Open Drain Disable, Fast Slew, x4 drive strength.
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24       0x52            // Pin  24, GPIO16
+            MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13       0x52            // Pin  39, GPIO_8, GPIO5_IO13
         >;
     };
 };
@@ -308,9 +307,9 @@
     pinctrl-0 = <&pinctrl_ecspi2>;
     // TODO: can we extend rather than re-declare the cs-gpios, i.e. with a "+=" syntax?
     cs-gpios =
-                <&gpio4 27 GPIO_ACTIVE_LOW>,    // Pin 48, GPIO2 - GPIO4_IO27 - TPM
-                <&gpio1  6 GPIO_ACTIVE_LOW>,    // Pin 86, GPIO6 - GPIO1_IO6 - NOR flash
-                <&gpio5  27 GPIO_ACTIVE_LOW>;    // Pin 46, GPIO20, GPIO5_IO27 - FEC switch
+                <&tca9539 11 GPIO_ACTIVE_LOW>,    // GPIO_P11 - TPM
+                <&gpio4  21 GPIO_ACTIVE_LOW>,    // Pin 23, GPIO_1, GPIO4_IO21 - NOR flash
+                <&gpio4  25 GPIO_ACTIVE_LOW>;    // Pin 25, GPIO_3, GPIO4_IO25 - FEC switch
     status = "okay";
 
     // Switch appears to only probe correctly if it's the first device declared, regardless of address or CS GPIO sequence.
@@ -325,7 +324,7 @@
         spi-max-frequency = <20000000>;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_ksz>;
-        interrupt-parent = <&gpio5>;  // GPIO19, Pin 44 GPIO5_IO26
+        interrupt-parent = <&gpio4>;  // Pin 26, GPIO_4, GPIO4_IO26
         interrupts = <26 IRQ_TYPE_EDGE_FALLING>;
         // kernel driver sets SPI_MODE_3, so declare both CPHA & CPOL here.
         spi-cpha;
@@ -583,25 +582,25 @@
         #interrupt-cells = <2>;
         
          // GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
+        reset-gpios = <&tca9539 3 GPIO_ACTIVE_LOW>;
 
         // List as gpiochip6 by gpioinfo command.
         gpio-line-names = "GPIO_RELAY1",
                           "GPIO_RELAY2",
                           "GPIO_RELAY3",
-                          "GPIO_TEMP_MEAS_INT",
-                          "GPIO_M04", // GPIO_LCD_TFT_RESET - relocated to display board IOEXP
-                          "GPIO_M05", // GPIO_LCD_TFT_STBYB - relocated to display board IOEXP
+                          "GPIO_MAIN_TEMP_INT",
+                          "GPIO_USB1_OTG_FAULT",
+                          "GPIO_USB1_OTG_PWR",
                           "GPIO_USBH_VBUS_EN",
                           "GPIO_USBH_FAULT",
                           "GPIO_POE_TPH",
                           "GPIO_POE_TPL",
                           "GPIO_SC_SEN_CURR_SEL",
-                          "GPIO_TP35",
-                          "GPIO_TP36",
-                          "GPIO_TP37",
-                          "GPIO_TP39", // TP38 is elsewhere
-                          "GPIO_TP40";
+                          "GPIO_TP40",
+                          "GPIO_SC_SEN_1_PWR",
+                          "GPIO_SC_SEN_1_DET",
+                          "GPIO_SC_SEN_2_PWR",
+                          "GPIO_SC_SEN_2_DET";
 
         // SC sensor is an input line which needs to wake the system up using an IRQ.
         wakeup-source;
@@ -652,8 +651,28 @@
     // TPS23861 Ethernet POE PSE
     eth_cdi_pse: tps23861@30 {
         compatible = "ti,tps23861";
+        irq-gpios = <&gpio4 18 IRQ_TYPE_EDGE_FALLING>;
         reg = <0x30>;
         shunt-resistor-micro-ohms = <255000>; // schematic has 2X 0.51 Ohm resistors in parallel R268-270,273
+    };
+
+    // PWM expander [Main Board] NXP PCA9685BS
+    pca9685_mainBrdPortExp: 4-20-controller@40 {
+        compatible = "nxp,pca9685-pwm";
+        reg = <0x40>;
+        #pwm-cells = <2>;
+        pwm-channel = <16>;
+        status = "okay";
+
+        // This is not part of the standard driver, it is for documenting purposes only"
+        pwm-line-names =    "4-20MA_1_PWM",
+                            "4-20MA_2_PWM",
+                            "4-20MA_3_PWM",
+                            "4-20MA_4_PWM",
+                            "4-20MA_1_EN",
+                            "4-20MA_2_EN",
+                            "4-20MA_3_EN",
+                            "4-20MA_4_EN";
     };
 };
 
@@ -681,8 +700,9 @@
         interrupt-controller;
         #interrupt-cells = <2>;
 
-        // GPIO_PO4 line is a reset line tied to the Port expander on the adapter board.
-        reset-gpios = <&tca9539 4 GPIO_ACTIVE_LOW>;
+        // GPIO_PO4 line is a reset line for the port exapnader on 
+        //the adapter board tied to the Port expander on the HEC adapter board.
+        reset-gpios = <&tca9539 1 GPIO_ACTIVE_LOW>;
        
         // List as gpiochip7 by gpioinfo command.
         gpio-line-names = "LED_RED_LO",
@@ -770,10 +790,9 @@
         reg = <0x55>;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_touchPadIrq>;
-        panel = <&lvds_panel>;
-        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        panel = <&lvds_panel>;GPIO4_IO27 
         interrupt-parent = <&gpio4>;
-        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+        interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
 
         irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
         // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
@@ -801,10 +820,9 @@
         reg = <0x41>;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_touchPadIrq>;
-        panel = <&lvds_panel>;
-        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        panel = <&lvds_panel>;GPIO4_IO27 
         interrupt-parent = <&gpio4>;
-        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+        interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
 
         //irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
         // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
@@ -828,12 +846,12 @@
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_touchPadIrq>;
         panel = <&lvds_panel>;
-        // uses GPIO16, SOM pin 21 for interrupt which is on GPIO4_IO23 
+        // SOM pin 48 for interrupt which is on GPIO4_IO27 (HEC GPIO_7)
         interrupt-parent = <&gpio4>;
-        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+        interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
 
         irq-gpios = <&gpio4 23 IRQ_TYPE_EDGE_FALLING>;
-        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+        // GPIO_P1_5 (8+5=13) line is a reset line tied with Port expander Reset line with external pullup.
         reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_HIGH>;
         touchscreen-size-x = <1024>;
         touchscreen-size-y = <600>;
@@ -860,9 +878,19 @@
         compatible = "ti,opt3001";
         label="DispBoardLightSensor";
         reg = <0x44>;
-        // Interrupt is TCA9539 GPIO_P03
-        interrupt-parent = <&tca9539 >;
-        interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
+        // Interrupt is Pin 86 GPIO4_IO01 (Datasheet show GPIO1_IO06 also valid)
+        interrupt-parent = <&gpio4>;
+        interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
     };
 
+    temp-sensor@48 {
+        compatible = "microship,tcn75a";
+        reg = <0x48>;
+        label="DispBoardTempSensor";
+        status = "okay";
+
+        // Interrupt is TCA9539 Pin 2
+        interrupt-parent = <&tca9539>;
+        interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
+    };
 };
