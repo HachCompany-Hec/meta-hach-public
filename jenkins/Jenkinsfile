@@ -1,42 +1,86 @@
+// ---------------------------------------------------------------------------------------------------------------------
+// meta-hach-public
+//
+// DESCRIPTION
+//
+// This script is used to trigger downstream builds when a change is made to the meta-hach-public layer.
+//
+// COPYRIGHT     Hach Confidential
+//               Copyright(c) (2023)
+//               Hach
+//               All Rights Reserved
+// This product is protected by copyright and distributed under Hach Software License, Version 1.0 (See accompanying
+// file LICENSE_1.0.txt)
+//
+// ---------------------------------------------------------------------------------------------------------------------
 
 pipeline {
-    agent {
-        label 'docker'
+    // Run on Jenkins master node since this is only a trigger.
+    agent none()
+
+    parameters {
+        booleanParam(name: 'BUILD_R2101', defaultValue: true, description: 'Build for R2101')
+        booleanParam(name: 'BUILD_R2102', defaultValue: true, description: 'Build for R2102')
+        booleanParam(name: 'BUILD_R2103', defaultValue: true, description: 'Build for R2103')
     }
 
     environment {
-        DOWNSTREAM_PROJECT = 'yocto_manifest_var-imx8mp'
-        DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
+        DEFAULT_BRANCH = 'develop'
+        MACHINES = [
+            R2101: [
+                MACHINE: 'r2101',
+                DOWNSTREAM_PROJECT: 'r2101-image',
+                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/niji/blogic_fw.git'
+            ],
+            R2102: [
+                MACHINE: 'r2102',
+                DOWNSTREAM_PROJECT: 'r2102-image',
+                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
+            ],
+            R2103: [
+                MACHINE: 'r2103',
+                DOWNSTREAM_PROJECT: 'r2103-image',
+                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
+            ]
+        ]
     }
-
     stages {
-        stage('Trigger') {
-            // Trigger build of yocto_manifest branch matching this branch
+        stage('Trigger Downstream Builds') {
             steps {
                 script {
-                    dir('tmp') {
-                        // Check for a branch in yocto_manifest matching this branch.
-                        yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
-                                                                    remote: env.DOWNSTREAM_SCM_URL,
-                                                                    credentialsId: 'Common_HEC_Key',
-                                                                    traits: [[$class: 'jenkins.plugins.git.traits.BranchDiscoveryTrait'],
-                                                                             [$class: 'jenkins.plugins.git.traits.TagDiscoveryTrait']]],
-                                                           targets: [env.BRANCH_NAME, 'develop'])
-                        // We don't actually need the file contents - delete this dir after we get the branch name
-                        deleteDir()
-                    }
+                    MACHINES.each { machine, details ->
+                        if (params["BUILD_${machine}"]) {
+                            // Coordinate the branches used for the downstream build. First assume bLogic has a corresponding
+                            // branch that has the same name as the branch name we're on here. If not, use develop. In both
+                            // cases, the point of this pipeline is to trigger an image build using the manifest on this
+                            // branch, so force the image build to use this manifest branch.
 
-                    // For some reason, Jenkins also creates this @tmp dir
-                    dir('tmp@tmp') {
-                        deleteDir()
-                    }
+                            // Trigger the downstream repo using the same branch name as this job if it exists, otherwise
+                            // use the develop branch.
+                            def branchName = env.BRANCH_NAME
+                            if (!isBranchExists(details.DOWNSTREAM_SCM_URL, branchName)) {
+                                echo "Branch '${branchName}' doesn't exist in the downstream repository. Using default branch '${DEFAULT_BRANCH}'."
+                                branchName = DEFAULT_BRANCH
+                            }
 
-                    if (yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
-                        // Correctly handle forward slash in Jenkins job name
-                        build(job: "${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), waitForStart: false, wait:false)
+                            // Force the build on the downstream repo to use this manifest branch.
+                            build(job: "${details.DOWNSTREAM_PROJECT}/${branchName.replace('/', '%252F')}", waitForStart: false, wait:false, parameters: [
+                                string(name: 'MANIFEST_BRANCH', value: env.BRANCH_NAME)
+                            ])
+                        } else {
+                            echo "Skipping build for ${machine}."
+                        }
                     }
                 }
             }
         }
     }
+}
+
+// Check if a branch exists in the downstream repository.
+def isBranchExists(repoUrl, branchName) {
+    def gitCommand = "git ls-remote ${repoUrl} ${branchName}"
+    def process = gitCommand.execute()
+    process.waitFor()
+    return process.exitValue() == 0
 }
