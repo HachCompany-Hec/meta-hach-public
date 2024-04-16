@@ -21,7 +21,7 @@ pipeline {
     parameters {
         booleanParam(name: 'BUILD_R2101', defaultValue: false, description: 'Build for R2101')
         booleanParam(name: 'BUILD_R2102', defaultValue: true, description: 'Build for R2102')
-        booleanParam(name: 'BUILD_R2103', defaultValue: true, description: 'Build for R2103')
+        booleanParam(name: 'BUILD_R2103', defaultValue: false, description: 'Build for R2103')
     }
 
     environment {
