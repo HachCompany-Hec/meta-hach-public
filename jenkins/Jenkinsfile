@@ -15,72 +15,71 @@
 // ---------------------------------------------------------------------------------------------------------------------
 
 pipeline {
-    // Run on Jenkins master node since this is only a trigger.
-    agent none()
+    agent any
 
     parameters {
         booleanParam(name: 'BUILD_R2101', defaultValue: false, description: 'Build for R2101')
         booleanParam(name: 'BUILD_R2102', defaultValue: true, description: 'Build for R2102')
         booleanParam(name: 'BUILD_R2103', defaultValue: false, description: 'Build for R2103')
     }
-
     environment {
-        DEFAULT_BRANCH = 'develop'
-        MACHINES = [
-            R2101: [
-                MACHINE: 'r2101',
-                DOWNSTREAM_PROJECT: 'r2101-image',
-                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/niji/blogic_fw.git'
-            ],
-            R2102: [
-                MACHINE: 'r2102',
-                DOWNSTREAM_PROJECT: 'r2102-image',
-                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
-            ],
-            R2103: [
-                MACHINE: 'r2103',
-                DOWNSTREAM_PROJECT: 'r2103-image',
-                DOWNSTREAM_SCM_URL: 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
-            ]
-        ]
+        MACHINE_R2101            = 'r2101'
+        R2101_DOWNSTREAM_PROJECT = 'r2101-image'
+        R2101_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/niji/blogic_fw.git'
+
+        MACHINE_R2102            = 'r2102'
+        R2102_DOWNSTREAM_PROJECT = 'r2102-image'
+        R2102_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
+
+        MACHINE_R2103            = 'r2103'
+        R2103_DOWNSTREAM_PROJECT = 'r2103-image'
+        R2103_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
     }
     stages {
-        stage('Trigger Downstream Builds') {
+        stage('Trigger - R2101') {
             steps {
                 script {
-                    MACHINES.each { machine, details ->
-                        if (params["BUILD_${machine}"]) {
-                            // Coordinate the branches used for the downstream build. First assume bLogic has a corresponding
-                            // branch that has the same name as the branch name we're on here. If not, use develop. In both
-                            // cases, the point of this pipeline is to trigger an image build using the manifest on this
-                            // branch, so force the image build to use this manifest branch.
-
-                            // Trigger the downstream repo using the same branch name as this job if it exists, otherwise
-                            // use the develop branch.
-                            def branchName = env.BRANCH_NAME
-                            if (!isBranchExists(details.DOWNSTREAM_SCM_URL, branchName)) {
-                                echo "Branch '${branchName}' doesn't exist in the downstream repository. Using default branch '${DEFAULT_BRANCH}'."
-                                branchName = DEFAULT_BRANCH
-                            }
-
-                            // Force the build on the downstream repo to use this manifest branch.
-                            build(job: "${details.DOWNSTREAM_PROJECT}/${branchName.replace('/', '%252F')}", waitForStart: false, wait:false, parameters: [
-                                string(name: 'MANIFEST_BRANCH', value: env.BRANCH_NAME)
-                            ])
-                        } else {
-                            echo "Skipping build for ${machine}."
-                        }
-                    }
+                    triggerDownstreamBuild('R2101', env.R2101_DOWNSTREAM_PROJECT, env.R2101_DOWNSTREAM_SCM_URL)
+                }
+            }
+        }
+        stage('Trigger - R2102') {
+            steps {
+                script {
+                    triggerDownstreamBuild('R2102', env.R2102_DOWNSTREAM_PROJECT, env.R2102_DOWNSTREAM_SCM_URL)
+                }
+            }
+        }
+        stage('Trigger - R2103') {
+            steps {
+                script {
+                    triggerDownstreamBuild('R2103', env.R2103_DOWNSTREAM_PROJECT, env.R2103_DOWNSTREAM_SCM_URL)
                 }
             }
         }
     }
 }
 
-// Check if a branch exists in the downstream repository.
-def isBranchExists(repoUrl, branchName) {
-    def gitCommand = "git ls-remote ${repoUrl} ${branchName}"
-    def process = gitCommand.execute()
-    process.waitFor()
-    return process.exitValue() == 0
+def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl) {
+    if (params["BUILD_${machine.toUpperCase()}"]) {
+        def branchExists = checkBranchExists(downstreamScmUrl, env.BRANCH_NAME)
+        def branchName = env.BRANCH_NAME
+        if (!branchExists) {
+            branchName = 'develop'
+        }
+
+        build(job: "${downstreamProject}/${branchName.replace('/', '%252F')}", waitForStart: false, wait: false, parameters: [
+            string(name: 'MANIFEST_BRANCH', value: env.BRANCH_NAME)
+        ])
+    }
+}
+
+def checkBranchExists(repoUrl, branchName) {
+    try {
+        def gitCommand = "git ls-remote --exit-code --heads ${repoUrl} ${branchName}"
+        def process = sh(script: gitCommand, returnStatus: true)
+        return process == 0
+    } catch (Exception e) {
+        return false
+    }
 }
