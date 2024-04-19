@@ -373,3 +373,8 @@
     };
 
 };
+
+&usdhc2 {
+    // Limit SD frequency. The eval board has some long traces, headers, etc. and can't handle extreme speeds.
+    max-frequency = <50000000>;
+};
