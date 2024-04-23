@@ -64,6 +64,7 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
+    umtp \
 "
 
 # Add depends lists, if any.
