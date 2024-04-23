@@ -37,8 +37,8 @@ TARGET_CFLAGS += "-DUSE_SYSLOG"
 #TARGET_CFLAGS += "-DDEBUG"
 
 # Create /opt directory for UMTP scripts installation.
-FILES_${PN} += " \
-    ${base_prefix}/opt \
+FILES:${PN} += " \
+    /opt/hach \
 "
 
 do_compile() {
