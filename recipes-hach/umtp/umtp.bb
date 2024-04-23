@@ -13,7 +13,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=d32239bcb673463ab874e80d47fae504"
 # https://github.com/viveris/uMTP-Responder.git
 SRC_URI = "git://github.com/HachCompany-HQSeries/uMTP-Responder.git;branch=master;protocol=https \
            file://umtprd.conf \
-           file://umtprd.sh \
+           file://mtp-setup.sh \
+           file://umtprd.service \
 "
 
 # Version - v0.14.1
@@ -22,9 +23,9 @@ SRC_URI = "git://github.com/HachCompany-HQSeries/uMTP-Responder.git;branch=maste
 SRCREV = "78d244b30dd4c2a8f04a86a92f9ec51cf08756e6"
 
 # Configure the SysV initialization service for the sys_mgr within the r1701_applications.
-inherit update-rc.d
-INITSCRIPT_NAME = "umtprd.sh"
-INITSCRIPT_PARAMS = "defaults 98"
+inherit systemd
+SYSTEMD_SERVICE:${PN} = "umtprd.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
@@ -56,8 +57,9 @@ do_install() {
 
     #Install other scripts in /opt/hach/bin
     install -d ${D}/opt/hach ${D}/opt/hach/bin
+    install -m 0755 ${WORKDIR}/mtp-setup.sh ${D}/opt/hach/bin
 
-    # Install the SysV init script to the rootfs.
-    install -d ${D}${sysconfdir} ${D}${sysconfdir}/init.d
-    install -m 0755 ${WORKDIR}/umtprd.sh ${D}${sysconfdir}/init.d
+    # Install systemd service
+    install -d "${D}${systemd_unitdir}/system"
+    install -m 0644 "${WORKDIR}/umtprd.service" "${D}${systemd_unitdir}/system"
 }

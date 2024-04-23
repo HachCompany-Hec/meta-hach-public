@@ -1,0 +1,10 @@
+[Unit]
+Description=USB MTP responder
+
+[Service]
+Type=simple
+ExecStartPre=/opt/hach/bin/mtp-setup.sh
+ExecStart=/usr/bin/umtprd
+
+[Install]
+WantedBy=multi-user.target
