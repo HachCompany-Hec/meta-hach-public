@@ -560,7 +560,31 @@
 // I2C_A interface - Rialto main board additions
 //
 &i2c3 {
-    // This adds to what is defined for the HEC adapter board
+    
+    // The gpio lines on the HEC Adaptarer board are named in the hec_rev*.dtsi
+    // file with the names on the HEC Adapter board schematic signal names. This
+    // replaces it with the names from the Rialto Main Board Schematic. The
+    // schematic names start with GPIO_P##, but those are left off so if the
+    // signal moves, it doesn't require the name to change.
+    tca9539: gpio@74 {
+        // /delete-property/ gpio-line-names;
+        gpio-line-names = "ENET1_SW_RST*",
+                          "PSE_IRQ*",
+                          "MAIN_IOEXP_RESET*",
+                          "LIGHT_SENSOR_INT",
+                          "IOEXP_RESET*",
+                          "GPIO_P05",
+                          "LCD_TP_RESET*",
+                          "GPIO_P07",
+                          "SC_SEN1_PWR",
+                          "GPIO_P11",
+                          "SC_SEN1_DET",
+                          "GPIO_P13",
+                          "SC_SEN2_PWR",
+                          "GPIO_P15",
+                          "SC_SEN2_DET",
+                          "GPIO_P17";
+    };  
 
     // GPIO expander [Main Board] NXP PCAL9539APW -
     // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
@@ -585,23 +609,25 @@
          // GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
         reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
 
+        // The gpio lines on the main board I/O Expander.
+        // The names are from the Rialto Main Board Schematic. 
         // List as gpiochip6 by gpioinfo command.
-        gpio-line-names = "GPIO_RELAY1",
-                          "GPIO_RELAY2",
-                          "GPIO_RELAY3",
-                          "GPIO_TEMP_MEAS_INT",
+        gpio-line-names = "RELAY1",
+                          "RELAY2",
+                          "RELAY3",
+                          "TEMP_MEAS_INT",
                           "GPIO_M04", // GPIO_LCD_TFT_RESET - relocated to display board IOEXP
                           "GPIO_M05", // GPIO_LCD_TFT_STBYB - relocated to display board IOEXP
-                          "GPIO_USBH_VBUS_EN",
-                          "GPIO_USBH_FAULT",
-                          "GPIO_POE_TPH",
-                          "GPIO_POE_TPL",
-                          "GPIO_SC_SEN_CURR_SEL",
-                          "GPIO_TP35",
-                          "GPIO_TP36",
-                          "GPIO_TP37",
-                          "GPIO_TP39", // TP38 is elsewhere
-                          "GPIO_TP40";
+                          "USBH_VBUS_EN*",
+                          "USBH_FAULT*",
+                          "POE_TPH",
+                          "POE_TPL",
+                          "SC_SEN_CURR_SEL",
+                          "TP35",
+                          "TP36",
+                          "TP37",
+                          "TP39", // TP38 is elsewhere
+                          "TP40";
 
         // SC sensor is an input line which needs to wake the system up using an IRQ.
         wakeup-source;
@@ -697,10 +723,10 @@
                           "LCD_TFT_SELB",
                           "LCD_TFT_L/R",
                           "LCD_TFT_U/D",
-                          "LCD_TFT_VDD_NOT",  // Active Low enable. 
-                          "LCD_TP_RESET",
-                          "LCD_TFT_RESET",
-                          "LCD_TFT_STBYB";
+                          "LCD_TFT_VDD*",  // Active Low enable. 
+                          "LCD_TP_RESET*",
+                          "LCD_TFT_RESET*",
+                          "LCD_TFT_STBYB*";
 
         //Touch panel touch IRQ line (13) which needs to wake the system up using an IRQ.
         wakeup-source;
