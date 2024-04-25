@@ -5,6 +5,8 @@ Description=USB MTP responder
 Type=simple
 ExecStartPre=/opt/hach/bin/mtp-setup.sh
 ExecStart=/usr/bin/umtprd
+ExecStartPost=sleep 1
+ExecStartPost=bash -c "ls /sys/class/udc/ > /tmp/cfg/usb_gadget/g1/UDC"
 
 [Install]
 WantedBy=multi-user.target
