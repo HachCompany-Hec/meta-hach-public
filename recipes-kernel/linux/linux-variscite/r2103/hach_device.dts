@@ -561,7 +561,7 @@
 //
 &i2c3 {
     
-    // The gpio lines on the HEC Adaptarer board are named in the hec_rev*.dtsi
+    // The gpio lines on the HEC Adapter board are named in the hec_rev*.dtsi
     // file with the names on the HEC Adapter board schematic signal names. This
     // replaces it with the names from the Rialto Main Board Schematic. The
     // schematic names start with GPIO_P##, but those are left off so if the
