@@ -555,37 +555,36 @@
                       "unused";                 // Line 31
 };
 
+    
+    // The gpio lines on the HEC Adaptarer board are named in the hec_rev*.dtsi
+    // file with the names on the HEC Adapter board schematic signal names. This
+    // replaces it with the names from the Rialto Main Board Schematic. The
+    // schematic names start with GPIO_P##, but those are left off so if the
+    // signal moves, it doesn't require the name to change.
+&tca9539 {
+    // /delete-property/ gpio-line-names;
+    gpio-line-names = "ENET1_SW_RST*",
+                        "PSE_IRQ*",
+                        "MAIN_IOEXP_RESET*",
+                        "LIGHT_SENSOR_INT",
+                        "IOEXP_RESET*",
+                        "GPIO_P05",
+                        "LCD_TP_RESET*",
+                        "GPIO_P07",
+                        "SC_SEN1_PWR",
+                        "GPIO_P11",
+                        "SC_SEN1_DET",
+                        "GPIO_P13",
+                        "SC_SEN2_PWR",
+                        "GPIO_P15",
+                        "SC_SEN2_DET",
+                        "GPIO_P17";
+};  
 
 //
 // I2C_A interface - Rialto main board additions
 //
 &i2c3 {
-    
-    // The gpio lines on the HEC Adapter board are named in the hec_rev*.dtsi
-    // file with the names on the HEC Adapter board schematic signal names. This
-    // replaces it with the names from the Rialto Main Board Schematic. The
-    // schematic names start with GPIO_P##, but those are left off so if the
-    // signal moves, it doesn't require the name to change.
-    tca9539: gpio@74 {
-        // /delete-property/ gpio-line-names;
-        gpio-line-names = "ENET1_SW_RST*",
-                          "PSE_IRQ*",
-                          "MAIN_IOEXP_RESET*",
-                          "LIGHT_SENSOR_INT",
-                          "IOEXP_RESET*",
-                          "GPIO_P05",
-                          "LCD_TP_RESET*",
-                          "GPIO_P07",
-                          "SC_SEN1_PWR",
-                          "GPIO_P11",
-                          "SC_SEN1_DET",
-                          "GPIO_P13",
-                          "SC_SEN2_PWR",
-                          "GPIO_P15",
-                          "SC_SEN2_DET",
-                          "GPIO_P17";
-    };  
-
     // GPIO expander [Main Board] NXP PCAL9539APW -
     // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
