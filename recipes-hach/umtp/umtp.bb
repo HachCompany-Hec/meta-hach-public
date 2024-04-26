@@ -2,13 +2,6 @@ DESCRIPTION = "A recipe for building Lightweight Media Transfer Protocol (MTP) r
 LICENSE = "GPLv3"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=d32239bcb673463ab874e80d47fae504"
 
-# Location of source code and artifacts used by this recipe. From ORIGIN
-# https://github.com/viveris/uMTP-Responder.git
-#SRC_URI = "git://github.com/viveris/uMTP-Responder.git;branch=master;protocol=https \
-#           file://umtprd.conf \
-#           file://umtprd.sh \
-#"
-
 # Location of source code and artifacts used by this recipe from HACH forked address.
 # https://github.com/viveris/uMTP-Responder.git
 SRC_URI = "git://github.com/HachCompany-HQSeries/uMTP-Responder.git;branch=master;protocol=https \
@@ -32,10 +25,8 @@ S = "${WORKDIR}/git"
 
 inherit pkgconfig
 
-# Additional configuration of Make. Note: syslog support and debug output options can be enabled separately.
-#TARGET_CFLAGS += "-DUSE_SYSLOG -DDEBUG"
+# Enable syslog log prints
 TARGET_CFLAGS += "-DUSE_SYSLOG"
-#TARGET_CFLAGS += "-DDEBUG"
 
 # Create /opt directory for UMTP scripts installation.
 FILES:${PN} += " \
@@ -48,18 +39,14 @@ do_compile() {
 
 do_install() {
     # Install umtprd.conf file in "/etc/umtprd/umtprd.conf", this file must be here for umtprd daemon to start properly.
-    install -d ${D}${sysconfdir} ${D}${sysconfdir}/umtprd
-    install ${WORKDIR}/umtprd.conf ${D}${sysconfdir}/umtprd
+    install -D ${WORKDIR}/umtprd.conf ${D}${sysconfdir}/umtprd/umtprd.conf
 
     # Install compiled DAEMON file to /usr/bin
-    install -d ${D}${bindir}
-    install -m 0755 umtprd ${D}${bindir}
+    install -D -m 0755 umtprd ${D}${bindir}/umtprd
 
     #Install other scripts in /opt/hach/bin
-    install -d ${D}/opt/hach ${D}/opt/hach/bin
-    install -m 0755 ${WORKDIR}/mtp-setup.sh ${D}/opt/hach/bin
+    install -D -m 0755 ${WORKDIR}/mtp-setup.sh ${D}/opt/hach/bin/mtp-setup.sh
 
     # Install systemd service
-    install -d "${D}${systemd_unitdir}/system"
-    install -m 0644 "${WORKDIR}/umtprd.service" "${D}${systemd_unitdir}/system"
+    install -D -m 0644 "${WORKDIR}/umtprd.service" "${D}${systemd_unitdir}/system/umtprd.service"
 }
