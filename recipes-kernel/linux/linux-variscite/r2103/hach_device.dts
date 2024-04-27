@@ -15,7 +15,7 @@
 //--------------------------------------------------------------------------------------------------------------------//
 
 #include "hec_rev_2.dtsi"
-
+ 
 / {
     model = "Hach r2103 controller main board. Rev 2";
 
@@ -555,6 +555,31 @@
 };
 
 
+    // The gpio lines on the HEC Adaptarer board are named in the hec_rev*.dtsi
+    // file with the names on the HEC Adapter board schematic signal names. This
+    // replaces it with the names from the Rialto Main Board Schematic. The
+    // schematic names start with GPIO_P##, but those are left off so if the
+    // signal moves, it doesn't require the name to change.
+&tca9539 {
+    // /delete-property/ gpio-line-names;
+    gpio-line-names = "ENET1_SW_RST*",
+                      "DISP_IOEXP_RST*",
+                      "DISP_TEMP_INT*",
+                      "MAIN_IOEXP_RST*",
+                      "TP35*",
+                      "TP36",
+                      "TP37",
+                      "GPIO_RST",
+                      "TMP_IRQ",
+                      "TMP_CS",
+                      "TMP_RST",
+                      "FLASH_WP",
+                      "ID0",
+                      "ID1",
+                      "ID2",
+                      "ID3";
+};  
+
 //
 // I2C_A interface - Rialto main board additions
 //
@@ -585,22 +610,22 @@
         reset-gpios = <&tca9539 3 GPIO_ACTIVE_LOW>;
 
         // List as gpiochip6 by gpioinfo command.
-        gpio-line-names = "GPIO_RELAY1",
-                          "GPIO_RELAY2",
-                          "GPIO_RELAY3",
-                          "GPIO_MAIN_TEMP_INT",
-                          "GPIO_USB1_OTG_FAULT",
-                          "GPIO_USB1_OTG_PWR",
-                          "GPIO_USBH_VBUS_EN",
-                          "GPIO_USBH_FAULT",
-                          "GPIO_POE_TPH",
-                          "GPIO_POE_TPL",
-                          "GPIO_SC_SEN_CURR_SEL",
-                          "GPIO_TP40",
-                          "GPIO_SC_SEN_1_PWR",
-                          "GPIO_SC_SEN_1_DET",
-                          "GPIO_SC_SEN_2_PWR",
-                          "GPIO_SC_SEN_2_DET";
+        gpio-line-names = "RELAY_1_EN",
+                          "RELAY_2_EN",
+                          "RELAY_3_EN",
+                          "MAIN_TEMP_INT*",
+                          "USB1_OTG_FAULT",
+                          "USB1_OTG_PWR",
+                          "USBH_VBUS_EN",
+                          "USBH_FAULT",
+                          "POE_TPH",
+                          "POE_TPL",
+                          "SC_SEN_CURR_SEL",
+                          "TP40",
+                          "SC_SEN_1_PWR",
+                          "SC_SEN_1_DET",
+                          "SC_SEN_2_PWR",
+                          "SC_SEN_2_DET";
 
         // SC sensor is an input line which needs to wake the system up using an IRQ.
         wakeup-source;
@@ -717,10 +742,10 @@
                           "LCD_TFT_SELB",
                           "LCD_TFT_L/R",
                           "LCD_TFT_U/D",
-                          "LCD_TFT_VDD_NOT",  // Active Low enable. 
-                          "LCD_TP_RESET",
-                          "LCD_TFT_RESET",
-                          "LCD_TFT_STBYB";
+                          "LCD_TFT_VDD*",  // Active Low enable. 
+                          "LCD_TP_RESET*",
+                          "LCD_TFT_RESET*",
+                          "LCD_TFT_STBYB*";
 
         //Touch panel touch IRQ line (13) which needs to wake the system up using an IRQ.
         wakeup-source;
