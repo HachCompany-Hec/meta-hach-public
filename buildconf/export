@@ -5,9 +5,11 @@ CK="\e[30;1m"; CR="\e[31;1m"; CG="\e[32;1m"; CY="\e[33;1m"; CB="\e[34;1m"; CM="\
 CW="\e[37;1m"; CE="\e[0m"; CGBUL="\e[32m\e[4m\e[1m"; CCBUL="\e[36m\e[4m\e[1m"; CYBUL="\e[33m\e[4m\e[1m";
 CRBFL="\e[31m\e[1m\e[5m"; LF="\n"; TB="\t";
 
+# defaults:
 PROJECT_NAME=""
 PREMIRROR_URL=""
 LAYER="PUBLIC"
+QEMU_MACHINE="qemux86-64"
 
 QEMU_BUILD="false"
 
@@ -82,7 +84,7 @@ usage() {
         ((code++))
     done
     echo -e "${TB}${TB}-p [${CK}premirror URL${CE}] \t\tdefault: \"${CW}${PREMIRROR_URL}${CE}\""
-    echo -e "${TB}${TB}-q \t\t\t\tbuild for qemu machine (ie. \"host build\") instead of real hardware"
+    echo -e "${TB}${TB}-q \t\t\t\tbuild for qemu (ie. \"host build\") instead of real hardware"
     echo -e ""
     echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
@@ -143,7 +145,7 @@ main(){
     fi
 
     if [[ "$QEMU_BUILD" == "true" ]]; then
-        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}qemux86-64${CE}"
+        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${QEMU_MACHINE}${CE}"
     else
         echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${PROJECT_NAME}-hw${CE}"
     fi
@@ -186,10 +188,13 @@ main(){
         fi
     fi
 
+    # Delete the MACHINE= line for qemu if it exists. Do this even if qemu is enabled, so wwhen it's added again below
+    # it isn't duplicated.
+    sed -i "/^MACHINE = \"${QEMU_MACHINE}\"/d" conf/local.conf
+
     if [[ "$QEMU_BUILD" == "true" ]]; then
-        sed -i 's/# \+\(MACHINE = "qemux86-64"\)/\1/' conf/local.conf
-    else
-        sed -i 's/^MACHINE = "qemux86-64"/# \0/' conf/local.conf
+        # add a MACHINE=${QEMU_MACHINE} line after the MACHINE??= line
+        sed -i "/^MACHINE ??=/a MACHINE = \"${QEMU_MACHINE}\"" conf/local.conf 
     fi
 
     if [[ ! -z "$PREMIRROR_URL" ]]; then
