@@ -25,6 +25,11 @@ S = "${WORKDIR}/git"
 
 inherit pkgconfig
 
+# Set up USB PID per product
+# 0x025C is the r1701 PID. Actual products must use a real unique PID assigned by Hach.
+USB_PID = "0x025C"
+USB_PID:r2102-hw = "0x025C"
+
 # Enable syslog log prints
 TARGET_CFLAGS += "-DUSE_SYSLOG"
 
@@ -39,6 +44,8 @@ do_compile() {
 
 do_install() {
     # Install umtprd.conf file in "/etc/umtprd/umtprd.conf", this file must be here for umtprd daemon to start properly.
+    # substitute the per-product PID too.
+    sed -i "s/@@USB_PID@@/${USB_PID}/" ${WORKDIR}/umtprd.conf
     install -D ${WORKDIR}/umtprd.conf ${D}${sysconfdir}/umtprd/umtprd.conf
 
     # Install compiled DAEMON file to /usr/bin
