@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 FUNCTION_PATH=/dev/ffs-mtp
 UMTPRD_MOUNT_DIR=/tmp/cfg
 UMTPRD_FUNCTIONFS_MOUNT_DIR=/dev/ffs-mtp
@@ -29,7 +31,7 @@ fi
 
 # Make sure that all USB related kernel modules are not loaded. Firmware will handle the USB gadget connection
 # based on meter settings.
-modprobe -r g_ether usb_f_rndis usb_f_ecm libcomposite u_ether
+modprobe -r g_ether usb_f_rndis usb_f_ecm libcomposite u_ether || true
 ifdown usb0
 
 modprobe libcomposite
