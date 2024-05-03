@@ -4,10 +4,11 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R9861_PKGS ?= ""
-R9861_PKGS:append:r9861 = " \
+R9861_PKGS:append:r9861-sw = " \
     cifs-utils \
     keyutils \
-    samba \
+    \
+    rtl8821au \
 "
 
 # Add depends lists, if any.
