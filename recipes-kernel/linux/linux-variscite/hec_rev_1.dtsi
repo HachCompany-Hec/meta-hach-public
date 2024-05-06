@@ -178,6 +178,8 @@
         interrupt-parent = <&gpio1>;
         interrupts = <5 IRQ_TYPE_EDGE_FALLING>;
         #gpio-cells = <2>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
 
         // List as gpiochip5 by gpioinfo command.
         gpio-line-names = "GPIO_P00",
