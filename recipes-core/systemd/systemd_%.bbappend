@@ -16,5 +16,16 @@ do_install:append () {
     install -D -m 0644 ${WORKDIR}/var-log-journal.mount ${D}${sysconfdir}/systemd/system/var-log-journal.mount
 }
 
+# This runs on first boot and sets a kernel argument in the u-boot environment that forces systemd to always use the same 
+# machine-id. Without this argument, the board will have a different machine-id after every update (eg. swu), causing
+# a new log to be created each time. If you update the bootloader (eg. with uuu) or clear the u-boot environment then 
+# the board will generate a new machine-id.
+#
+# Note: According to systemd docs the machine ID should be kept secret for security reasons. It doesn't need to be on
+# the TPM, but it shouldn't be sent to other devices on the network.
+pkg_postinst_ontarget:${PN}(){
+    fw_setenv kernelargs systemd.machine_id=$(cat /etc/machine-id)
+}
+
 # remove systemd-networkd, since NetworkManager is used to manage networks, and it interferes with Docker networking.
 PACKAGECONFIG:remove = " networkd"
