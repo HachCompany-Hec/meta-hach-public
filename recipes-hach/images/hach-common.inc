@@ -76,7 +76,13 @@ IMAGE_INSTALL += " \
     \
     openvpn \
     networkmanager-openvpn \
+    \
+    vim \
 "
+
+# include debugging symbols in rootfs for qemu builds
+IMAGE_GEN_DEBUGFS:qemuall = "1"
+EXTRA_IMAGE_FEATURES:qemuall += "dbg-pkgs" 
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
@@ -94,4 +100,4 @@ IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contai
 #   Variscite       - imx8mp-var-dart
 #   NXP/Freescale   - mx8-nxp-bsp, mx9-nxp-bsp
 #
-COMPATIBLE_MACHINE = "(imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(qemuall|imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp)"
