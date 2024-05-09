@@ -6,7 +6,7 @@ MACHINEOVERRIDES =. "hach-common:"
 
 DISTROOVERRIDES:append = ":${DISTRO}"
 
-DISTRO_FEATURES:append =  " tpm virtualization"
+DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
@@ -21,7 +21,7 @@ PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 INIT_MANAGER = "systemd"
 
 # Bitbake command line variables to allow CI to control the build parameters.
-FW_BRANCH ?= "develop"
+FW_BRANCH ?= "feature/NIJIFW-190-Refactor-meas-cycle-per-new-system-level-specs-and-cdi-settings-with-new-hec-bsp"
 FW_COMMIT ?= "${AUTOREV}"
 
 # TODO: update to current libgpiod version
