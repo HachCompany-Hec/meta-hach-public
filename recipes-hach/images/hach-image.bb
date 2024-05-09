@@ -8,5 +8,3 @@ IMAGE_POSTPROCESS_COMMAND += "fix_filename"
 fix_filename(){
     ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.tar.zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.tar.zst
 }
-
-IMAGE_INSTALL:append = " packagegroup-${PROJECT}"
