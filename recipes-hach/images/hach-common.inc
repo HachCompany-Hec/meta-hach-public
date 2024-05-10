@@ -101,3 +101,6 @@ IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contai
 #   NXP/Freescale   - mx8-nxp-bsp, mx9-nxp-bsp
 #
 COMPATIBLE_MACHINE = "(qemuall|imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp)"
+
+# install project specific packagegroup
+IMAGE_INSTALL:append = " packagegroup-${PROJECT}"
