@@ -259,7 +259,7 @@
 &pwm2 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm2_4to20_a>;
-    status = "okay";
+    status = "disabled";
 };
 
 &pwm3 {
