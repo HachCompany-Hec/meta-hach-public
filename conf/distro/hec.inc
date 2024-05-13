@@ -1,0 +1,41 @@
+# HEC platform distro, based on fsl-imx-xwayland
+
+include conf/distro/fsl-imx-xwayland.conf
+
+MACHINEOVERRIDES =. "hach-common:"
+
+DISTROOVERRIDES:append = ":${DISTRO}"
+
+DISTRO_FEATURES:append = " tpm virtualization"
+DISTRO_FEATURES:remove = " 3g"
+
+# Packages added to all images (including core-image-minimal)
+IMAGE_INSTALL:append = " modemmanager networkmanager"
+IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"
+
+# Completely remove timesyncd package, which can prevent chronyd from starting in certain cases. This is a workaround
+# solution for HEC-1320. The chronyd recipe attempts to disable the timesyncd service, but fails if another recipe has a
+# first-boot script (eg. blogic). Since it fails to disable timesyncd, chronyd doesn't start on first boot.
+PACKAGECONFIG:remove:pn-systemd = "timesyncd"
+
+INIT_MANAGER = "systemd"
+
+# Bitbake command line variables to allow CI to control the build parameters.
+FW_BRANCH ?= "feature/NIJIFW-190-Refactor-meas-cycle-per-new-system-level-specs-and-cdi-settings-with-new-hec-bsp"
+FW_COMMIT ?= "${AUTOREV}"
+
+# TODO: update to current libgpiod version
+PREFERRED_VERSION_libgpiod:qemuall = "1.6.4"
+
+#
+# Default recipe i.e. provided and come from meta-variscite-sdk layer has version "1.21.2" whereas main meta-virtualization
+# has version of "1.29.2". Which is latest.
+#
+# Main issue of using Variscite provided compose recipe adds docker-compose executable, i.e. is failing due to couple of
+# python runtime dependency. Let's use latest from meta-virtualization so that this new version works on Kirkstone Yocto.
+#
+PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
+
+# Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
+# not be desired on a user network.
+PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"

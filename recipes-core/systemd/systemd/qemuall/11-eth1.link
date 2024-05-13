@@ -1,0 +1,7 @@
+# This file will only take affect on qemu, not real hardware. It renames the 'eth1' interface to 'eth_cdi'.
+
+[Match]
+Path=pci-0000:00:05.0
+
+[Link]
+Name=eth_cdi

@@ -8,5 +8,3 @@ R9861_PKGS ?= ""
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R9861_PKGS}"
-
-COMPATIBLE_MACHINE = "(r9861)"

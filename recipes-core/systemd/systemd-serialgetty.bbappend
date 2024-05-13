@@ -1,16 +1,16 @@
-FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/hach-common:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-SRC_URI:append:${MACHINE} = " \
+SRC_URI:append = " \
     file://disable-serialgetty.sh \
     file://disable-serialgetty.service \
 "
 
-FILES:${PN}:append:${MACHINE} = " \
+FILES:${PN}:append = " \
     ${systemd_unitdir}/system/* \
     ${sysconfdir}/systemd/system/* \
 "
 
-do_install:append:${MACHINE}() {
+do_install:append() {
     install -d ${D}${systemd_unitdir}/system
     install -d ${D}${sysconfdir}/systemd/system/sysinit.target.wants
     install -m 0644 ${WORKDIR}/disable-serialgetty.service ${D}${systemd_unitdir}/system
