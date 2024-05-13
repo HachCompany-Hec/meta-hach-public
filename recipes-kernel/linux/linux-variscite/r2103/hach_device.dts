@@ -565,6 +565,31 @@
                       "unused";                 // Line 31
 };
 
+    
+    // The gpio lines on the HEC Adaptarer board are named in the hec_rev*.dtsi
+    // file with the names on the HEC Adapter board schematic signal names. This
+    // replaces it with the names from the Rialto Main Board Schematic. The
+    // schematic names start with GPIO_P##, but those are left off so if the
+    // signal moves, it doesn't require the name to change.
+&tca9539 {
+    // /delete-property/ gpio-line-names;
+    gpio-line-names = "ENET1_SW_RST*",
+                        "PSE_IRQ*",
+                        "MAIN_IOEXP_RESET*",
+                        "LIGHT_SENSOR_INT",
+                        "IOEXP_RESET*",
+                        "GPIO_P05",
+                        "LCD_TP_RESET*",
+                        "GPIO_P07",
+                        "SC_SEN1_PWR",
+                        "GPIO_P11",
+                        "SC_SEN1_DET",
+                        "GPIO_P13",
+                        "SC_SEN2_PWR",
+                        "GPIO_P15",
+                        "SC_SEN2_DET",
+                        "GPIO_P17";
+};  
 
     // The gpio lines on the HEC Adapter board are named in the hec_rev*.dtsi
     // file with the names on the HEC Adapter board schematic signal names. This
@@ -595,8 +620,6 @@
 // I2C_A interface - Rialto main board additions
 //
 &i2c3 {
-    // This adds to what is defined for the HEC adapter board
-
     // GPIO expander [Main Board] NXP PCAL9539APW -
     // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
@@ -620,6 +643,8 @@
          // GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
         reset-gpios = <&tca9539 3 GPIO_ACTIVE_LOW>;
 
+        // The gpio lines on the main board I/O Expander.
+        // The names are from the Rialto Main Board Schematic. 
         // List as gpiochip6 by gpioinfo command.
         gpio-line-names = "RELAY_1_EN",
                           "RELAY_2_EN",
