@@ -265,7 +265,7 @@
 &pwm3 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm3_4to20_a>;
-    status = "okay";
+    status = "disabled";
 };
 
 // Display and touch screen interfaces declared in parent file
