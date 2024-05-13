@@ -614,7 +614,7 @@
                       "ID1",
                       "ID2",
                       "ID3";
-};  
+};
 
 //
 // I2C_A interface - Rialto main board additions
@@ -680,18 +680,19 @@
     tcn75a_mb_temp: tcn75a_mb_temp@4f {
         compatible = "microchip,tcn75";
         reg = <0x4f>;
-         // uses main board GPIO port expander P0_3, pin 7 for interrupt which is on GPIO_TEMP_MEAS_INT
-         // Note: inclusion of the interrupt may or may not make a difference. Initial testing does not
-         interrupt-parent = <&pcal9539_mainBrdPortExp>;
-         interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
-
-         status = "okay";
-        };
+        // uses main board GPIO port expander P0_3, pin 7 for interrupt which is on GPIO_TEMP_MEAS_INT
+        // Note: inclusion of the interrupt may or may not make a difference. Initial testing does not
+        interrupt-parent = <&pcal9539_mainBrdPortExp>;
+        interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
+        label="MainBoardTempSensor";
+        status = "okay";
+    };
 
     //EEPROM for Hardware ID on the main board
     eeprom_mb: at24c04c@56 {
         compatible = "atmel,24c04";
         reg = <0x56>;
+        label="MainBoardEEPROM";
         status = "okay";
     };
 
@@ -700,6 +701,7 @@
     adc_current: ads1115@48 {
         compatible = "ti,ads1115";
         reg = <0x48>;
+        label="MainBoardCurrentADC";
         status = "okay";
     };
 
@@ -710,10 +712,11 @@
         irq-gpios = <&gpio1 8 IRQ_TYPE_EDGE_FALLING>;
         reg = <0x30>;
         shunt-resistor-micro-ohms = <255000>; // schematic has 2X 0.51 Ohm resistors in parallel R268-270,273
+        label="CdiPseControl";
     };
 
     // PWM expander [Main Board] NXP PCA9685BS
-    pca9685_mainBrdPortExp: 4-20-controller@40 {
+    pca9685_mainBrdPWM: 4-20-controller@40 {
         compatible = "nxp,pca9685-pwm";
         reg = <0x40>;
         #pwm-cells = <2>;
@@ -938,7 +941,7 @@
         interrupts = <6 IRQ_TYPE_EDGE_FALLING>;
     };
 
-    temp-sensor@48 {
+    tcn75a_db_temp:temp-sensor@48 {
         compatible = "microchip,tcn75";
         reg = <0x48>;
         label="DispBoardTempSensor";
