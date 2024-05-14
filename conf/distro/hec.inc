@@ -6,7 +6,7 @@ MACHINEOVERRIDES =. "hach-common:"
 
 DISTROOVERRIDES:append = ":${DISTRO}"
 
-DISTRO_FEATURES:append =  " tpm virtualization"
+DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
