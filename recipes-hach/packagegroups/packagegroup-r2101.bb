@@ -4,7 +4,11 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2101_PKGS ?= ""
-R2101_PKGS:append:r2101 = "kernel-tools-dbg"
+R2101_PKGS:append:r2101 = "\
+    kernel-tools-dbg \
+    openvpn \
+    networkmanager-openvpn \
+"
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R2101_PKGS}"

@@ -74,9 +74,6 @@ IMAGE_INSTALL += " \
     \
     kernel-module-sandbox \
     \
-    openvpn \
-    networkmanager-openvpn \
-    \
     vim \
 "
 
