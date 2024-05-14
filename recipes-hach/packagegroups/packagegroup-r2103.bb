@@ -8,5 +8,3 @@ R2103_PKGS:append:r2103 = " kernel-tools-dbg"
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " ${R2103_PKGS}"
-
-COMPATIBLE_MACHINE = "(r2103)"

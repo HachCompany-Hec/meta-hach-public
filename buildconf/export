@@ -1,49 +1,104 @@
 #!/bin/bash
 
 # Regular colors.
-CK="\033[30;1m"; CR="\033[31;1m"; CG="\033[32;1m"; CY="\033[33;1m"; CB="\033[34;1m"; CM="\033[35;1m"; CC="\033[36;1m";
-CW="\033[37;1m"; CE="\033[0m"; CGBUL="\e[32m\e[4m\e[1m"; CCBUL="\e[36m\e[4m\e[1m"; CYBUL="\e[33m\e[4m\e[1m";
+CK="\e[30;1m"; CR="\e[31;1m"; CG="\e[32;1m"; CY="\e[33;1m"; CB="\e[34;1m"; CM="\e[35;1m"; CC="\e[36;1m";
+CW="\e[37;1m"; CE="\e[0m"; CGBUL="\e[32m\e[4m\e[1m"; CCBUL="\e[36m\e[4m\e[1m"; CYBUL="\e[33m\e[4m\e[1m";
 CRBFL="\e[31m\e[1m\e[5m"; LF="\n"; TB="\t";
 
-MACHINE_NAME=""
-PREMIRROR_URL="http://caisson1.hach.ewqg.com:8080"
+# defaults:
+PROJECT_NAME=""
+PREMIRROR_URL=""
+LAYER="PUBLIC"
+QEMU_MACHINE="qemux86-64"
+
+QEMU_BUILD="false"
+
+TARGETS=(
+    "r2101;UV Sensor"
+    "r2102;Platform"
+    "r2103;Controller"
+    "r9861;Spectrum"
+    )
+
+# Load proprietary image info from active layer
+if [ -f ./secrets ]; then
+    source ./secrets
+fi
+
+# print a terminal color code, given a number
+color_code(){
+    printf "\e[${1};1m"
+}
 
 #
 ## Banner
 #
 banner(){
-    echo -e "${LF}"
-    echo -e " +----------------------------------------------------------------+"
-    echo -e " |                                                                |"
-    echo -e " |    HACH provides the following ${CGBUL}Open Source Compliant${CE} image.    |"
-    echo -e " |                                                                |"
-    echo -e " |        Image : \"${CYBUL}hach-image${CE}\"                                    |"
-    echo -e " |        Kernel: \"${CYBUL}virtual/kernel${CE}\"                                |"
-    echo -e " |        U-Boot: \"${CYBUL}virtual/bootloader${CE}\"                            |"
-    echo -e " |        Docker: \"${CYBUL}virtual/docker${CE}\"                                |"
-    echo -e " |                                                                |"
-    echo -e " |    Build Image Ex. - \"${CYBUL}bitbake hach-image-swu${CE}\"                  |"
-    echo -e " |                                                                |"
-    echo -e " +----------------------------------------------------------------+"
-    echo -e "${LF}"
+    lines=(
+    "HACH provides the following ${CGBUL}${LAYER}${CE} image"
+    ""
+    "    Image : \"${CYBUL}hach-image${CE}\""
+    "    Kernel: \"${CYBUL}virtual/kernel${CE}\""
+    "    U-Boot: \"${CYBUL}virtual/bootloader${CE}\""
+    "    Docker: \"${CYBUL}virtual/docker${CE}\""
+    ""
+    "Build Image Ex. - \"${CYBUL}bitbake hach-image-swu${CE}\""
+)
+
+    # find the length of the longest line
+    width=0
+    for i in "${lines[@]}"; do
+
+        # strip non-printable chars before measuring str len
+        i="$(sed 's/\\e\[[0-9;]*m//g' <<< $i)"
+
+        # check length of string
+        if [ ${#i} -gt $width ]; then
+            width=${#i}
+        fi
+    done
+
+    # print the banner
+    printf '+%*s+\n' $(($width + 2)) "" | tr ' ' '-'
+    for i in "${lines[@]}"; do
+        printf "| %b " "$i"
+        w="$(sed 's/\\e\[[0-9;]*m//g' <<< $i | wc -c)"
+        printf '%*s|\n' $(($width - $w + 1)) "" 
+    done
+    printf '+%*s+\n' $(($width + 2)) "" | tr ' ' '-'
 }
 
 #
 ## Usage guide.
 #
 usage() {
+
     echo -e "${LF}"
     echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
     echo -e "${TB}${CB}Options:${CE}"
-    echo -e "${TB}${TB}-m [${CK}MACHINE_NAME${CE}]"
-    echo -e "${TB}${TB}${TB}${CY}r2101${CE}: ${CK}UV Sensor${CE}"
-    echo -e "${TB}${TB}${TB}${CM}r2102${CE}: ${CK}Platform${CE}"
-    echo -e "${TB}${TB}${TB}${CB}r2103${CE}: ${CK}Controller${CE}"
-    echo -e "${TB}${TB}${TB}${CB}r9861${CE}: ${CK}Spectrum${CE}"
-    echo -e "${TB}${TB}-p [${CK}provide premirror URL${CE}]"
+    echo -e "${TB}${TB}-m [${CK}project name${CE}]"
+    code=33
+    for i in "${TARGETS[@]}"; do
+        IFS=';' read -ra PROJECT <<< "$i"
+        echo -e "${TB}${TB}${TB}$(color_code ${code})${PROJECT[0]}${CE}: ${CK}${PROJECT[1]}${CE}"
+        ((code++))
+    done
+    echo -e "${TB}${TB}-p [${CK}premirror URL${CE}] \t\tdefault: \"${CW}${PREMIRROR_URL}${CE}\""
+    echo -e "${TB}${TB}-q \t\t\t\tbuild for qemu (ie. \"host build\") instead of real hardware"
     echo -e ""
     echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
+    return 1
+}
+
+distro_is_valid(){
+    for i in "${TARGETS[@]}"; do
+        if [[ $i =~ ^${1}\; ]]; then
+            return 0
+        fi
+    done
+
+    # distro not valid (not found in $TARGETS)
     return 1
 }
 
@@ -59,70 +114,91 @@ main(){
             shift
             ;;
             -m) if [[ "$2" == "" ]]; then
-                        echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (MACHINE) name is required.${CE}"
+                        echo -e "${CRBFL}ERROR: When using the \"-m\" option, a Project (DISTRO/MACHINE) name is required.${CE}"
                         usage
+                        return 1
                 fi
-                if [[ "$2" != "r2101" && "$2" != "r2102" && "$2" != "r2103" && "$2" != "r9861" ]]; then
-                    echo -e "${LF}${CRBFL}ERROR: Invalid MACHINE name, See Usage!!!${CE}"
+                if ! distro_is_valid ${2}; then
+                    echo -e "${LF}${CRBFL}ERROR: Invalid project name, See Usage!!!${CE}"
+                    usage
+                    return 1
                 else
-                    MACHINE_NAME="$2"
-                    echo -e "${LF}${CW}MACHINE_NAME${CE}: ${CGBUL}${MACHINE_NAME}${CE}"
+                    PROJECT_NAME="$2"
+                    echo -e "${LF}${CW}PROJECT_NAME${CE}: ${CGBUL}${PROJECT_NAME}${CE}"
                 fi
                 # Move past argument.
                 shift
                 ;;
-              *) usage
+            -q) QEMU_BUILD="true" ;;
+             *) usage
                  return 1
         esac
         shift
     done
 
-    # Sanity check, System must have MACHINE_NAME name if it is being setup for very first time.
-    if [[ "$MACHINE_NAME" == "" ]]; then
-        echo -e "${LF}${CRBFL}ERROR: A MACHINE name is missing!, Yocto must have MACHINE name.${CE}"
+    # Sanity check, System must have PROJECT_NAME name if it is being setup for very first time.
+    if [[ "$PROJECT_NAME" == "" ]]; then
+        echo -e "${LF}${CRBFL}ERROR: A PROJECT name is missing!, Yocto must have PROJECT name.${CE}"
+
         usage
         return 1
+    fi
+
+    if [[ "$QEMU_BUILD" == "true" ]]; then
+        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${QEMU_MACHINE}${CE}"
     else
-        if [ -z "${WDIR}" ]; then
-            WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
+        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${PROJECT_NAME}-hw${CE}"
+    fi
+
+    if [ -z "${WDIR}" ]; then
+        WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
+    fi
+
+    BUILDDIR="${WDIR}/build"
+    FIRST_TIME=0
+    cd ${WDIR}/sources/poky
+    if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
+        FIRST_TIME=1
+    fi
+
+    # Source Poky Yocto Oe-Init script.
+    . ./oe-init-build-env ${BUILDDIR} >/dev/null
+
+    banner
+
+    if [ $FIRST_TIME -eq 1 ]; then
+        mkdir -p conf
+        cp ../sources/meta-hach-private/buildconf/*.conf conf/
+        sed -e "s,^PROJECT =.*,PROJECT = '$PROJECT_NAME'," -i conf/local.conf
+        local distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
+        echo -e " ${CW}PROJECT${CE} = ${CYBUL}${distroName}${CE}${LF}"
+        echo -e " ${CM}+---------------------------------------------------+${CE}"
+        echo -e " ${CM}| HACH Private Layer set as primary layer - ENABLED |${CE}"
+        echo -e " ${CM}+---------------------------------------------------+${CE}${LF}"
+    else
+        # This block checks and make sure that we have correct PROJECT name in local.conf. User may switch PROJECT
+        # type to build new image from previously set PROJECT.
+        local distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
+        if [ "$PROJECT_NAME" != "$distroName" ]; then
+            sed -e "s,^PROJECT =.*,PROJECT = '$PROJECT_NAME',g" -i conf/local.conf
+
+            # Re-read changed distro name.
+            distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
+            echo -e " ${CW}PROJECT${CE} = ${CYBUL}${distroName}${CE}${LF}"
         fi
+    fi
 
-        BUILDDIR="${WDIR}/build"
-        FIRST_TIME=0
-        cd ${WDIR}/sources/poky
-        if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
-            FIRST_TIME=1
-        fi
+    # Delete the MACHINE= line for qemu if it exists. Do this even if qemu is enabled, so wwhen it's added again below
+    # it isn't duplicated.
+    sed -i "/^MACHINE = \"${QEMU_MACHINE}\"/d" conf/local.conf
 
-        # Source Poky Yocto Oe-Init script.
-        . ./oe-init-build-env ${BUILDDIR} >/dev/null
+    if [[ "$QEMU_BUILD" == "true" ]]; then
+        # add a MACHINE=${QEMU_MACHINE} line after the MACHINE??= line
+        sed -i "/^MACHINE ??=/a MACHINE = \"${QEMU_MACHINE}\"" conf/local.conf 
+    fi
 
-        banner
-
-        if [ $FIRST_TIME -eq 1 ]; then
-            mkdir -p conf
-            cp ../sources/meta-hach-public/buildconf/*.conf conf/
-            sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME'," -i conf/local.conf
-            sed -e "s,SOURCE_MIRROR_URL.*,SOURCE_MIRROR_URL = \"$PREMIRROR_URL\"," -i conf/local.conf
-            sync
-            local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
-            echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
-            echo -e " ${CM}+--------------------------------------------------+${CE}"
-            echo -e " ${CM}| HACH Public Layer set as primary layer - ENABLED |${CE}"
-            echo -e " ${CM}+--------------------------------------------------+${CE}${LF}"
-        else
-            # This block checks and make sure that we have correct MACHINE name in local.conf. User may switch MACHINE
-            # type to build new image from previously set MACHINE.
-            local machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
-            if [ "$MACHINE_NAME" != "$machineName" ]; then
-                sed -e "s,MACHINE ??=.*,MACHINE ??= '$MACHINE_NAME',g" -i conf/local.conf
-                sync
-
-                # Re-read changed machine name.
-                machineName=$(cat conf/local.conf | grep "MACHINE ??=" | awk '{print $3}' | tr -d \'\")
-                echo -e " ${CW}MACHINE${CE} = ${CYBUL}${machineName}${CE}${LF}"
-            fi
-        fi
+    if [[ ! -z "$PREMIRROR_URL" ]]; then
+        sed -e "s,SOURCE_MIRROR_URL.*,SOURCE_MIRROR_URL = \"$PREMIRROR_URL\"," -i conf/local.conf
     fi
 }
 

@@ -1,42 +1,85 @@
+// ---------------------------------------------------------------------------------------------------------------------
+// meta-hach-public
+//
+// DESCRIPTION
+//
+// This script is used to trigger downstream builds when a change is made to the meta-hach-public layer.
+//
+// COPYRIGHT     Hach Confidential
+//               Copyright(c) (2023)
+//               Hach
+//               All Rights Reserved
+// This product is protected by copyright and distributed under Hach Software License, Version 1.0 (See accompanying
+// file LICENSE_1.0.txt)
+//
+// ---------------------------------------------------------------------------------------------------------------------
 
 pipeline {
-    agent {
-        label 'docker'
-    }
+    agent any
 
+    parameters {
+        booleanParam(name: 'BUILD_R2101', defaultValue: false, description: 'Build for R2101')
+        booleanParam(name: 'BUILD_R2102', defaultValue: true, description: 'Build for R2102')
+        booleanParam(name: 'BUILD_R2103', defaultValue: false, description: 'Build for R2103')
+    }
     environment {
-        DOWNSTREAM_PROJECT = 'yocto_manifest_var-imx8mp'
-        DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
-    }
+        MACHINE_R2101            = 'r2101'
+        R2101_DOWNSTREAM_PROJECT = 'r2101-image'
+        R2101_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/niji/blogic_fw.git'
 
+        MACHINE_R2102            = 'r2102'
+        R2102_DOWNSTREAM_PROJECT = 'r2102-image'
+        R2102_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
+
+        MACHINE_R2103            = 'r2103'
+        R2103_DOWNSTREAM_PROJECT = 'r2103-image'
+        R2103_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
+    }
     stages {
-        stage('Trigger') {
-            // Trigger build of yocto_manifest branch matching this branch
+        stage('Trigger - R2101') {
             steps {
                 script {
-                    dir('tmp') {
-                        // Check for a branch in yocto_manifest matching this branch.
-                        yoctoBranch = checkout resolveScm(source: [$class: 'GitSCMSource',
-                                                                    remote: env.DOWNSTREAM_SCM_URL,
-                                                                    credentialsId: 'Common_HEC_Key',
-                                                                    traits: [[$class: 'jenkins.plugins.git.traits.BranchDiscoveryTrait'],
-                                                                             [$class: 'jenkins.plugins.git.traits.TagDiscoveryTrait']]],
-                                                           targets: [env.BRANCH_NAME, 'develop'])
-                        // We don't actually need the file contents - delete this dir after we get the branch name
-                        deleteDir()
-                    }
-
-                    // For some reason, Jenkins also creates this @tmp dir
-                    dir('tmp@tmp') {
-                        deleteDir()
-                    }
-
-                    if (yoctoBranch.GIT_BRANCH == env.BRANCH_NAME) {
-                        // Correctly handle forward slash in Jenkins job name
-                        build(job: "${env.DOWNSTREAM_PROJECT}/" + yoctoBranch.GIT_BRANCH.replace('/', '%252F'), waitForStart: false, wait:false)
-                    }
+                    triggerDownstreamBuild('R2101', env.R2101_DOWNSTREAM_PROJECT, env.R2101_DOWNSTREAM_SCM_URL)
                 }
             }
         }
+        stage('Trigger - R2102') {
+            steps {
+                script {
+                    triggerDownstreamBuild('R2102', env.R2102_DOWNSTREAM_PROJECT, env.R2102_DOWNSTREAM_SCM_URL)
+                }
+            }
+        }
+        stage('Trigger - R2103') {
+            steps {
+                script {
+                    triggerDownstreamBuild('R2103', env.R2103_DOWNSTREAM_PROJECT, env.R2103_DOWNSTREAM_SCM_URL)
+                }
+            }
+        }
+    }
+}
+
+def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl) {
+    if (params["BUILD_${machine.toUpperCase()}"]) {
+        def branchExists = checkBranchExists(downstreamScmUrl, env.BRANCH_NAME)
+        def branchName = env.BRANCH_NAME
+        if (!branchExists) {
+            branchName = 'develop'
+        }
+
+        build(job: "${downstreamProject}/${branchName.replace('/', '%252F')}", waitForStart: false, wait: false, parameters: [
+            string(name: 'MANIFEST_BRANCH', value: env.BRANCH_NAME)
+        ])
+    }
+}
+
+def checkBranchExists(repoUrl, branchName) {
+    try {
+        def gitCommand = "git ls-remote --exit-code --heads ${repoUrl} ${branchName}"
+        def process = sh(script: gitCommand, returnStatus: true)
+        return process == 0
+    } catch (Exception e) {
+        return false
     }
 }

@@ -6,7 +6,7 @@ SUMMARY = "U-Boot for HACH products based on Variscite's i.MX System-On-Modules.
 ## NOTE: Do note here that this is small deviation per Variscite. They explicitly add this recipe Directory path to get
 ##       "fw_env.config" file in u-boot. Sticking with pattern from Vendor SDK.
 #
-FILESEXTRAPATHS:prepend := "${THISDIR}/u-boot-fw-utils/hach-common:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/u-boot-fw-utils:"
 
 #
 ## U-Boot source code patch or Diff files must locate under u-boot-variscite recipe directory. Sticking with pattern as
@@ -33,5 +33,3 @@ do_configure:append() {
     cp ${WORKDIR}/hec_rev_2.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }
-
-COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

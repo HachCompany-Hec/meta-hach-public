@@ -1,7 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}/hach-common:"
 
 # Custom compile function for imx8mp based SoM.
-do_compile:${MACHINE}() {
+do_compile() {
     # Configure ARMGCC
     export ARMGCC_DIR="${STAGING_DIR_NATIVE}${bindir}/cortexm-toolchain-cross-${CM_GCC}"
 
@@ -22,7 +22,7 @@ do_compile:${MACHINE}() {
 }
 
 # Custom Install function for imx8mp based SoM.
-do_install:${MACHINE}() {
+do_install() {
     if "${@bb.utils.contains('PACKAGECONFIG_CONFARGS', '--with-rproc-scripts', 'true', 'false', d)}"; then
         # Install scripts
         install -d ${D}${sysconfdir}/remoteproc
@@ -81,6 +81,3 @@ do_install:${MACHINE}() {
         done
     done
 }
-
-# Append HACH MACHINE names.
-COMPATIBLE_MACHINE = "(mx9-nxp-bsp|imx8mm-var-dart|imx8mn-var-som|imx8mp-var-dart|imx8mq-var-dart|r2101|r2102|r2103|r9861)"

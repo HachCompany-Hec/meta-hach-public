@@ -1,0 +1,7 @@
+# This file will only take affect on qemu, not real hardware. It renames the 'eth0' interface to 'eth_pri'.
+
+[Match]
+Path=pci-0000:00:02.0
+
+[Link]
+Name=eth_pri
