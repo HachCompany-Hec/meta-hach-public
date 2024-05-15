@@ -3,18 +3,21 @@ DESCRIPTION = "ONLY OSS tool & packages for Hach's r2102 platform as common pack
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
+inherit features_check
+
 # Add security packages
 SEC_PKGS = "packagegroup-var-security"
+SEC_PKGS:qemuall = ""
 
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
 
 # Support for GStreamer.
-USE_GSTREAMER_TOOLS ?= ""
-USE_GSTREAMER_TOOLS:append = " \
+USE_GSTREAMER_TOOLS = " \
     packagegroup-fsl-gstreamer1.0 \
     packagegroup-fsl-gstreamer1.0-full \
 "
+USE_GSTREAMER_TOOLS:qemuall = ""
 
 # User OE command line package group.
 USE_OE_CMD_LINE_TOOLS = " \
@@ -50,7 +53,6 @@ R2102_PKGS:append = " \
     boost \
     protobuf \
     zeromq \
-    cppzmq-dev \
     jsoncpp \
     libavahi-client \
     avahi-utils \
@@ -61,6 +63,7 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
+    umtp \
 "
 
 # Add depends lists, if any.
@@ -73,12 +76,3 @@ RDEPENDS:${PN} = " \
     ${DOCKER_PKGS} \
     ${R2102_PKGS} \
 "
-
-# Compatible Machines.
-#
-# MACHINE:
-#   HACH            - r2101, r2102, r2103, r9861
-#   Variscite       - imx8mp-var-dart
-#   NXP/Freescale   - mx8-nxp-bsp
-#
-COMPATIBLE_MACHINE = "(mx8-nxp-bsp|mx9-nxp-bsp|r2101|r2102|r2103|r9861)"

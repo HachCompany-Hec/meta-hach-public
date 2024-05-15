@@ -31,4 +31,4 @@ inherit var-recovery
 # instead use the local.conf supplied version and build number so things are more clear.
 IMAGE_VERSION_SUFFIX = "-${IMAGE_VERSION}.${IMAGE_BUILD_NUMBER}"
 
-COMPATIBLE_MACHINE = "(r2101|r2102|r2103|r9861)"
+COMPATIBLE_MACHINE = "(mx8mp)"
