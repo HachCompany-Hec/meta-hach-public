@@ -53,7 +53,6 @@ R2102_PKGS:append = " \
     boost \
     protobuf \
     zeromq \
-    cppzmq-dev \
     jsoncpp \
     libavahi-client \
     avahi-utils \
