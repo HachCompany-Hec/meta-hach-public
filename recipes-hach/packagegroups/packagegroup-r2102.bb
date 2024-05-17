@@ -63,6 +63,8 @@ R2102_PKGS:append = " \
     mosquitto \
     nginx \
     swupdate-lua \
+    swupdate-progress \
+    swupdate-client \
     umtp \
 "
 
