@@ -4,7 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2101_PKGS ?= ""
-R2101_PKGS:append:r2101 = "\
+R2101_PKGS:append:r2101-sw = "\
     kernel-tools-dbg \
     openvpn \
     networkmanager-openvpn \
