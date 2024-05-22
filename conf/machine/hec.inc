@@ -24,6 +24,9 @@ MACHINE_FEATURES:remove = "nxp8801-sdio nxp8987-sdio nxp8997-pcie nxp8997-sdio n
 
 MACHINE_FIRMWARE:remove = "linux-firmware-ath10k"
 
+# remove unused sound related firmware brought in by the NXP BSP
+MACHINE_FIRMWARE:remove = "sof-imx sof-zephyr zephyr-demo-imx"
+
 KERNEL_DEVICETREE ?= " \
     freescale/imx8mp-var-dart-dt8mcustomboard.dtb \
     freescale/imx8mp-var-dart-dt8mcustomboard-legacy.dtb \
