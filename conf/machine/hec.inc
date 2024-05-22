@@ -22,6 +22,8 @@ PREFERRED_PROVIDER_virtual/bootloader:${MACHINE} ?= "u-boot-variscite"
 # remove unused wireless firmware brought in by the NXP BSP
 MACHINE_FEATURES:remove = "nxp8801-sdio nxp8987-sdio nxp8997-pcie nxp8997-sdio nxp9098-pcie nxp9098-sdio nxpiw612-sdio nxpiw416-sdio "
 
+MACHINE_FIRMWARE:remove = "linux-firmware-ath10k"
+
 KERNEL_DEVICETREE ?= " \
     freescale/imx8mp-var-dart-dt8mcustomboard.dtb \
     freescale/imx8mp-var-dart-dt8mcustomboard-legacy.dtb \
