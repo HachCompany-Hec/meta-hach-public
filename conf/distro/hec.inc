@@ -7,7 +7,7 @@ MACHINEOVERRIDES =. "hach-common:"
 DISTROOVERRIDES:append = ":${DISTRO}"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g"
+DISTRO_FEATURES:remove = " 3g wifi"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
