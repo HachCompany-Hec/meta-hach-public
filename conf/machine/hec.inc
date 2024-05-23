@@ -118,7 +118,7 @@ MACHINE_FEATURES:append = " tpm2"
 ## Remove global features that HACH doesn't use.
 #
 MACHINE_FEATURES:remove = " bluetooth wifi"
-MACHINE_EXTRA_RDEPENDS:remove = " packagegroup-tools-bluetooth bluealsa wpa-supplicant wireless-regdb-static"
+MACHINE_EXTRA_RDEPENDS:remove = " packagegroup-tools-bluetooth bluealsa wpa-supplicant wireless-regdb-static iw hdparm hostapd"
 
 #
 # If any machine disables wireless kernel configurations then due to the NXP's implementation under meta-imx dependency
