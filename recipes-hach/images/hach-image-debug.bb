@@ -12,6 +12,8 @@ IMAGE_FEATURES += " \
 
 # Add extra packages useful for debugging
 IMAGE_INSTALL += " \
+    packagegroup-core-full-cmdline \
+    \
     htop \
     iftop \
     \
