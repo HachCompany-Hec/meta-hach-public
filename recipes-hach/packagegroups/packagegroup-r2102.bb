@@ -19,11 +19,11 @@ USE_GSTREAMER_TOOLS = " \
 "
 USE_GSTREAMER_TOOLS:qemuall = ""
 
-# User OE command line package group.
+# Install minimal parts of packagegroup-core-full-cmdline. net-tools for the hostname script blogic.bb needs for its setup script,
+# and sysklogd which ensures kernel messages make it to syslog/journald after boot.
 USE_OE_CMD_LINE_TOOLS = " \
-    packagegroup-core-full-cmdline \
-    packagegroup-core-full-cmdline-utils \
-    packagegroup-core-full-cmdline-multiuser \
+    net-tools \
+    sysklogd \
 "
 
 # TPM Support.
