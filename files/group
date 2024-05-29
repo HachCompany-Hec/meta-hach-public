@@ -68,9 +68,4 @@ gpio:x:2003:
 thermal:x:2004:
 iio:x:2005:
 backlight:x:2006:
-iot_mgr:x:3000:
-cdi_mgr:x:3001:
-db_mgr:x:3002:
-sys_mgr:x:3003:
-app_mgr:x:3004:
 nogroup:x:65534:
