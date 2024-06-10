@@ -18,6 +18,7 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 "
 
 IMAGE_FEATURES += " \
+    package-management \
     splash \
     ssh-server-openssh \
     hwcodecs \
