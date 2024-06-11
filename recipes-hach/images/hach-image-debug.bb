@@ -5,7 +5,6 @@ require hach-common.inc
 
 # Add extra Yocto image features useful for debugging
 IMAGE_FEATURES += " \
-    package-management \
     bash-completion-pkgs \
     tools-debug \
 "
