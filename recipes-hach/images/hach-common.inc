@@ -18,14 +18,11 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 "
 
 IMAGE_FEATURES += " \
-    splash \
     package-management \
+    splash \
     ssh-server-openssh \
-    bash-completion-pkgs \
     hwcodecs \
     allow-root-login \
-    nfs-server \
-    tools-debug \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
         bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
             '', d), d)} \
@@ -33,48 +30,23 @@ IMAGE_FEATURES += " \
 
 IMAGE_INSTALL += " \
     cpufrequtils \
-    \
-    htop \
-    iftop \
-    \
-    iperf3 \
-    tcpdump \
-    tcf-agent \
     openssh-sftp-server \
     ca-certificates \
     \
     tzdata \
-    screen \
     \
     libgpiod \
-    libgpiod-tools \
     \
     libusb1 \
     \
-    rsync \
-    strace \
-    stress-ng \
-    curl \
-    dosfstools \
-    nmap \
-    \
-    ldd \
     expect \
     gdbserver \
     \
     udev-extraconf \
     \
-    spitools \
-    i2c-tools \
-    \
     sqlite3 \
     \
     mtd-utils \
-    quota \
-    \
-    kernel-module-sandbox \
-    \
-    vim \
 "
 
 # include debugging symbols in rootfs for qemu builds

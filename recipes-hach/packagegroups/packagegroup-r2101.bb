@@ -5,10 +5,22 @@ inherit packagegroup
 
 R2101_PKGS ?= ""
 R2101_PKGS:append:r2101-sw = "\
-    kernel-tools-dbg \
+    htop \
+    iftop \
+    stress-ng \
+    quota \
+    ldd \
+    \
+    iperf3 \
+    \
+    libgpiod-tools \
+    i2c-tools \
+    \
     openvpn \
     networkmanager-openvpn \
 "
 
 # Add depends lists, if any.
-RDEPENDS:${PN} = " ${R2101_PKGS}"
+RDEPENDS:${PN} = " \
+    ${R2101_PKGS} \
+"

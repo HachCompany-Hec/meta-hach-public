@@ -7,7 +7,7 @@ MACHINEOVERRIDES =. "hach-common:"
 DISTROOVERRIDES:append = ":${DISTRO}"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g"
+DISTRO_FEATURES:remove = " 3g wifi"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
@@ -46,3 +46,7 @@ TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev"
 # Make the logs persistant across reboots. When this is set to "yes" (the default) a tmpfs (ramdisk) is mounted to 
 # /var/log.
 VOLATILE_LOG_DIR = "no"
+
+# Add static user/group ID files for the specific product distro we are building
+USERADD_UID_TABLES:append = " files/${DISTRO}/passwd"
+USERADD_GID_TABLES:append = " files/${DISTRO}/group"
