@@ -47,6 +47,8 @@ IMAGE_INSTALL += " \
     sqlite3 \
     \
     mtd-utils \
+    \
+    curl \
 "
 
 # include debugging symbols in rootfs for qemu builds
