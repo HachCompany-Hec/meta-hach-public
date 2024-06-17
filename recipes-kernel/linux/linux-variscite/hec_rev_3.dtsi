@@ -101,12 +101,12 @@
         status = "okay";
     };
 
-    tca9539: gpio@74 {
+    adapter_exp: gpio@74 {
         compatible = "nxp,pcal9535"; // Note - the actual part is a tcal9539, but this one is compatible.
         reg = <0x74>;
         gpio-controller;
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_tca9539>;
+        pinctrl-0 = <&pinctrl_adapter_exp>;
         interrupt-parent = <&gpio4>;
         interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
         #gpio-cells = <2>;
@@ -236,7 +236,7 @@
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <2>;
     pinctrl-0 = <&pinctrl_ecspi2>;
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>;
     status = "okay";
 
     // Infineon TPM.
@@ -244,7 +244,7 @@
         compatible = "infineon,slb9670";
         reg = <0>;
         spi-max-frequency = <20000000>;
-        interrupt-parent = <&tca9539>;
+        interrupt-parent = <&adapter_exp>;
         interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
 
         status = "okay";
@@ -276,7 +276,7 @@
         >;
     };
 
-    pinctrl_tca9539: gpioPEIrq {
+    pinctrl_adapter_exp: gpioPEIrq {
         fsl,pins = <
             MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12
         >;
