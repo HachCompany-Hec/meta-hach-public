@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// hec_rev_2.dtsi
+// hec_rev_3.dtsi
 //
 // HACH common bootloader device tree include file.
 //
@@ -18,7 +18,7 @@
 / {
     compatible = "variscite,imx8mp-var-som", "fsl,imx8mp";
 
-    model = "HACH Platform, Revision 2.0";
+    model = "HACH Platform, Revision 3.0";
 
     chosen {
         // Console.
@@ -35,7 +35,7 @@
         rtc0 = &pcf8563_rtc;
         rtc1 = &snvs_rtc;
 
-        gpio5 = &tca9539;
+        gpio5 = &adapter_exp;
     };
 
     memory@40000000 {
@@ -122,6 +122,12 @@
     sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;
     status = "okay";
 
+    adapter_eeprom: at24c04c@50 {
+        compatible = "atmel,24c04";
+        reg = <0x52>;
+        status = "okay";
+    };
+
     pcf8563_rtc: pcf8563@51 {
         compatible = "nxp,pcf8563";
         reg = <0x51>;
@@ -136,18 +142,19 @@
     };
 
     /* GPIO expander [Adapter Board] */
-    tca9539: gpio@74 {
+    adapter_exp: gpio@74 {
         status = "okay";
-        compatible = "ti,tca9539";
+        compatible = "nxp,pcal9535"; // Note - the actual part is a tcal9539, but this one is compatible.
         reg = <0x74>;
         gpio-controller;
         #gpio-cells = <2>;
 
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_tca9539>;
+        pinctrl-0 = <&pinctrl_adapter_exp>;
         interrupt-controller;
         interrupt-parent = <&gpio4>;
         interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+        reset-gpios = <&gpio4 21 GPIO_ACTIVE_LOW>;
 
         // GPIO_P10
         // Note: TPM binding does not support reset.
@@ -155,7 +162,7 @@
             gpio-hog;
             gpio-hog-optional;
             gpios = <10 GPIO_ACTIVE_LOW>;
-            output-high;
+            output-low;
             line-name = "TPM_RST";
         };
     };
@@ -246,7 +253,7 @@
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <2>;
     pinctrl-0 = <&pinctrl_ecspi2>;
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,
     <&gpio4 21 GPIO_ACTIVE_LOW>;
     status = "okay";
 
@@ -254,17 +261,10 @@
         compatible = "infineon,slb9670";
         reg = <0>;
         spi-max-frequency = <20000000>;
-        interrupt-parent = <&tca9539>;
+        interrupt-parent = <&adapter_exp>;
         interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
 
         status = "okay";
-    };
-
-    flash: at25df081a@1 {
-        compatible = "atmel,at25df081a","jedec,spi-nor";
-        spi-max-frequency = <20000000>;
-        m25p,fast-read;
-        reg = <1>;
     };
 };
 
@@ -376,7 +376,7 @@
         >;
     };
 
-    pinctrl_tca9539: gpioPEIrq {
+    pinctrl_adapter_exp: gpioPEIrq {
         fsl,pins = <
             MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12
         >;
