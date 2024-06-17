@@ -236,8 +236,7 @@
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <2>;
     pinctrl-0 = <&pinctrl_ecspi2>;
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,
-                <&gpio4 21 GPIO_ACTIVE_LOW>;
+    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>;
     status = "okay";
 
     // Infineon TPM.
