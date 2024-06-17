@@ -82,7 +82,7 @@
 
     adapter_eeprom: at24c04c@50 {
         compatible = "atmel,24c04";
-        reg = <0x50>;
+        reg = <0x52>;
         status = "okay";
     };
 
