@@ -142,7 +142,7 @@
         tpm_reset-hog {
             gpio-hog;
             gpios = <10 GPIO_ACTIVE_LOW>;
-            output-high;
+            output-low;
             line-name = "TPM_RST";
         };
     };
