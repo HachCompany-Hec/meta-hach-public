@@ -24,6 +24,7 @@ SRC_URI += "\
     file://set-hach-dtb-file-and-config.diff \
     file://hec.dts \
     file://hec_rev_2.dtsi \
+    file://hec_rev_3.dtsi \
     file://hec-u-boot.dtsi \
 "
 
@@ -31,5 +32,6 @@ SRC_URI += "\
 do_configure:append() {
     cp ${WORKDIR}/hec.dts ${S}/arch/arm/dts
     cp ${WORKDIR}/hec_rev_2.dtsi ${S}/arch/arm/dts
+    cp ${WORKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }
