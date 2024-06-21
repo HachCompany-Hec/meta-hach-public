@@ -1,0 +1,531 @@
+//--------------------------------------------------------------------------------------------------------------------//
+// hec_rev_3.dtsi
+//
+// HACH common bootloader device tree include file.
+//
+// The adapter board device tree provides the hardware abstraction between the SOM and HEC-derived product boards.
+//
+//! @copyright     Hach Confidential
+//!                Copyright(c) (2024)
+//!                Hach
+//!                All Rights Reserved
+//! This product is protected by copyright and distributed under
+//! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
+//--------------------------------------------------------------------------------------------------------------------//
+
+#include "imx8mp-var-som.dtsi"
+
+/ {
+    compatible = "variscite,imx8mp-var-som", "fsl,imx8mp";
+
+    model = "HACH Platform, Revision 3.0";
+
+    chosen {
+        // Console.
+        stdout-path = &uart2;
+    };
+
+    aliases {
+        ethernet0 = &eqos;
+        ethernet1 = &fec;
+
+        spi1 = &ecspi1;
+        spi2 = &ecspi2;
+
+        rtc0 = &pcf8563_rtc;
+        rtc1 = &snvs_rtc;
+
+        gpio5 = &adapter_exp;
+    };
+
+    memory@40000000 {
+        device_type = "memory";
+        reg = <0x0 0x40000000 0 0xc0000000>,
+              <0x1 0x00000000 0 0xc0000000>;
+    };
+
+    // Fixed regulator for SD Card VDD phandle. Typically it is used with some GPIOx lines to turn on/off. For now it is
+    // fixed.
+    reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
+        compatible = "regulator-fixed";
+        regulator-name = "VSD_3V3";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        enable-active-high;
+        startup-delay-us = <100>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+
+    // Adjustable on-SOM regulator for SD I/O voltage.
+    reg_usdhc2_vqmmc: regulator-usdhc2-vqmmc {
+        compatible = "regulator-gpio";
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_reg_usdhc2_vqmmc>;
+        regulator-name = "VSD_VSEL";
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <3300000>;
+        gpios = <&gpio2 12 GPIO_ACTIVE_HIGH>;
+        states = <3300000 0
+                  1800000 1>;
+    };
+
+    // 2nd Ethernet "FEC" related phy_supply property.
+    reg_fec_phy_vsel: regulator-fec-phy-vsel {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy-vsel";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+    reg_fec_phy: regulator-fec-phy {
+        compatible = "regulator-fixed";
+        regulator-name = "fec-phy";
+        vin-supply = <&reg_fec_phy_vsel>;
+        regulator-min-microvolt = <1800000>;
+        regulator-max-microvolt = <1800000>;
+        regulator-enable-ramp-delay = <20000>;
+        regulator-boot-on;
+        regulator-always-on;
+    };
+};
+
+// PWM_A, P14, SOM_17
+&pwm1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_pwm1>;
+    status = "disabled";
+};
+
+// PWM_C, P56, SOM_69
+&pwm2 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_pwm2>;
+    status = "disabled";
+};
+
+// PWM_B, S55, SOM_68
+&pwm3 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_pwm3>;
+    status = "disabled";
+};
+
+// I2C_A, P/S-71, SOM 87/88, MAIN_I2C_SCL/SDA
+&i2c3 {
+    clock-frequency = <400000>;
+    pinctrl-names = "default", "gpio";
+    pinctrl-0 = <&pinctrl_i2c3>;
+    pinctrl-1 = <&pinctrl_i2c3_gpio>;
+    scl-gpios = <&gpio5 18 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;
+    status = "okay";
+
+    adapter_eeprom: at24c04c@50 {
+        compatible = "atmel,24c04";
+        reg = <0x52>;
+        status = "okay";
+    };
+
+    pcf8563_rtc: pcf8563@51 {
+        compatible = "nxp,pcf8563";
+        reg = <0x51>;
+        #clock-cells = <0>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_rtcIrq>;
+        interrupt-parent = <&gpio4>;
+        interrupts = <22 IRQ_TYPE_EDGE_FALLING>;
+
+        status = "okay";
+    };
+
+    /* GPIO expander [Adapter Board] */
+    adapter_exp: gpio@74 {
+        status = "okay";
+        compatible = "nxp,pcal9535"; // Note - the actual part is a tcal9539, but this one is compatible.
+        reg = <0x74>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_adapter_exp>;
+        interrupt-controller;
+        interrupt-parent = <&gpio4>;
+        interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
+        reset-gpios = <&gpio4 21 GPIO_ACTIVE_LOW>;
+
+        // GPIO_P10
+        // Note: TPM binding does not support reset.
+        tpm_reset-hog {
+            gpio-hog;
+            gpio-hog-optional;
+            gpios = <10 GPIO_ACTIVE_LOW>;
+            output-low;
+            line-name = "TPM_RST";
+        };
+    };
+};
+
+// I2C_C, S72/73, SOM 90/92, DB_I2C_SCL/SDA
+&i2c4 {
+    clock-frequency = <400000>;
+    pinctrl-names = "default", "gpio";
+    pinctrl-0 = <&pinctrl_i2c4>;
+    pinctrl-1 = <&pinctrl_i2c4_gpio>;
+    scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
+    status = "disabled";
+};
+
+// I2C_B, S129/130, SOM 174/176, LAMP_I2C_SDA/SCL
+&i2c5 {
+    clock-frequency = <400000>;
+    pinctrl-names = "default", "gpio";
+    pinctrl-0 = <&pinctrl_i2c5>;
+    pinctrl-1 = <&pinctrl_i2c5_gpio>;
+    scl-gpios = <&gpio3 26 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpio3 27 GPIO_ACTIVE_HIGH>;
+    status = "disabled";
+};
+
+// UART_A (AB), UART_1 (SOM), P130, S95
+&uart1 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart1>;
+    status = "disabled";
+};
+
+// Console
+&uart2 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart2>;
+    status = "okay";
+};
+
+// UART_B (SOM, Reserved as WBD), UART_3 (SOM), S41, S42, P42, P43
+&uart3 {
+    status = "disabled";
+};
+
+// UART_C (AB), UART_4 (SOM), P89, P128
+&uart4 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart4>;
+    status = "disabled";
+};
+
+// Wireless device and peripheral.
+&usdhc1 {
+    status = "disabled";
+};
+
+// SD Card
+&usdhc2 {
+    pinctrl-names = "default", "state_100mhz", "state_200mhz";
+    pinctrl-0 = <&pinctrl_usdhc2>,
+    <&pinctrl_usdhc2_gpio>;
+
+    pinctrl-1 = <&pinctrl_usdhc2_100mhz>,
+    <&pinctrl_usdhc2_gpio>;
+
+    pinctrl-2 = <&pinctrl_usdhc2_200mhz>,
+    <&pinctrl_usdhc2_gpio>;
+
+    cd-gpios = <&gpio1 14 GPIO_ACTIVE_LOW>;
+    bus-width = <4>;
+
+    vmmc-supply = <&reg_usdhc2_vmmc>;
+    vqmmc-supply = <&reg_usdhc2_vqmmc>;
+
+    no-1-8-v;
+    status = "okay";
+};
+
+// SPI Bus on SOM.
+&ecspi1 {
+    status = "disabled";
+};
+
+// SPI-A, SOM - SPI-2
+&ecspi2 {
+    pinctrl-names = "default";
+    fsl,spi-num-chipselects = <2>;
+    pinctrl-0 = <&pinctrl_ecspi2>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,
+    <&gpio4 21 GPIO_ACTIVE_LOW>;
+    status = "okay";
+
+    tpm: slb9670@0 {
+        compatible = "infineon,slb9670";
+        reg = <0>;
+        spi-max-frequency = <20000000>;
+        interrupt-parent = <&adapter_exp>;
+        interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
+
+        status = "okay";
+    };
+};
+
+// Internal RTC
+&snvs_rtc {
+    status = "okay";
+};
+
+// CAN Bus
+&flexcan2 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_flexcan2>;
+    status = "disabled";
+};
+
+// USB_A (USB Port - 1), D+/- Pins 116, 114
+&usb3_phy0 {
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+    status = "okay";
+};
+&usb3_0 {
+    status = "okay";
+};
+&usb_dwc3_0 {
+    dr_mode = "otg";
+    hnp-disable;
+    srp-disable;
+    adp-disable;
+    usb-role-switch;
+    role-switch-default-mode = "none";
+    snps,dis-u1-entry-quirk;
+    snps,dis-u2-entry-quirk;
+    status = "okay";
+};
+
+// USB_B (USB Port - 2), D+/- Pins 110, 108, HOST mode only.
+&usb3_phy1 {
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vref-tune = <0xb>;
+    status = "okay";
+};
+&usb3_1 {
+    status = "okay";
+};
+&usb_dwc3_1 {
+    dr_mode = "host";
+    status = "okay";
+};
+
+// ENET_QOS (Ethernet Quality of Service)
+//  "ethphy0" (eqos: ethernet@30bf0000)- Gigabit Ethernet controller based on Synopsys Proprietary with support for TSN
+//                                       (time-sensitive networking) in addition to EEE, Ethernet AVB, and IEEE 1588
+//
+//  "ethphy1" (fec: ethernet@30be0000) - Gigabit Ethernet controller with support for Energy Efficient Ethernet (EEE),
+//                                       Ethernet AVB (Audio Video Bridging, IEEE 802.1Qav), and IEEE 1588 time-stamping
+//                                       module which provides accurate clock synchronization for distributed control
+//                                       nodes for industrial automation applications.
+&eqos {
+    mdio {
+        ethphy1: ethernet-phy@5 {
+            compatible = "ethernet-phy-ieee802.3-c22";
+            reg = <5>;
+            at803x,eee-disabled;
+            eee-broken-1000t;
+            vddio-supply = <&vddio1>;
+
+            vddio1: vddio-regulator {
+                regulator-min-microvolt = <1800000>;
+                regulator-max-microvolt = <1800000>;
+            };
+        };
+
+    };
+};
+
+// 2nd ethernet module on carrier board that is tied to node "ethphy1".
+&fec {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_fec>;
+    phy-mode = "rgmii-rxid";
+    phy-handle = <&ethphy1>;
+    phy-supply = <&reg_fec_phy>;
+    status = "disabled";
+};
+
+// Pin Mux
+&iomuxc {
+
+    pinctrl_pwm1: pwm1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT                0x116
+        >;
+    };
+
+    pinctrl_pwm2: pwm2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO11__PWM2_OUT                   0x116
+        >;
+    };
+
+    pinctrl_pwm3: pwm3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_TX__PWM3_OUT                     0x116
+        >;
+    };
+
+    pinctrl_adapter_exp: gpioPEIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_RXD0__GPIO4_IO23                  0x12
+        >;
+    };
+
+    pinctrl_i2c3: i2c3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__I2C3_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C3_SDA__I2C3_SDA                     0x400001c2
+        >;
+    };
+
+    pinctrl_i2c3_gpio: i2c3gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C3_SCL__GPIO5_IO18                   0x1c2
+            MX8MP_IOMUXC_I2C3_SDA__GPIO5_IO19                   0x1c2
+        >;
+    };
+
+    pinctrl_i2c4: i2c4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__I2C4_SCL                     0x400001c2
+            MX8MP_IOMUXC_I2C4_SDA__I2C4_SDA                     0x400001c2
+        >;
+    };
+
+    pinctrl_i2c4_gpio: i2c4gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C4_SCL__GPIO5_IO20                   0x1c2
+            MX8MP_IOMUXC_I2C4_SDA__GPIO5_IO21                   0x1c2
+        >;
+    };
+
+    pinctrl_i2c5: i2c5grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_HDMI_DDC_SCL__I2C5_SCL                 0x400001c2
+            MX8MP_IOMUXC_HDMI_DDC_SDA__I2C5_SDA                 0x400001c2
+        >;
+    };
+
+    pinctrl_i2c5_gpio: i2c5gpiogrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_HDMI_DDC_SCL__GPIO3_IO26               0x1c2
+            MX8MP_IOMUXC_HDMI_DDC_SDA__GPIO3_IO27               0x1c2
+        >;
+    };
+
+    pinctrl_uart1: uart1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART1_RXD__UART1_DCE_RX                0x40
+            MX8MP_IOMUXC_UART1_TXD__UART1_DCE_TX                0x40
+        >;
+    };
+
+    pinctrl_uart2: uart2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART2_RXD__UART2_DCE_RX                0x40
+            MX8MP_IOMUXC_UART2_TXD__UART2_DCE_TX                0x40
+        >;
+    };
+
+    pinctrl_uart4: uart4grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40
+            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40
+        >;
+    };
+
+    pinctrl_reg_usdhc2_vqmmc: usdhc2-vqmmcreggrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0
+        >;
+    };
+
+    pinctrl_usdhc2_gpio: usdhc2grp-gpio {
+        fsl,pins = <
+            MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4
+        >;
+    };
+
+    pinctrl_usdhc2: usdhc2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x190
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d0
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d0
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d0
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d0
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d0
+        >;
+    };
+
+    pinctrl_usdhc2_100mhz: usdhc2grp-100mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x194
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d4
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d4
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d4
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d4
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d4
+        >;
+    };
+
+    pinctrl_usdhc2_200mhz: usdhc2grp-200mhz {
+        fsl,pins = <
+            MX8MP_IOMUXC_SD2_CLK__USDHC2_CLK                    0x196
+            MX8MP_IOMUXC_SD2_CMD__USDHC2_CMD                    0x1d6
+            MX8MP_IOMUXC_SD2_DATA0__USDHC2_DATA0                0x1d6
+            MX8MP_IOMUXC_SD2_DATA1__USDHC2_DATA1                0x1d6
+            MX8MP_IOMUXC_SD2_DATA2__USDHC2_DATA2                0x1d6
+            MX8MP_IOMUXC_SD2_DATA3__USDHC2_DATA3                0x1d6
+        >;
+    };
+
+    pinctrl_ecspi2: ecspi2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
+            MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
+            MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
+            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12
+        >;
+    };
+
+    pinctrl_fec: fecgrp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI1_RXD4__ENET1_RGMII_RD0             0x90
+            MX8MP_IOMUXC_SAI1_RXD5__ENET1_RGMII_RD1             0x90
+            MX8MP_IOMUXC_SAI1_RXD6__ENET1_RGMII_RD2             0x90
+            MX8MP_IOMUXC_SAI1_RXD7__ENET1_RGMII_RD3             0x90
+            MX8MP_IOMUXC_SAI1_TXC__ENET1_RGMII_RXC              0x90
+            MX8MP_IOMUXC_SAI1_TXFS__ENET1_RGMII_RX_CTL          0x90
+            MX8MP_IOMUXC_SAI1_TXD0__ENET1_RGMII_TD0             0x16
+            MX8MP_IOMUXC_SAI1_TXD1__ENET1_RGMII_TD1             0x16
+            MX8MP_IOMUXC_SAI1_TXD2__ENET1_RGMII_TD2             0x16
+            MX8MP_IOMUXC_SAI1_TXD3__ENET1_RGMII_TD3             0x16
+            MX8MP_IOMUXC_SAI1_TXD4__ENET1_RGMII_TX_CTL          0x16
+            MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x16
+        >;
+    };
+
+    pinctrl_flexcan2: flexcan2grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_UART3_RXD__CAN2_TX                     0x154
+            MX8MP_IOMUXC_UART3_TXD__CAN2_RX                     0x154
+        >;
+    };
+
+    pinctrl_rtcIrq: rtcIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI2_RXC__GPIO4_IO22                   0x1c0
+        >;
+    };
+};
