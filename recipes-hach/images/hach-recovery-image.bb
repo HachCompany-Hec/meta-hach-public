@@ -27,6 +27,9 @@ EXTRA_USERS_PARAMS = "\
 # Finally, inherit var-recovery to generate the actual SD image
 inherit var-recovery
 
+# Ensure we have the non-busybox version of tar, since install_yocto.sh depends on it.
+IMAGE_INSTALL:append = " tar"
+
 # The version string appenended to the image name, just before the .wic.zst extension. By default it's a timestamp,
 # instead use the local.conf supplied version and build number so things are more clear.
 IMAGE_VERSION_SUFFIX = "-${IMAGE_VERSION}.${IMAGE_BUILD_NUMBER}"
