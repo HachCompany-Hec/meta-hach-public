@@ -48,7 +48,7 @@
         gpio = <&gpio2 12 GPIO_ACTIVE_HIGH>;
         gpios-states = <1>;
         states = <3300000 0
-              1800000 1>;
+                  1800000 1>;
     };
 
 };
@@ -80,9 +80,18 @@
     sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;
     status = "okay";
 
-    adapter_eeprom: at24c04c@50 {
+    adapter_eeprom: at24c04c@52 {
         compatible = "atmel,24c04";
         reg = <0x52>;
+        label = "ABrd: Serial EEPROM 4Kbits (512 x 8)";
+        pagesize = <16>;
+
+        // NOTE: We can't use it for Revision 3 since WP line is active high signal and it is pulled high to VCC intern
+        //       EEPROM is by-default in WP mode. 
+        //       It can be made permanently to write enabled either by setting HOG Pin in adapter board's node or take
+        //       ownership in BL.
+        // wp-gpios = <&adapter_exp 11 GPIO_ACTIVE_HIGH>;
+
         status = "okay";
     };
 
@@ -114,9 +123,6 @@
         #interrupt-cells = <2>;
         reset-gpios = <&gpio4 21 GPIO_ACTIVE_LOW>;
 
-        // Note: Adapter board revision 2 mistakenly routes the port expander reset back to itself. For now, depend
-        // on reset being pulled up by hardware.
-        //reset-gpios = <&gpio1 8 GPIO_ACTIVE_LOW>;
         gpio-line-names = "GPIO_P00",
                           "GPIO_P01",
                           "GPIO_P02",
@@ -144,6 +150,15 @@
             gpios = <10 GPIO_ACTIVE_LOW>;
             output-low;
             line-name = "TPM_RST";
+        };
+
+        // NOTE: WP line is active high signal and it is pulled high to VCC with Rev 3 ABrd. hence EEPROM is in WP Mode
+        //       by-default. For timebeing use this hog pin setting with default outout as LOW to enable write mode.
+        eeprom-wp-hog {
+            gpio-hog;
+            gpios = <11 GPIO_ACTIVE_HIGH>;
+            output-low;
+            line-name = "FLASH_WP";
         };
     };
 };
@@ -234,7 +249,7 @@
 // SPI
 &ecspi2 {
     pinctrl-names = "default";
-    fsl,spi-num-chipselects = <2>;
+    fsl,spi-num-chipselects = <1>;
     pinctrl-0 = <&pinctrl_ecspi2>;
     cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>;
     status = "okay";
@@ -348,7 +363,7 @@
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4
-            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x10
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x10    // SD_RST, Used as "reg_usdhc2_vmmc" control.
             MX8MP_IOMUXC_SD2_CD_B__GPIO2_IO12                   0xc0
         >;
     };
@@ -391,7 +406,6 @@
             MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
             MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
-            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12
         >;
     };
 

@@ -1,5 +1,5 @@
 //--------------------------------------------------------------------------------------------------------------------//
-// r2101 (hach_device) - Rev 2
+// r2101 (hach_device) - Rev 3
 //
 // R2101 device tree
 //
@@ -13,7 +13,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "hec_rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
     model = "HACH UV1000 Sensor";
@@ -99,6 +99,7 @@
     // Adapter Board peripheral devices list.
     //
     // Device 1 (0x51) - RTC, With Alarm IRQ & Wakeup Source
+    // Device 2 (0x52) - EEPROM, AT24C04
     // Device 2 (0x74) - GPIO expander, With IRQ & Wakeup Source
     //                   NOTE: TPM RST tied to Pin_10 & Pin_00 used as reset line to Main board GPIO expander (0x75)
     //
@@ -106,93 +107,100 @@
     //
     // r2101 - Devices
     //
-    // Device 1 (0x44) - Sensirion SHT4X Temperature & Humidity Sensor
-    // Device 2 (0x4A) - TI ADC ADS1115, 4 Channel ADC
-    // Device 3 (0x54) - Atmel 24C04 EEPROM
-    // Device 3 (0x75) - GPIO port expander NXP PCAL9539APW
+    // Device 1 (0x18) - 3 Axis Accelerometer AIS2DW12 (User Space Driver only, No Kernel driver support)
+    // Device 2 (0x44) - Sensirion SHT4X Temperature & Humidity Sensor
+    // Device 3 (0x4A) - TI ADC ADS1115, 4 Channel ADC
+    // Device 4 (0x54) - Atmel 24C04 EEPROM
+    // Device 5 (0x75) - GPIO port expander NXP PCAL9539APW
     //                   NOTE: Use the PCAL6416 driver link since it is programmatically identical with latching, 
     //                         interrupts and reset. Voltages, addressing and packaging differ.
 
-    mainBrdPortExp: gpio@75 {
+    mBrdPortExp: gpio@75 {
         compatible = "nxp,pcal6416";
         reg = <0x75>;
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_mainBrdPortExp_Irq>;
+        pinctrl-0 = <&pinctrl_mBrdPortExp_Irq>;
         gpio-controller;
         #gpio-cells = <2>;
 
         interrupt-parent = <&gpio4>;
         interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
         interrupt-controller;
-        #address-cells = <0>;
         #interrupt-cells = <2>;
 
+        // to stop warning during kernel probing at boot.
+        #address-cells = <0>;
+
         // GPIO_PO0 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+        reset-gpios = <&adapter_exp 0 GPIO_ACTIVE_LOW>;
 
         wakeup-source;
-        gpio-line-names = "BRD_ID0",
-                          "BRD_ID1",
-                          "BRD_ID2",
-                          "BRD_ID3",
-                          "SPCTR_AUX0",
-                          "SPI_CS3",                    // Active Low line
-                          "ADC_TEMP_RDY",               // NOTE: Using it as IRQ for MB ADC is not working, RC: TBD...
-                          "PHOTO_PRESCALE_ADC_RDY",
-                          "SOM_SPCTR_TRIG",
-                          "PHOTO_LED",
-                          "WIPER1_EN",                  // Active Low line
-                          "WIPER_FWD",                  // Active Low line
-                          "SHUTTER_EN",                 // Active Low line
-                          "SHUTTER_DIR",
-                          "TP198",
-                          "LED_COMMON";
+        gpio-line-names = "MBPE_BRD_ID0",                   // Line 00
+                          "MBPE_BRD_ID1",                   // Line 01
+                          "MBPE_BRD_ID2",                   // Line 02
+                          "MBPE_BRD_ID3",                   // Line 03
+                          "MBPE_SPCTR_AUX0",                // Line 04
+                          "MBPE_SPI_CS3_BAR",               // Line 05
+                          "MBPE_ADC_TEMP_RDY",              // Line 06
+                          "MBPE_PHOTO_PRESCALE_ADC_RDY",    // Line 07
+                          "MBPE_SOM_SPCTR_TRIG",            // Line 08
+                          "MBPE_PHOTO_LED",                 // Line 09
+                          "MBPE_WIPER1_EN_BAR",             // Line 10
+                          "MBPE_WIPER_FWD_BAR",             // Line 11
+                          "MBPE_SPARE_BD_IO",               // Line 12
+                          "MBPE_SHUTTER_DIR",               // Line 13
+                          "MBPE_TP93",                      // Line 14
+                          "MBPE_TP110";                     // Line 15
 
         status = "okay";
     };
 
-    mainBrdTempHumidity: sht4xi@44 {
+    mBrdTempHumidity: sht4xi@44 {
         compatible = "sensirion,sht4x", "sht4x";
         reg = <0x44>;
         status = "okay";
     };
 
-    mainBrdAdc: ads1115@4a {
+    mBrdAdc: ads1115@4a {
         compatible = "ti,ads1115";
         reg = <0x4a>;
-        //interrupt-parent = <&mainBrdPortExp>;
+
+        // NOTE: Don't use IRQ for this device as kernel probing takes undeterministic time at boot and it affets the
+        //       IIO entries since there're multiple ADS1115 across the system.
+        //interrupt-parent = <&mBrdPortExp>;
         //interrupts = <6 IRQ_TYPE_EDGE_FALLING>;
+
         status = "okay";
     };
 
-    mainBrdEeprom: at24c04c@54 {
+    mBrdEeprom: at24c04c@54 {
         compatible = "atmel,24c04";
         reg = <0x54>;
-        label = "Serial EEPROM 4‑Kbit (512 x 8)";
+        label = "MBrd: Serial EEPROM 4Kbits (512 x 8)";
         pagesize = <16>;
-        wp-gpios = <&tca9539 1 GPIO_ACTIVE_HIGH>;
+        wp-gpios = <&adapter_exp 1 GPIO_ACTIVE_HIGH>;
         status = "okay";
     };
 };
 
 // Override names w.r.t. what NPD team use.
-&tca9539 {
-    gpio-line-names = "AB_PE_MAIN_RST",
-                      "AB_PE_EEPROM_WP",
-                      "AB_PE_SPCTR_RST",
-                      "AB_PE_SPCTR_CS0_CONFIG",
-                      "AB_PE_SPCTR_CS1_DATA",
-                      "AB_PE_SOM_TRIG_OUT",
-                      "AB_PE_PHOTO_ADC_RDY",
-                      "EXP_RST",
-                      "TPM_IRQ",
-                      "TPM_CS",
-                      "TPM_RST",
-                      "FLASH_WP",
-                      "REV_ID0",
-                      "REV_ID1",
-                      "REV_ID2",
-                      "REV_ID3";
+&adapter_exp {
+    gpio-line-names = "ABPE_MAIN_RST_BAR",      // Line 00
+                      "ABPE_EEPROM_WP",         // Line 01
+                      "ABPE_SPCTR_RST",         // Line 02
+                      "ABPE_SPCTR_CS0_CONFIG",  // Line 03
+                      "ABPE_SPCTR_CS1_DATA",    // Line 04
+                      "ABPE_SOM_TRIG_OUT",      // Line 05
+                      "ABPE_PHOTO_ADC_RDY",     // Line 06
+                      "ABPE_TP68",              // Line 07
+                      "ABPE_TPM_IRQ",           // Line 08
+                      "ABPE_TPM_CS",            // Line 09
+                      "ABPE_TPM_RST",           // Line 10
+                      "ABPE_FLASH_WP",          // Line 11
+                      "ABPE_REV_ID0",           // Line 12
+                      "ABPE_REV_ID1",           // Line 13
+                      "ABPE_REV_ID2",           // Line 14
+                      "ABPE_REV_ID3";           // Line 15
 };
 
 // I2C_C, S72/73, SOM 90/92, DB_I2C_SCL/SDA
@@ -209,7 +217,7 @@
     //                         interrupts and reset. Voltages, addressing and packaging differ.
     //
 
-    dbAdc_u12: ads1115@4a {
+    dBrdMeasAdc: ads1115@4a {
         compatible = "ti,ads1115";
         reg = <0x4a>;
         #address-cells = <1>;
@@ -259,7 +267,7 @@
         };
     };
 
-    dbAdc_u22: ads1115@4b {
+    dBrdPreScaleAdc: ads1115@4b {
         compatible = "ti,ads1115";
         reg = <0x4b>;
         #address-cells = <1>;
@@ -309,7 +317,7 @@
         };
     };
 
-    dbPortExp: gpio@74 {
+    dBrdPortExp: gpio@74 {
         compatible = "nxp,pcal6416";
         reg = <0x74>;
         pinctrl-names = "default";
@@ -320,8 +328,10 @@
         interrupt-parent = <&gpio5>;
         interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
         interrupt-controller;
-        #address-cells = <0>;
         #interrupt-cells = <2>;
+
+        // to stop warning during kernel probing at boot.
+        #address-cells = <0>;
 
         //
         // NOTE: Do not enable RESET line, There is a race condition in kernel how I2C bus 3 & 4 are being initialized.
@@ -329,25 +339,25 @@
         //       time kernel unable to probe this device and error out with "-16" code, i.e. "EBUSY"
         //
         // GPIO_PO0 line is a reset line tied with Port expander Reset line with external pullup.
-        // reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+        // reset-gpios = <&adapter_exp 0 GPIO_ACTIVE_LOW>;
 
         wakeup-source;
-        gpio-line-names = "postgain-meas_1-B-X32",
-                          "postgain-meas_1-B-X64",
-                          "postgain-meas_1-A-X4",
-                          "postgain-meas_1-A-X16",
-                          "factorygain-meas_1-poti_cs_bar",
-                          "wiper1_overcurrent-bar",
-                          "integrator-selectcap_en-meas_1",
-                          "integrator-selectcap-meas_1",
-                          "factorygain-poti_ud_bar",
-                          "factorygain-poti_inc_var",
-                          "wiper2_overcurrent-bar",
-                          "avcc_ref_gain",
-                          "avcc_ref_divisor",
-                          "TP31",
-                          "TP11",
-                          "integrator-reset_en-meas_1";
+        gpio-line-names = "DBPE_POSTGAIN-MEAS_1-B-X32",             // Line 00
+                          "DBPE_POSTGAIN-MEAS_1-B-X64",             // Line 01
+                          "DBPE_POSTGAIN-MEAS_1-A-X4",              // Line 02
+                          "DBPE_POSTGAIN-MEAS_1-A-X16",             // Line 03
+                          "DBPE_FACTORYGAIN-MEAS_1-POTI_CS_BAR",    // Line 04
+                          "DBPE_WIPER_OVERCURRENT_BAR",             // Line 05
+                          "DBPE_INTEGRATOR-SELECTCAP_EN-MEAS_1",    // Line 06
+                          "DBPE_INTEGRATOR-SELECTCAP-MEAS_1",       // Line 07
+                          "DBPE_FACTORYGAIN-POTI_UD_BAR",           // Line 08
+                          "DBPE_FACTORYGAIN-POTI_INC_BAR",          // Line 09
+                          "DBPE_TP11",                              // Line 10
+                          "DBPE_AVCC_REF_GAIN",                     // Line 11
+                          "DBPE_AVCC_REF_DIVISOR",                  // Line 12
+                          "DBPE_W_HOME_EN",                         // Line 13
+                          "DBPE_S_HOME_EN",                         // Line 14
+                          "DBPE_INTEGRATOR-RESET_EN-MEAS_1";        // Line 15
 
         status = "okay";
     };
@@ -360,20 +370,20 @@
     //
     // r2101 - Devices
     //
-    // Device 1 (0x41) - GPIO port expander NXP PCA9536
-    // Device 2 (0x48) - TI ADC ADS1015, 4 Channel ADC
-    // Device 3 (0x2E) - Digital Potentiometer (User Space Driver only)
+    // Device 1 (0x2E) - ISL90727 10KOhm Digital Potentiometer (User Space Driver only, No Kernel Driver Support).
+    // Device 2 (0x41) - GPIO port expander NXP PCA9536
+    // Device 3 (0x48) - TI ADC ADS1015, 4 Channel ADC
     //
 
-    interfaceBrdPortExp: gpio@41 {
+    iBrdPortExp: gpio@41 {
         compatible = "nxp,pca9536";
         reg = <0x41>;
         gpio-controller;
         #gpio-cells = <2>;
-        gpio-line-names = "HEATER_ENABLE",
-                          "TP5",
-                          "ADC_ALERT_RDY",
-                          "LAMP_12V_ENA";   // Active low output enable pin.
+        gpio-line-names = "IBPE_HEATER_ENABLE",     // Line 00
+                          "IBPE_TP5",               // Line 01
+                          "IBPE_ADC_ALERT_RDY",     // Line 02
+                          "IBPE_LAMP_12V_ENA_BAR";  // Line 03
         status = "okay";
     };
 
@@ -390,7 +400,6 @@
     // Adapter Board
     // -------------
     //  - Infineon TPM       @ CS_0
-    //  - Serial NOR flash   @ CS_1
 
     // r2101 devices
     // -------------
@@ -398,67 +407,76 @@
     //  - Spectrometer CS1                   @ CS_3 (AB Port Expander - GPIO_P04)
     //  - PD Digital Potentiometer SPI_CS3*  @ CS_4 (MB Port Expander - Pin_05)
 
-    fsl,spi-num-chipselects = <5>;
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,           // AB - TPM_CS
-                <&gpio4 21 GPIO_ACTIVE_LOW>,            // AB - Flash memory device.
-                <&tca9539 3 GPIO_ACTIVE_LOW>,           // MB - Spectrometer CS_0
-                <&tca9539 4 GPIO_ACTIVE_LOW>,           // MB - Spectrometer CS_1
-                <&mainBrdPortExp 5 GPIO_ACTIVE_LOW>;    // PD - Digital Potentiometer, SPI_CS3*
+    fsl,spi-num-chipselects = <4>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,   // ABrd - TPM_CS
+                <&adapter_exp 3 GPIO_ACTIVE_LOW>,   // MBrd - Spectrometer CS_0
+                <&adapter_exp 4 GPIO_ACTIVE_LOW>,   // MBrd - Spectrometer CS_1
+                <&mBrdPortExp 5 GPIO_ACTIVE_LOW>;   // DBrd - Digital Potentiometer, SPI_CS3*
+
     status = "okay";
 
-    SPCTR_CS0: spidev@2 {
+    SPCTR_CS0: spidev@1 {
+        compatible = "var,spidev";
+        reg = <1>;
+        spi-max-frequency = <20000000>;
+        status = "okay";
+    };
+
+    SPCTR_CS1:spidev@2 {
         compatible = "var,spidev";
         reg = <2>;
         spi-max-frequency = <20000000>;
         status = "okay";
     };
 
-    SPCTR_CS1:spidev@3 {
-        compatible = "var,spidev";
+    // Photo-diode board - SPI CS line.
+    PD_DPOT_CS: digitalPot@3 {
+        compatible = "ad5204", "adi,ad5204", "ad,ad5204";
         reg = <3>;
         spi-max-frequency = <20000000>;
         status = "okay";
     };
-
-    // Photo-diode board - SPI CS line.
-    PD_DPOT_CS: digitalPot@4 {
-        compatible = "ad5204", "adi,ad5204", "ad,ad5204";
-        reg = <4>;
-        spi-max-frequency = <20000000>;
-        status = "okay";
-    };
 };
 
-// USB_A (USB Port - 1), D+/- Pins 116, 114, Not Used.
+// USB_A (USB Port - 1), D+/- Pins 116, 114,S88/89, USB-C Connector & Wired as USB-2.X Device.
 &usb3_phy0 {
-    status = "disabled";
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+    status = "okay";
 };
 &usb3_0 {
-    status = "disabled";
+    status = "okay";
 };
 &usb_dwc3_0 {
-    status = "disabled";
+    dr_mode = "peripheral";
+    hnp-disable;
+    srp-disable;
+    adp-disable;
+    usb-role-switch;
+    role-switch-default-mode = "none";
+    snps,dis-u1-entry-quirk;
+    snps,dis-u2-entry-quirk;
+    status = "okay";
 };
 
-// USB_B (USB Port - 2), D+/- Pins 110, 108, HOST mode only.
+// USB_B (USB Port - 2), D+/- Pins 110, 108, S83/84, Not used.
 &usb3_phy1 {
-    fsl,phy-tx-preemp-amp-tune = <3>;
-    fsl,phy-tx-vref-tune = <0xb>;
-    status = "okay";
+    status = "disabled";
 };
 &usb3_1 {
-    status = "okay";
+    status = "disabled";
 };
 &usb_dwc3_1 {
-    disable-over-current;
-    dr_mode = "host";
-    status = "okay";
+    status = "disabled";
 };
 
-// PWM_A, P14, SOM_17, WIPER_PWM*
-// NOTE:: Using it as Software PWM using GPIO toggle due to hardware issue on r2101 Hardware One.
+// PWM_A, P14, SOM_17, WIPER_PWM, As Active High signal.
 &pwm1 {
-    status = "disabled";
+    status = "okay";
 };
 
 // PWM_C, P56, SOM_69, TP66
@@ -478,30 +496,30 @@
 
     pinctrl_hog: hoggrp {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26          0x12    // SOM_026, AB_S020_GPIO_04, SPCTR_DRDY as Input Line
+            MX8MP_IOMUXC_SAI2_TXD0__GPIO4_IO26          0x12    // SOM_026, AB_S020_GPIO_04, SPCTR_DRDY
 
-            MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27          0x12    // SOM_048, AB_S038_GPIO_07, WIPER1_ENCODER_A
-            MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05         0x12    // SOM_072, AB_S057_GPIO_09, WIPER1_ENCODER_B
+            MX8MP_IOMUXC_SAI2_MCLK__GPIO4_IO27          0x152   // SOM_048, AB_S038_GPIO_07, WIPER1_ENCODER_A, Weak PU Enabled
+            MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05         0x152   // SOM_072, AB_S057_GPIO_09, WIPER1_ENCODER_B, Weak PU Enabled
 
-            MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08         0x12    // SOM_077, AB_P060_GPIO_12, WIPER2_ENCODER_A
-            MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06        0x12    // SOM_084, AB_S067_GPIO_10, WIPER2_ENCODER_B
+            MX8MP_IOMUXC_GPIO1_IO08__GPIO1_IO08         0x152   // SOM_077, AB_P060_GPIO_12, WIPER2_ENCODER_A, Weak PU Enabled
+            MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06        0x152   // SOM_084, AB_S067_GPIO_10, WIPER2_ENCODER_B, Weak PU Enabled
 
-            MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17           0x12    // SOM_191, AB_P140_GPIO_16, HEC_NATIVE_GPIO_SPARE0
-            MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16           0x12    // SOM_193, AB_P141_GPIO_17, HEC_NATIVE_GPIO_SPARE1
+            MX8MP_IOMUXC_I2C2_SDA__GPIO5_IO17           0x12    // SOM_191, AB_P140_GPIO_16, HEC_NATIVE_GPIO_SPARE
+            MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16           0x12    // SOM_193, AB_P141_GPIO_17, ACCEL_INT
 
             MX8MP_IOMUXC_GPIO1_IO06__GPIO1_IO06         0x12    // SOM_086, AB_S068_GPIO_11, WIPER1_HOME*
             MX8MP_IOMUXC_I2C1_SDA__GPIO5_IO15           0x12    // SOM_187, AB_P138_GPIO_14, WIPER2_HOME*
 
-            MX8MP_IOMUXC_SPDIF_EXT_CLK__GPIO5_IO05      0x12    // SOM_017, AB_P014_PWM_A,   WIPER_PWM* as GPIO
+            // MX8MP_IOMUXC_SPDIF_EXT_CLK__GPIO5_IO05   0x12    // SOM_017, AB_P014_PWM_A,   WIPER_PWM* as GPIO
 
             MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14           0x12    // SOM_189, AB_P139_GPIO_15, SHUTTER_HOME*
-            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03           0x12    // SOM_068, AB_S055_PWM_B,   SHUTTER_STEP_PWM as GPIO
+            MX8MP_IOMUXC_SPDIF_TX__GPIO5_IO03           0x12    // SOM_068, AB_S055_PWM_B,   SHUTTER_PWM_EN as GPIO
 
             MX8MP_IOMUXC_GPIO1_IO11__GPIO1_IO11         0x12    // SOM_069, AB_P056_PWM_C,   TP66 as GPIO
         >;
     };
 
-    pinctrl_mainBrdPortExp_Irq: mainBrdPortExpIrq {
+    pinctrl_mBrdPortExp_Irq: mBrdPortExpIrq {
         fsl,pins = <
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25           0x12    // SOM_025, AB_P020_GPIO_03, MAIN_IOEXP_INT*
         >;
@@ -518,7 +536,148 @@
             // Bit_8      - PE_1_PULL_ENABLE
             // Bit_[7..4] - HYS_0_CMOS, PUE_1_WEAK_PULL_UP, ODE_0_OPEN_DRAIN_DISABLE, FSEL_1_FAST_SLEW_RATE
             // Bit_[3..0] - Reserved, DSE_X6 (1 1), Reserved
-            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT        0x156   // SOM_017, AB_P014_PWM_A, WIPER_PWM*
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT        0x116   // SOM_017, AB_P014_PWM_A, WIPER_PWM* (Default HEC, Weak PD enabled)
+            // MX8MP_IOMUXC_SPDIF_EXT_CLK__PWM1_OUT        0x16   // SOM_017, AB_P014_PWM_A, WIPER_PWM* (No Pull Up/Down Enabled)
         >;
     };
+};
+
+&gpio1 {
+    gpio-line-names = "unused",                 // Line 00
+                      "unused",                 // Line 01
+                      "unused",                 // Line 02
+                      "unused",                 // Line 03
+                      "unused",                 // Line 04
+                      "WIPER1_ENCODER_B",       // Line 05,
+                      "WIPER1_HOME_BAR",        // Line 06
+                      "unused",                 // Line 07
+                      "WIPER2_ENCODER_A",       // Line 08
+                      "unused",                 // Line 09
+                      "PhyReset",               // Line 10
+                      "PWM_C_AS_GPIO_TP66",     // Line 11
+                      "unused",                 // Line 12
+                      "unused",                 // Line 13
+                      "cd",                     // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "unused",                 // Line 20
+                      "unused",                 // Line 21
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "unused",                 // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+&gpio3 {
+    gpio-line-names = "unused",                 // Line 00
+                      "unused",                 // Line 01
+                      "unused",                 // Line 02
+                      "unused",                 // Line 03
+                      "unused",                 // Line 04
+                      "unused",                 // Line 05
+                      "WIPER2_ENCODER_B",       // Line 06
+                      "unused",                 // Line 07
+                      "unused",                 // Line 08
+                      "unused",                 // Line 09
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "unused",                 // Line 13
+                      "unused",                 // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "unused",                 // Line 20
+                      "unused",                 // Line 21
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "I2C5_SCL",               // Line 26
+                      "I2C5_SDA",               // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+&gpio4 {
+    gpio-line-names = "unused",                 // Line 00
+                      "unused",                 // Line 01
+                      "unused",                 // Line 02
+                      "unused",                 // Line 03
+                      "unused",                 // Line 04
+                      "unused",                 // Line 05
+                      "unused",                 // Line 06
+                      "unused",                 // Line 07
+                      "unused",                 // Line 08
+                      "unused",                 // Line 09
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "unused",                 // Line 13
+                      "unused",                 // Line 14
+                      "unused",                 // Line 15
+                      "unused",                 // Line 16
+                      "unused",                 // Line 17
+                      "unused",                 // Line 18
+                      "unused",                 // Line 19
+                      "unused",                 // Line 20
+                      "EXP_RST",                // Line 21
+                      "RTC_INT",                // Line 22
+                      "EXP_INT",                // Line 23
+                      "SD_RST",                 // Line 24
+                      "MAIN_IOEXP_INT_BAR",     // Line 25
+                      "SPCTR_DRDY",             // Line 26
+                      "WIPER1_ENCODER_A",       // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
+};
+
+&gpio5 {
+    gpio-line-names = "unused",                 // Line 00
+                      "unused",                 // Line 01
+                      "unused",                 // Line 02
+                      "SHUTTER_PWM_EN",         // Line 03
+                      "unused",                 // Line 04
+                      "WIPER_PWM",              // Line 05
+                      "unused",                 // Line 06
+                      "unused",                 // Line 07
+                      "unused",                 // Line 08
+                      "unused",                 // Line 09
+                      "unused",                 // Line 10
+                      "unused",                 // Line 11
+                      "unused",                 // Line 12
+                      "DB_GPIO_EXP_INT_BAR",    // Line 13
+                      "SHUTTER_HOME_BAR",       // Line 14
+                      "WIPER2_HOME_BAR",        // Line 15
+                      "ACCEL_INT",              // Line 16
+                      "HEC_NATIVE_GPIO_SPARE",  // Line 17
+                      "I2C3_SCL",               // Line 18
+                      "I2C3_SSA",               // Line 19
+                      "I2C4_SCL",               // Line 20
+                      "I2C4_SDA",               // Line 21
+                      "unused",                 // Line 22
+                      "unused",                 // Line 23
+                      "unused",                 // Line 24
+                      "unused",                 // Line 25
+                      "unused",                 // Line 26
+                      "unused",                 // Line 27
+                      "unused",                 // Line 28
+                      "unused",                 // Line 29
+                      "unused",                 // Line 30
+                      "unused";                 // Line 31
 };
