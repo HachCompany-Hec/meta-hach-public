@@ -101,10 +101,11 @@
         gpio-controller;
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_tca9539>;
-        interrupt-controller;
         interrupt-parent = <&gpio4>;
         interrupts = <23 IRQ_TYPE_EDGE_FALLING>;
         #gpio-cells = <2>;
+        interrupt-controller;
+        #interrupt-cells = <2>;
 
         // Note: Adapter board revision 2 mistakenly routes the port expander reset back to itself. For now, depend
         // on reset being pulled up by hardware.

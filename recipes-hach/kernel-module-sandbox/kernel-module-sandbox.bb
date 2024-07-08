@@ -13,5 +13,9 @@ SRC_URI = " \
 
 S = "${WORKDIR}"
 
-RPROVIDES_${PN} += "kernel-module-sandbox"
+# Instruct the 'insane' class (which does sanity checking) not to check for stripped binaries in debug builds. This
+# kernel module should always be stripped, because that will remove the signature and should prevent it from being
+# loaded. This is a kind of "canary" - if this kernel module can be loaded then our security configuration is broken
+# (it shouldn't be possible to load arbitrary kernel modules).
+INSANE_SKIP:${PN} += "already-stripped"
 
