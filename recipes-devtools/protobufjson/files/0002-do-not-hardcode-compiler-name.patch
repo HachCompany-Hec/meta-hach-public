@@ -1,0 +1,16 @@
+diff --git a/Makefile b/Makefile
+index 6efb5d8..9dc67e6 100644
+--- a/Makefile
++++ b/Makefile
+@@ -13,7 +13,7 @@ JsonToProto: ProtoToJson
+ 	ln -f "$<" "$@"
+ 
+ ProtoToJson: ProtobufJson.cc
+-	g++ -std=c++17 -g -o "$@" ProtobufJson.cc $(CXXFLAGS) $(LDFLAGS) $(LDLIBS)
++	$(CXX) -std=c++17 -g -o "$@" ProtobufJson.cc $(CXXFLAGS) $(LDFLAGS) $(LDLIBS)
+ 
+ lib/.compile:
+ 	rm -rf lib
+-- 
+2.34.1
+
