@@ -2,7 +2,7 @@ DESCRIPTION = "Tool for converting JSON to Google Protocol Buffer binary and vic
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=ed4d61e1545ca34d30c2b7ce47e4bd87"
 
-SRC_URI = "git://github.com/hq6/ProtobufJson.git;branch=master;protocol=https \
+SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=master;protocol=https \
            file://0001-use-system-protobuf.patch \
            file://0002-do-not-hardcode-compiler-name.patch \
            "
