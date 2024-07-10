@@ -47,6 +47,8 @@ IMAGE_INSTALL += " \
     sqlite3 \
     \
     mtd-utils \
+    \
+    curl \
 "
 
 # build debugfs archive (not part of rootfs or final image)
