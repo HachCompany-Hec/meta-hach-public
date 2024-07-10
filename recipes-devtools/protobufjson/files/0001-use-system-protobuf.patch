@@ -1,0 +1,30 @@
+diff --git a/Makefile b/Makefile
+index 2c1aaed..6efb5d8 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,10 +1,10 @@
+ UNAME_S := $(shell uname -s)
+ 
+-CXXFLAGS ?= -Ilib/protobuf-3.21.2/dist/include
+-LDLIBS ?= lib/protobuf-3.21.2/dist/lib/libprotobuf.a
++#CXXFLAGS ?= -Ilib/protobuf-3.21.2/dist/include
++#LDLIBS ?= lib/protobuf-3.21.2/dist/lib/libprotobuf.a
+ 
+ ifeq ($(UNAME_S),Linux)
+-	LDLIBS += -lstdc++fs -pthread
++	LDLIBS += -lstdc++fs -pthread -lprotobuf
+ endif
+ 
+ all: ProtoToJson JsonToProto
+@@ -12,7 +12,7 @@ all: ProtoToJson JsonToProto
+ JsonToProto: ProtoToJson
+ 	ln -f "$<" "$@"
+ 
+-ProtoToJson: ProtobufJson.cc  lib/.compile
++ProtoToJson: ProtobufJson.cc
+ 	g++ -std=c++17 -g -o "$@" ProtobufJson.cc $(CXXFLAGS) $(LDFLAGS) $(LDLIBS)
+ 
+ lib/.compile:
+-- 
+2.34.1
+
