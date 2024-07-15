@@ -42,3 +42,11 @@ IMAGE_INSTALL += " \
     \
     vim \
 "
+
+# add extra debugging support to qemu debug images
+INHIBIT_PACKAGE_DEBUG_SPLIT:qemuall = "1"
+INHIBIT_PACKAGE_STRIP:qemuall = "1"
+EXTRA_IMAGE_FEATURES:qemuall:append = " dbg-pkgs src-pkgs"
+
+# build packages with debugging info and appropriate optimizations
+DEBUG_BUILD = "1"

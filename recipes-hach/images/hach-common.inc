@@ -49,9 +49,9 @@ IMAGE_INSTALL += " \
     mtd-utils \
 "
 
-# include debugging symbols in rootfs for qemu builds
-IMAGE_GEN_DEBUGFS:qemuall = "1"
-EXTRA_IMAGE_FEATURES:qemuall += "dbg-pkgs" 
+# build debugfs archive (not part of rootfs or final image)
+IMAGE_GEN_DEBUGFS = "1"
+IMAGE_FSTYPES_DEBUGFS = "tar.bz2"
 
 #
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
