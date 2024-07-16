@@ -346,10 +346,10 @@
                           "DBPE_POSTGAIN-MEAS_1-B-X64",             // Line 01
                           "DBPE_POSTGAIN-MEAS_1-A-X4",              // Line 02
                           "DBPE_POSTGAIN-MEAS_1-A-X16",             // Line 03
-                          "DBPE_FACTORYGAIN-MEAS_1-POTI_CS_BAR",    // Line 04
+                          "DBPE_FACTGAIN-MEAS1-POTI_CS_BAR",        // Line 04
                           "DBPE_WIPER_OVERCURRENT_BAR",             // Line 05
-                          "DBPE_INTEGRATOR-SELECTCAP_EN-MEAS_1",    // Line 06
-                          "DBPE_INTEGRATOR-SELECTCAP-MEAS_1",       // Line 07
+                          "DBPE_INTGTR-SELECTCAP_EN-MEAS_1",        // Line 06
+                          "DBPE_INTGTR-SELECTCAP-MEAS_1",           // Line 07
                           "DBPE_FACTORYGAIN-POTI_UD_BAR",           // Line 08
                           "DBPE_FACTORYGAIN-POTI_INC_BAR",          // Line 09
                           "DBPE_TP11",                              // Line 10
