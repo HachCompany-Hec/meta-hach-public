@@ -66,6 +66,7 @@ R2102_PKGS:append = " \
     swupdate-progress \
     swupdate-client \
     umtp \
+    libgpiod-tools \
 "
 
 # Add depends lists, if any.
