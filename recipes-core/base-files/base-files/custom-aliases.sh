@@ -15,3 +15,9 @@ alias l='ls $LS_OPTIONS -lA'
 alias rm='rm -i'
 alias cp='cp -i'
 alias mv='mv -i'
+
+#
+# Aliases for development
+#
+alias inspect='ssh -L 0.0.0.0:9223:localhost:9222 localhost -N'
+
