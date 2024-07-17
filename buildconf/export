@@ -154,7 +154,12 @@ main(){
         WDIR="/opt/hachdev/buildsystem/hec/var-imx8mp"
     fi
 
-    BUILDDIR="${WDIR}/build"
+    # Use different directories for target build vs QEMU to keep build trees isolated. 
+    BUILDDIR="${WDIR}/build-target"
+    if [[ "$QEMU_BUILD" == "true" ]]; then
+        BUILDDIR="${WDIR}/build-host"
+    fi
+
     FIRST_TIME=0
     cd ${WDIR}/sources/poky
     if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
