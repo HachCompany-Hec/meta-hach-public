@@ -12,6 +12,7 @@ R2101_PKGS:append:r2101-sw = "\
     ldd \
     \
     iperf3 \
+    ethtool \
     \
     libgpiod-tools \
     i2c-tools \
