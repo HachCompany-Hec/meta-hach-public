@@ -111,7 +111,7 @@
     };
 
     adapter_exp: gpio@74 {
-        compatible = "nxp,pcal9535"; // Note - the actual part is a tcal9539, but this one is compatible.
+        compatible = "nxp,pcal6416"; // Note - the actual part is a tcal9539, but this one is compatible.
         reg = <0x74>;
         gpio-controller;
         pinctrl-names = "default";
