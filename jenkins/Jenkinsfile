@@ -63,6 +63,7 @@ pipeline {
 }
 
 def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl) {
+    if (params["BUILD_${machine.toUpperCase()}"]) {
         def blogicBranchExists = checkBranchExists(downstreamScmUrl, env.BRANCH_NAME)
         def manifestBranchExists = checkBranchExists(env.MANIFEST_SCM_URL, env.BRANCH_NAME)
         def branchName = env.BRANCH_NAME
@@ -76,12 +77,16 @@ def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl) {
     }
 }
 
-def checkBranchExists(repoUrl, branchName) {
+def checkBranchExists(String repoUrl, String branchName) {
     try {
-        def gitCommand = "git ls-remote --exit-code --heads ${repoUrl} ${branchName}"
-        def process = sh(script: gitCommand, returnStatus: true)
-        return process == 0
-    } catch (Exception e) {
+        // Run git command inside a shell to determine if the branch exists on the given repo. Oncei leading and 
+        // trailing space is trimmed, split the response into substrings whereas the first element will be the commit
+        // hash of the branch if it exists.
+        // trimmed on 
+        sh(script: "git ls-remote --heads ${repoUrl} ${branchName}", returnStdout: true).trim().split()[0] != null
+        return true
+    } 
+    catch (Exception e) {
         return false
     }
 }
