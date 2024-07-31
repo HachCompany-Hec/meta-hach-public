@@ -121,7 +121,7 @@
 
         //enable-gpios = <&pcal9539_displayBrdPortExp 8 GPIO_ACTIVE_HIGH>;
         //power-supply = <&pcal9539_displayBrdPortExp 12 GPIO_ACTIVE_HIGH>;
-        reset-gpios =  <&pcal9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
+        reset-gpios =  <&tca9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
 
         panel-timing {
             clock-frequency = <44900000 51200000 63000000>;
@@ -222,7 +222,7 @@
     };
 
     // Main Board Port Expander - IRQ
-    pinctrl_pcal9539_mb: gpioMBPEIrq {
+    pinctrl_tca9539_mb: gpioMBPEIrq {
         fsl,pins = <
             MX8MP_IOMUXC_SAI1_RXD2__GPIO4_IO04                  0x12            // Pin  72, GPIO_9 IMX8MP shows GPIO1_IO05 also valid
         >;
@@ -235,7 +235,7 @@
     };
 
     // Display Board Port Expander - IRQ
-    pinctrl_pcal9539_displaybd: gpioDisplayPEIrq {
+    pinctrl_tca9539_displaybd: gpioDisplayPEIrq {
         // PUll Disabled, CMOS, WEAK Pull Up, Open Drain Disable, Fast Slew, x4 drive strength.
         fsl,pins = <
             MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x52            // Pin  39, GPIO_8, GPIO5_IO13
@@ -498,7 +498,7 @@
                       "unused",                 // Line 1
                       "unused",                 // Line 2
                       "unused",                 // Line 3
-                      "MainBrdIoExpInt",        // Line 4 Interrupt line coming from pcal9539_mainBrdPortExp
+                      "MainBrdIoExpInt",        // Line 4 Interrupt line coming from tca9539_mainBrdPortExp
                       "unused",                 // Line 5
                       "unused",                 // Line 6
                       "unused",                 // Line 7
@@ -535,7 +535,7 @@
                       "unused",                 // Line 1
                       "unused",                 // Line 2
                       "unused",                 // Line 3
-                      "???",                 // Line 4
+                      "???",                    // Line 4
                       "unused",                 // Line 5
                       "unused",                 // Line 6
                       "unused",                 // Line 7
@@ -544,7 +544,7 @@
                       "unused",                 // Line 10
                       "unused",                 // Line 11
                       "unused",                 // Line 12
-                      "DisplayBrdIoExpInt",     // Line 13 Interrupt line coming from pcal9539_displayBrdPortExp
+                      "unused",                 // Line 13
                       "unused",                 // Line 14
                       "unused",                 // Line 15
                       "unused",                 // Line 16
@@ -594,21 +594,21 @@
 // I2C_A interface - Rialto main board additions
 //
 &i2c3 {
-    // GPIO expander [Main Board] NXP PCAL9539APW -
-    // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
+    // GPIO expander [Main Board] TI TCA9539RTW -
+    // NOTE: use the TCA9539 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
-    pcal9539_mainBrdPortExp: gpio@75 {
-        compatible = "nxp,pcal6416";
+    tca9539_mainBrdPortExp: gpio@75 {
+        compatible = "ti,tca9539";
         reg = <0x75>;
 
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_pcal9539_mb>;
+        pinctrl-0 = <&pinctrl_tca9539_mb>;
         gpio-controller;
         #gpio-cells = <2>;
 
-        // uses GPIO9, SOM pin 72 for interrupt which is on GPIO4_IO04
-        interrupt-parent = <&gpio4>;
-        interrupts = <04 IRQ_TYPE_EDGE_FALLING>;
+        // uses GPIO8, SOM pin 39 for interrupt which is on GPIO5_IO13
+        interrupt-parent = <&gpio5>;
+        interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
 
         #address-cells = <0>; // to stop warning
         interrupt-controller;
@@ -656,7 +656,7 @@
         reg = <0x4f>;
         // uses main board GPIO port expander P0_3, pin 7 for interrupt which is on GPIO_TEMP_MEAS_INT
         // Note: inclusion of the interrupt may or may not make a difference. Initial testing does not
-        interrupt-parent = <&pcal9539_mainBrdPortExp>;
+        interrupt-parent = <&tca9539_mainBrdPortExp>;
         interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
         label="MainBoardTempSensor";
         status = "okay";
@@ -667,6 +667,14 @@
         compatible = "atmel,24c04";
         reg = <0x56>;
         label="MainBoardEEPROM";
+        status = "okay";
+    };
+
+    //EEPROM for Hardware ID on the Pwr board
+    eeprom_pb: at24c04c@54 {
+        compatible = "atmel,24c04";
+        reg = <0x54>;
+        label="PwrBoardEEPROM";
         status = "okay";
     };
 
@@ -715,23 +723,18 @@
 &i2c4 {
 
     // GPIO expander on the Display Board 
-    // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
+    // NOTE: use the TCA9539 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
-    pcal9539_displayBrdPortExp: gpio@74 {
-        compatible = "nxp,pcal6416";
+    tca9539_displayBrdPortExp: gpio@74 {
+        compatible = "ti,tca9539";
         reg = <0x74>;
 
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_pcal9539_displaybd>;
+        pinctrl-0 = <&pinctrl_tca9539_displaybd>;
         gpio-controller;
         #gpio-cells = <2>;
 
-        // SOM pin 39 for interrupt which is on GPIO5_IO13
-        interrupt-parent = <&gpio5>;
-        interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
-        #address-cells = <0>; // to stop warning
-        interrupt-controller;
-        #interrupt-cells = <2>;
+        // There is no intterupt pin as all channels are outputs
 
         // GPIO_PO4 line is a reset line for the port exapnader on 
         //the adapter board tied to the Port expander on the HEC adapter board.
@@ -742,7 +745,7 @@
                           "LED_RED_HI",
                           "LED_AMB_LO",
                           "LED_AMB_HI",
-                          "LED_WHT1_LO", 
+                          "TP39", 
                           "LED_WHT1_HI", 
                           "LED_WHT2_LO",
                           "LED_WHT2_HI",
@@ -859,7 +862,7 @@
 
         //irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; // TODO: remove if not used
         // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>; // TODO: Verify
+        reset-gpios = <&tca9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>; // TODO: Verify
 
         touchscreen-size-x = <1024>;
         touchscreen-size-y = <600>;
