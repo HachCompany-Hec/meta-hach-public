@@ -221,6 +221,13 @@
          >;
     };
 
+    // For USB C, currently no load resistor attached
+	pinctrl_extcon: extcongrp {
+		fsl,pins = <
+			MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05				0x10
+		>;
+	};
+
     // Main Board Port Expander - IRQ
     pinctrl_tca9539_mb: gpioMBPEIrq {
         fsl,pins = <
@@ -626,7 +633,7 @@
                           "MAIN_TEMP_INT*",
                           "USB1_OTG_FAULT",
                           "USB1_OTG_PWR",
-                          "USBH_VBUS_EN",
+                          "USBH_VBUS_EN/TP65",
                           "USBH_FAULT",
                           "POE_TPH",
                           "POE_TPL",
@@ -641,14 +648,6 @@
         wakeup-source;
 
         status = "okay";
-
-        // GPIO_USBH_VBUS_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
-        host-usb-power-hog {
-            gpio-hog;
-            gpios = <6 GPIO_ACTIVE_HIGH>;
-            output-high; 
-            line-name = "GPIO_USBH_VBUS_EN";
-        };
     };
 
     tcn75a_mb_temp: tcn75a_mb_temp@4f {
@@ -751,8 +750,8 @@
                           "LED_WHT2_HI",
                           "LCD_TFT_BIAS_EN",
                           "LCD_TFT_SELB",
-                          "LCD_TFT_L/R",
-                          "LCD_TFT_U/D",
+                          "USB_C_CC_EN",
+                          "USB_C_VBUS_EN",
                           "LCD_TFT_VDD*",  // Active Low enable. 
                           "LCD_TP_RESET*",
                           "LCD_TFT_RESET*",
@@ -761,6 +760,29 @@
         //Touch panel touch IRQ line (13) which needs to wake the system up using an IRQ.
         wakeup-source;
         status = "okay";
+
+        //ToDo: There really isn't any logic to utilizing the full capability of the TPS27S100 as the chip, currently
+        // this is basically a over current sensor at the moment. But we could add ability to turn off when over
+        // current fault and possible for lower power modes.
+        // GPIO_USBH_VBUS_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
+
+        // ###AJK This should only be set to low or high-z. Enable will drive alot of current through if USB_C_ID is set low (activated/up-stream/host mode)
+//        host-usb-power-hog {
+//            gpio-hog;
+//            gpios = <11 GPIO_ACTIVE_HIGH>;
+//            //output-high; 
+//            input;
+//            line-name = "GPIO_USB_C_VBUS_EN";
+//        };
+
+        //ToDo: Could add ability to turn off for lower power modes.
+        // USB_C_CC_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
+//        host-usb-cc-logic-hog {
+//            gpio-hog;
+//            gpios = <10 GPIO_ACTIVE_HIGH>;
+//            output-high; 
+//            line-name = "GPIO_USB_C_CC_EN";
+//       };
 
         // panel-lvds driver should control this line.
         // Setting Bias enabled on display. Output of high on line enables the display.
@@ -779,21 +801,23 @@
             line-name = "lcd-tft-selb";
         };
 
+        // ###AJK Should this be deleted?
         // Setting L/R scanning setting on the display
-        lcd-tft-l-r-hog {
-            gpio-hog;
-            gpios = <10 GPIO_ACTIVE_HIGH>;
-            output-high;
-            line-name = "lcd-tft-left-right";
-        };
+//        lcd-tft-l-r-hog {
+//            gpio-hog;
+//            gpios = <10 GPIO_ACTIVE_HIGH>;
+//            output-high;
+//            line-name = "lcd-tft-left-right";
+//        };
 
+        // ###AJK Should this be deleted?
         // Setting U/D scanning setting on the display
-        lcd-tft-u-d-hog {
-            gpio-hog;
-            gpios = <11 GPIO_ACTIVE_HIGH>;
-            output-low;
-            line-name = "lcd-tft-up-down";
-        };
+//        lcd-tft-u-d-hog {
+//            gpio-hog;
+//            gpios = <11 GPIO_ACTIVE_HIGH>;
+//            output-low;
+//            line-name = "lcd-tft-up-down";
+//        };
 
         // Display driver controls this line. VDD Line is inverted logic.
         // WARNGIN: HW Documentation says this line should come up before Bias
@@ -815,6 +839,27 @@
             gpios = <15 GPIO_ACTIVE_HIGH>;
             output-high;
             line-name = "lcd-tft-stbyb";
+        };
+
+    };
+
+    /* USB Type-C Controller */
+    typec@1d {
+        compatible = "nxp,ptn5150";
+        pinctrl-names = "default";
+        // pinctrl-0 = <&pinctrl_extcon>; // This is the INTB/OUT3 pin on PTN5150. It is currently tied to a pullup resistor only
+        reg = <0x1d>;
+        enable-gpios = <&tca9539_displayBrdPortExp 10 GPIO_ACTIVE_HIGH>; // ###AJK Does this actually do anything???
+        // Interrupt is Pin 72 GPIO1_IO05
+        interrupt-parent = <&gpio1>;
+        interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
+        irq-is-id-quirk;
+        status ="okay";
+
+        port {
+            typec_dr_sw: endpoint {
+                remote-endpoint = <&usb3_drd_sw>;
+            };
         };
 
     };
@@ -862,6 +907,7 @@
 
         //irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; // TODO: remove if not used
         // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
+        // ###AJK is this pin right?
         reset-gpios = <&tca9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>; // TODO: Verify
 
         touchscreen-size-x = <1024>;
@@ -902,7 +948,7 @@
     eeprom@50 {
         compatible = "microchip,24c04", "atmel,24c04";
         reg = <0x50>;
-        label="DispBoardEEProm";
+        label="DispBoardEEPROM";
         status = "okay";
     };
 
@@ -929,3 +975,64 @@
         interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
     };
 };
+
+
+
+// ###AJK maybe before doing anyhting just tyr turning on GPIO manually and see what happens in dmesg | grep usb
+&soc {
+    // ###AJK do I need to add tps27s100b
+    // Eaxmple Idea
+//    tps27s100b {
+//        compatible = "ti,tps27s100";
+//        enable-gpios = <&tca9539_displayBrdPortExp 11 GPIO_ACTIVE_HIGH>;
+//        status = "okay"
+//    }
+
+    usb3_phy0 {
+        fsl,phy-tx-vref-tune = <0xe>;
+        fsl,phy-tx-preemp-amp-tune = <3>;
+        fsl,phy-tx-vboost-level = <5>;
+        fsl,phy-comp-dis-tune = <7>;
+        fsl,pcs-tx-deemph-3p5db = <0x21>;
+        fsl,phy-pcs-tx-swing-full = <0x7f>;
+        status = "okay";
+    };
+
+    usb3_0 {
+        status = "okay";
+    };
+
+    usb_dwc3_0 {
+        dr_mode = "otg";
+        hnp-disable;
+        srp-disable;
+        adp-disable;
+        usb-role-switch;
+        role-switch-default-mode = "none";
+        snps,dis-u1-entry-quirk;
+        snps,dis-u2-entry-quirk;
+        status = "okay";
+
+        port {
+            usb3_drd_sw: endpoint {
+                remote-endpoint = <&typec_dr_sw>;
+            };
+        };
+    };
+
+    usb3_phy1 {
+        fsl,phy-tx-preemp-amp-tune = <3>;
+        fsl,phy-tx-vref-tune = <0xb>;
+        status = "okay";
+    };
+
+    usb3_1 {
+        status = "okay";
+    };
+
+    usb_dwc3_1 {
+        dr_mode = "host";
+        status = "okay";
+    };
+};
+
