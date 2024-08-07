@@ -633,6 +633,15 @@
         wakeup-source;
 
         status = "okay";
+
+        // USB1_OTG_PWR hogged (preset and held) to "enabled" state during boot for modem (see journalctl -b)
+        host-usb-b-power-hog {
+            gpio-hog;
+            gpios = <5 GPIO_ACTIVE_HIGH>;
+            output-high;
+            line-name = "USB1_OTG_PWR";
+        };
+
     };
 
     tcn75a_mb_temp: tcn75a_mb_temp@4f {
