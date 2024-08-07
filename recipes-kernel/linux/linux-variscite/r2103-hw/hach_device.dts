@@ -846,8 +846,7 @@
         // GPIO4_IO27
         interrupt-parent = <&gpio4>;
         interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
-
-        irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; 
+        
         reset-gpios = <&tcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
 
         touchscreen-size-x = <1024>;
