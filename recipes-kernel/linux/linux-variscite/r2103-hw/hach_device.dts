@@ -39,12 +39,6 @@
     gpio-leds {
         compatible = "gpio-leds";
         status = "okay";
-
-        heartbeat {
-            label = "Heartbeat";
-            linux,default-trigger = "heartbeat";
-            gpios = <&gpio5 13 GPIO_ACTIVE_HIGH>;
-        };
     };
 
     backlight: backlight {
@@ -221,7 +215,7 @@
          >;
     };
 
-    // For USB C, currently no load resistor attached
+    // For USB C, INTB/OUT3 pin on PTN5150
 	pinctrl_extcon: extcongrp {
 		fsl,pins = <
 			MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05				    0x10
@@ -750,29 +744,6 @@
         wakeup-source;
         status = "okay";
 
-        //ToDo: There really isn't any logic to utilizing the full capability of the TPS27S100 as the chip, currently
-        // this is basically a over current sensor at the moment. But we could add ability to turn off when over
-        // current fault and possible for lower power modes.
-        // GPIO_USBH_VBUS_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
-
-        // ###AJK This should only be set to low or high-z. Enable will drive alot of current through if USB_C_ID is set low (activated/up-stream/host mode)
-//        host-usb-power-hog {
-//            gpio-hog;
-//            gpios = <11 GPIO_ACTIVE_HIGH>;
-//            //output-high; 
-//            input;
-//            line-name = "GPIO_USB_C_VBUS_EN";
-//        };
-
-        //ToDo: Could add ability to turn off for lower power modes.
-        // USB_C_CC_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
-//        host-usb-cc-logic-hog {
-//            gpio-hog;
-//            gpios = <10 GPIO_ACTIVE_HIGH>;
-//            output-high; 
-//            line-name = "GPIO_USB_C_CC_EN";
-//       };
-
         // panel-lvds driver should control this line.
         // Setting Bias enabled on display. Output of high on line enables the display.
         lcd-tft-bias-en-hog {
@@ -819,13 +790,12 @@
     typec@1d {
         compatible = "nxp,ptn5150";
         pinctrl-names = "default";
-        // pinctrl-0 = <&pinctrl_extcon>; // This is the INTB/OUT3 pin on PTN5150. It is currently tied to a pullup resistor only
+        pinctrl-0 = <&pinctrl_extcon>; // This is the INTB/OUT3 pin on PTN5150
         reg = <0x1d>;
-        enable-gpios = <&tcal9539_displayBrdPortExp 10 GPIO_ACTIVE_HIGH>; // ###AJK Does this actually do anything???
         // Interrupt is Pin 72 GPIO1_IO05
         interrupt-parent = <&gpio1>;
         interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
-        irq-is-id-quirk;
+        irq-is-id-quirk; // See: https://github.com/varigit/linux-imx/commit/fbe6aa2a9c014fdb10b29a715a1be695dac60828
         status ="okay";
 
         port {
@@ -877,10 +847,8 @@
         interrupt-parent = <&gpio4>;
         interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
 
-        //irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; // TODO: remove if not used
-        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
-        // ###AJK is this pin right?
-        reset-gpios = <&tcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>; // TODO: Verify
+        irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; 
+        reset-gpios = <&tcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
 
         touchscreen-size-x = <1024>;
         touchscreen-size-y = <600>;
@@ -950,16 +918,7 @@
 
 
 
-// ###AJK maybe before doing anyhting just tyr turning on GPIO manually and see what happens in dmesg | grep usb
 &soc {
-    // ###AJK do I need to add tps27s100b
-    // Eaxmple Idea
-//    tps27s100b {
-//        compatible = "ti,tps27s100";
-//        enable-gpios = <&tcal9539_displayBrdPortExp 11 GPIO_ACTIVE_HIGH>;
-//        status = "okay"
-//    }
-
     usb3_phy0 {
         fsl,phy-tx-vref-tune = <0xe>;
         fsl,phy-tx-preemp-amp-tune = <3>;
