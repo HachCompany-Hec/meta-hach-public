@@ -671,13 +671,91 @@
         status = "okay";
     };
 
-    // ADS1115 4 channel for current measurement on the main board
-    // TODO: add port presets as on r2102/2101
+    // ADS1115 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // pga (full scale):    0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
+    //
+    // Samples per second (ADS1015):
+    //                      0: 128
+    //                      1: 250
+    //                      2: 490
+    //                      3: 920
+    //                      4: 1600 (default)
+    //                      5: 2400
+    //                      6: 3300
+    //                      7: 3300
+    //
+    // Samples per second (ADS1115):
+    //                      0: 8
+    //                      1: 16
+    //                      2: 32
+    //                      3: 64
+    //                      4: 128 (default)
+    //                      5: 250
+    //                      6: 475
+    //                      7: 860
     adc_current: ads1115@48 {
         compatible = "ti,ads1115";
         reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         label="MainBoardCurrentADC";
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
     };
 
     // TPS23861 Ethernet POE PSE
