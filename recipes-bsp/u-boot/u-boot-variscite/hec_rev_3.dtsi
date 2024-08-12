@@ -51,6 +51,7 @@
         regulator-name = "VSD_3V3";
         regulator-min-microvolt = <3300000>;
         regulator-max-microvolt = <3300000>;
+        gpio = <&gpio4 24 GPIO_ACTIVE_HIGH>;
         enable-active-high;
         startup-delay-us = <100>;
         regulator-boot-on;
@@ -122,7 +123,7 @@
     sda-gpios = <&gpio5 19 GPIO_ACTIVE_HIGH>;
     status = "okay";
 
-    adapter_eeprom: at24c04c@50 {
+    adapter_eeprom: at24c04c@52 {
         compatible = "atmel,24c04";
         reg = <0x52>;
         status = "okay";
@@ -144,7 +145,9 @@
     /* GPIO expander [Adapter Board] */
     adapter_exp: gpio@74 {
         status = "okay";
-        compatible = "nxp,pcal9535"; // Note - the actual part is a tcal9539, but this one is compatible.
+        // Note - the actual part is a tcal9539, but this one is compatible.
+        // It's also the non-latching version (no "l") which is fine since u-boot does not use IRQs.
+        compatible = "nxp,pca9535";
         reg = <0x74>;
         gpio-controller;
         #gpio-cells = <2>;
@@ -164,6 +167,16 @@
             gpios = <10 GPIO_ACTIVE_LOW>;
             output-low;
             line-name = "TPM_RST";
+        };
+
+        // NOTE: WP line is active high signal and it is pulled high to VCC with Rev 3 ABrd. hence EEPROM is in WP Mode
+        //       by-default. For timebeing use this hog pin setting with default outout as LOW to enable write mode.
+        eeprom-wp-hog {
+            gpio-hog;
+            gpio-hog-optional;
+            gpios = <11 GPIO_ACTIVE_HIGH>;
+            output-low;
+            line-name = "FLASH_WP";
         };
     };
 };
@@ -251,10 +264,9 @@
 // SPI-A, SOM - SPI-2
 &ecspi2 {
     pinctrl-names = "default";
-    fsl,spi-num-chipselects = <2>;
+    fsl,spi-num-chipselects = <1>;
     pinctrl-0 = <&pinctrl_ecspi2>;
-    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,
-    <&gpio4 21 GPIO_ACTIVE_LOW>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>;
     status = "okay";
 
     tpm: slb9670@0 {
@@ -454,6 +466,7 @@
     pinctrl_usdhc2_gpio: usdhc2grp-gpio {
         fsl,pins = <
             MX8MP_IOMUXC_GPIO1_IO14__GPIO1_IO14                 0x1c4
+            MX8MP_IOMUXC_SAI2_TXFS__GPIO4_IO24                  0x10    // SD_RST, Used as "reg_usdhc2_vmmc" control.
         >;
     };
 
@@ -495,7 +508,6 @@
             MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
             MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
-            MX8MP_IOMUXC_SAI2_RXFS__GPIO4_IO21                  0x12
         >;
     };
 

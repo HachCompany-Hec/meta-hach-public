@@ -1,0 +1,23 @@
+diff --git a/src/nss.c b/src/nss.c
+index 93d140a..582873e 100644
+--- a/src/nss.c
++++ b/src/nss.c
+@@ -244,7 +244,6 @@ enum nss_status _nss_mdns_gethostbyaddr_r(const void* addr, int len, int af,
+         return NSS_STATUS_UNAVAIL;
+     }
+ 
+-#ifdef MDNS_MINIMAL
+     /* Only query for 169.254.0.0/16 IPv4 in minimal mode */
+     if ((af == AF_INET &&
+          ((ntohl(*(const uint32_t*)addr) & 0xFFFF0000UL) != 0xA9FE0000UL)) ||
+@@ -254,7 +253,6 @@ enum nss_status _nss_mdns_gethostbyaddr_r(const void* addr, int len, int af,
+         *h_errnop = NO_RECOVERY;
+         return NSS_STATUS_UNAVAIL;
+     }
+-#endif
+ 
+     /* Lookup using Avahi */
+     buffer_t buf;
+-- 
+2.34.1
+
