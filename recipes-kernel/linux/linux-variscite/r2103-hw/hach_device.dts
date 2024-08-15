@@ -215,7 +215,7 @@
          >;
     };
 
-    // For USB C, INTB/OUT3 pin on PTN5150
+    // For USB C, INTB/OUT3 (disconnected) and ID pin on PTN5150
 	pinctrl_extcon: extcongrp {
 		fsl,pins = <
 			MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05				    0x10
@@ -228,6 +228,7 @@
             MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x12            // Pin  39, GPIO_8, GPIO5_IO13
         >;
     };
+
     // PSE controller - IRQ
     pinctrl_pseController_mb: pseCtrlIrq {
         fsl,pins = <
@@ -370,6 +371,13 @@
 
 // USB interfaces -
 &usb3_phy0 {
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+
     status = "okay";
 };
 
@@ -378,8 +386,21 @@
 };
 
 &usb_dwc3_0 {
-    dr_mode = "host";
+    dr_mode = "otg";
+    hnp-disable;
+    srp-disable;
+    adp-disable;
+    usb-role-switch;
+    role-switch-default-mode = "none";
+    snps,dis-u1-entry-quirk;
+    snps,dis-u2-entry-quirk;
     status = "okay";
+
+    port {
+        usb3_drd_sw: endpoint {
+            remote-endpoint = <&typec_dr_sw>;
+        };
+    };
 };
 
 &usb3_phy1 {
@@ -416,7 +437,7 @@
                       "unused",                 // Line 2
                       "unused",                 // Line 3
                       "unused",                 // Line 4
-                      "unused",                 // Line 5
+                      "PTN_ID",                 // Line 5 PTN5150 ID line for driving vbus enable line
                       "AmbientLightInt",        // Line 6 Ambient Light sensor interrupt
                       "unused",                 // Line 7
                       "unused",                 // Line 8
@@ -809,7 +830,7 @@
         //the adapter board tied to the Port expander on the HEC adapter board.
         reset-gpios = <&adapter_exp 1 GPIO_ACTIVE_LOW>;
        
-        // List as gpiochip7 by gpioinfo command.
+        // List as gpiochip8 by gpioinfo command.
         gpio-line-names = "LED_RED_LO",
                           "LED_RED_HI",
                           "LED_AMB_LO",
@@ -873,25 +894,27 @@
 
     };
 
-    /* USB Type-C Controller */
-    typec@1d {
-        compatible = "nxp,ptn5150";
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_extcon>; // This is the INTB/OUT3 pin on PTN5150
-        reg = <0x1d>;
+	/* USB Type-C Controller */
+	typec@1d {
+		compatible = "nxp,ptn5150";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_extcon>;
+		reg = <0x1d>;
+        // vbus-gpios = <&tcal9539_displayBrdPortExp 11 GPIO_ACTIVE_HIGH>; // Not needed due to control with ID line
         // Interrupt is Pin 72 GPIO1_IO05
-        interrupt-parent = <&gpio1>;
-        interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-parent = <&gpio1>;
+		interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
         irq-is-id-quirk; // See: https://github.com/varigit/linux-imx/commit/fbe6aa2a9c014fdb10b29a715a1be695dac60828
-        status ="okay";
+        usb-role-switch;
+		status ="okay";
 
-        port {
-            typec_dr_sw: endpoint {
-                remote-endpoint = <&usb3_drd_sw>;
-            };
-        };
+		port {
+			typec_dr_sw: endpoint {
+				remote-endpoint = <&usb3_drd_sw>;
+			};
+		};
 
-    };
+	};
 
     // Densitron Capacitive touch controller 
     /*
@@ -933,7 +956,7 @@
         // GPIO4_IO27
         interrupt-parent = <&gpio4>;
         interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
-        
+
         reset-gpios = <&tcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
 
         touchscreen-size-x = <1024>;
@@ -1001,55 +1024,3 @@
         interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
     };
 };
-
-
-
-&soc {
-    usb3_phy0 {
-        fsl,phy-tx-vref-tune = <0xe>;
-        fsl,phy-tx-preemp-amp-tune = <3>;
-        fsl,phy-tx-vboost-level = <5>;
-        fsl,phy-comp-dis-tune = <7>;
-        fsl,pcs-tx-deemph-3p5db = <0x21>;
-        fsl,phy-pcs-tx-swing-full = <0x7f>;
-        status = "okay";
-    };
-
-    usb3_0 {
-        status = "okay";
-    };
-
-    usb_dwc3_0 {
-        dr_mode = "otg";
-        hnp-disable;
-        srp-disable;
-        adp-disable;
-        usb-role-switch;
-        role-switch-default-mode = "none";
-        snps,dis-u1-entry-quirk;
-        snps,dis-u2-entry-quirk;
-        status = "okay";
-
-        port {
-            usb3_drd_sw: endpoint {
-                remote-endpoint = <&typec_dr_sw>;
-            };
-        };
-    };
-
-    usb3_phy1 {
-        fsl,phy-tx-preemp-amp-tune = <3>;
-        fsl,phy-tx-vref-tune = <0xb>;
-        status = "okay";
-    };
-
-    usb3_1 {
-        status = "okay";
-    };
-
-    usb_dwc3_1 {
-        dr_mode = "host";
-        status = "okay";
-    };
-};
-
