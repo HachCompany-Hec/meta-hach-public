@@ -7,6 +7,7 @@ R2103_PKGS ?= ""
 R2103_PKGS:append = " \
     kernel-tools-iio \
     iproute2 \
+    openvpn \
 "
 #  Consider using:  packagegroup-core-base-utils"
 
