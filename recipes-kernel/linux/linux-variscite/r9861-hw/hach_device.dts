@@ -579,6 +579,51 @@
 		
     };
     
+	basler_camera@36 {
+		compatible = "basler,basler-camera", "basler-camera";
+		reg = <0x36>;
+		csi_id = <0x00>;
+		status = "okay";
 
+		port {
+			basler_ep_0: endpoint {
+				data-lanes = <1 2>;
+				clock-lanes = <0>;
+				link-frequencies = /bits/ 64 <600000000>;
+				remote-endpoint = <&mipi_csi0_ep>;
+			};
+		};
+	};    
 };
+
+&mipi_csi_0 {
+	status = "okay";
+	port@0 {
+		mipi_csi0_ep: endpoint {
+			remote-endpoint = <&basler_ep_0>;
+			data-lanes = <2>;
+			csis-hs-settle = <16>;
+		};
+	};
+};
+
+&cameradev {
+        status = "okay";
+};
+
+&isi_0 {
+	status = "okay";
+	dma-coherent;
+	bsl,dma-invalidate;
+	fsl,chain_buf;
+
+        cap_device {
+        	status = "okay";
+	};
+
+	m2m_device {
+        	status = "okay";
+    	};
+}
+
 
