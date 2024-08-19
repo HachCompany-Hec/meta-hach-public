@@ -53,3 +53,8 @@ VOLATILE_LOG_DIR = "no"
 # Add static user/group ID files for the specific product distro we are building
 USERADD_UID_TABLES:append = " files/${DISTRO}/passwd"
 USERADD_GID_TABLES:append = " files/${DISTRO}/group"
+
+# Build extra mesa drivers in the native recipe, so they end up in the SDK. gallium-llvm builds most newer nvidia/radeon drivers,
+# but call out r600 and virtual GL too. Without these, running QEMU from the SDK with graphics will fall back to limited software
+# rendering.
+PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm r600 virgl"
