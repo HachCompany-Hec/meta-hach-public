@@ -4,7 +4,9 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R9861_PKGS = " \
-	cifs-utils \
+    opencv \
+    cryptsetup \
+    cifs-utils \
     keyutils \
     rtl8821au \
     \
