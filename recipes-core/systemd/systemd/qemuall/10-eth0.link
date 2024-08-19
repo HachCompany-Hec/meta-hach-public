@@ -1,7 +1,9 @@
-# This file will only take affect on qemu, not real hardware. It renames the 'eth0' interface to 'eth_pri'.
+# This file will only take affect on qemu, not real hardware. It renames the 'eth0' interface to 'eth_pri'.  The MAC 
+# address should match the address assigned by the start_host script.
 
 [Match]
-OriginalName=eth0
+MACAddress=52:54:00:12:36:00
+MACAddress=52:54:00:12:36:01
 
 [Link]
 Name=eth_pri

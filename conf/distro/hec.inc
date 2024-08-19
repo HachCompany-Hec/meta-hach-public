@@ -43,6 +43,9 @@ PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"
 # Include special dev-only (no runtime) packages in the SDK
 TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev"
 
+# Include build-time dependencies for Hach software in the SDK
+TOOLCHAIN_HOST_TASK:append = " nativesdk-protobufjson nativesdk-libgl-mesa"
+
 # Make the logs persistant across reboots. When this is set to "yes" (the default) a tmpfs (ramdisk) is mounted to 
 # /var/log.
 VOLATILE_LOG_DIR = "no"

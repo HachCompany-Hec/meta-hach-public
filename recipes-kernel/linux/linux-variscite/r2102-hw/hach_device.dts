@@ -14,7 +14,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "hec_rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
     model = "HEC evaluation board.";
@@ -42,7 +42,7 @@
         heartbeat {
             label = "Heartbeat";
             linux,default-trigger = "heartbeat";
-            gpios = <&tca9539 4 GPIO_ACTIVE_HIGH>;
+            gpios = <&adapter_exp 4 GPIO_ACTIVE_HIGH>;
         };
     };
 
@@ -104,7 +104,7 @@
             reg = <5>;
             at803x,eee-disabled;
             eee-broken-1000t;
-            reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>;
+            reset-gpios = <&adapter_exp 0 GPIO_ACTIVE_LOW>;
             reset-assert-us = <10000>;
             reset-deassert-us = <20000>;
             vddio-supply = <&vddio1>;
@@ -243,9 +243,9 @@
 
 &i2c3 {
     // EEPROM
-    eeprom: at24c04c@54 {
+    eeprom: at24c04c@56 {
         compatible = "atmel,24c04";
-        reg = <0x52>;
+        reg = <0x56>;
         status = "okay";
     };
 
@@ -359,9 +359,8 @@
 &ecspi2 {
     // Replace the base cs-gpio list with one that also includes the spitest cs.
     // There is no way to append properites in device trees so we need the original CS lines here too.
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,
-                <&gpio4 21 GPIO_ACTIVE_LOW>,
-                <&tca9539 6 GPIO_ACTIVE_LOW>;   // GPIO port expander pin 6
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,
+                <&adapter_exp 6 GPIO_ACTIVE_LOW>;   // GPIO port expander pin 6
 
     // User mode SPI device, for testing purposes using the header on the board.
     spitest: spi@2 {
