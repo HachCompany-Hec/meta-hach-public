@@ -19,6 +19,8 @@ R2101_PKGS:append:r2101-sw = "\
     \
     openvpn \
     networkmanager-openvpn \
+    \
+    rsync \
 "
 
 # Add depends lists, if any.
