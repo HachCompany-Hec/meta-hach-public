@@ -625,7 +625,7 @@
 	m2m_device {
         	status = "okay";
     	};
-}
+};
 
 
 
