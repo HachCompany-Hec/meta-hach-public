@@ -49,7 +49,7 @@ DOCKER_PKGS:mx9-nxp-bsp = "${DOCKER_SUPPORT}"
 
 # Packages that is useful for Hach's software.
 R2102_PKGS ?= ""
-R2102_PKGS:append = " \
+R2102_PKGS += " \
     boost \
     protobuf \
     zeromq \

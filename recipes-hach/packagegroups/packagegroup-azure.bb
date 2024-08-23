@@ -4,7 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 AZURE_PKGS ?= ""
-AZURE_PKGS:append = " \
+AZURE_PKGS += " \
     aziotd \
     aziotctl \
     aziot-keys \

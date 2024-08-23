@@ -4,7 +4,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 R2103_PKGS ?= ""
-R2103_PKGS:append = " \
+R2103_PKGS += " \
     kernel-tools-iio \
     iproute2 \
     openvpn \
