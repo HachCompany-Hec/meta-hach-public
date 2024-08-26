@@ -182,8 +182,7 @@
 &ecspi2 {
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <3>;
-    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,	// Adapterboard TPM CS
-                <&gpio4 21 GPIO_ACTIVE_LOW>,    // Adapterboard Nor Flash CS
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,	   // Adapterboard TPM CS
                 <&pca9555_MB_EXP_GPIO 10 GPIO_ACTIVE_LOW>; // MB AD4632 (Mess1) CS
     status = "okay";
 
@@ -625,7 +624,7 @@
 	m2m_device {
         	status = "okay";
     	};
-}
+};
 
 
 
