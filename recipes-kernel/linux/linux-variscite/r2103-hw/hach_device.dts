@@ -920,9 +920,7 @@
 		pinctrl-0 = <&pinctrl_extcon>;
 		reg = <0x1d>;
         // vbus-gpios = <&tcal9539_displayBrdPortExp 11 GPIO_ACTIVE_HIGH>; // Not needed due to control with ID line
-        // Interrupt is Pin 72 GPIO1_IO05
-		interrupt-parent = <&gpio1>;
-		interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
+        // Int is Pin 72 GPIO1_IO05
         int-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
         irq-is-id-quirk; // See: https://github.com/varigit/linux-imx/commit/fbe6aa2a9c014fdb10b29a715a1be695dac60828
 		status ="okay";
