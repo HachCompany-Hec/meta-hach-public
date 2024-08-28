@@ -369,6 +369,25 @@
     };
 };
 
+//////////////////////////////////////////////////
+// ToDo: Main Board Rev3 has USB0 routed to modem
+// usb port on main board and the USB1 routed to
+// the usb-c on the display board. The display
+// board should support OTG where as the main board
+// modem usb only needs to be host. As a result,
+// until the routing is swapped OTG can't be 
+// supported on the usb-c port.
+//
+// When Main Board Rev4 is release, the device tree
+// is already setup to support OTG on the usb-c
+// all that is required is to change dr_mode in the 
+// node usb_dwc3_0 from "host" to "otg". If swapped
+// before Rev4 then the main board usb will change
+// to host when a UFP is connected to the usb-c
+// otherwise will be in device mode (only supporting
+// DFP devices).
+//////////////////////////////////////////////////
+
 // USB interfaces -
 &usb3_phy0 {
     fsl,phy-tx-vref-tune = <0xe>;
@@ -386,15 +405,15 @@
 };
 
 &usb_dwc3_0 {
-    dr_mode = "otg";
-    hnp-disable;
-    srp-disable;
-    adp-disable;
-    usb-role-switch;
-    role-switch-default-mode = "none";
-    snps,dis-u1-entry-quirk;
-    snps,dis-u2-entry-quirk;
-    status = "okay";
+    dr_mode = "host";
+    hnp-disable; // disable Host Negotiation Protocol
+    srp-disable; // disable the Session Request Protocol 
+    adp-disable; // disable the Attach Detection Protocol
+    usb-role-switch; // dynamically switch between host and peripheral roles
+	role-switch-default-mode = "none";
+	snps,dis-u1-entry-quirk;
+	snps,dis-u2-entry-quirk;
+	status = "okay";
 
     port {
         usb3_drd_sw: endpoint {
@@ -413,9 +432,9 @@
     status = "okay";
 };
 
-&usb_dwc3_1 {
+&usb_dwc3_1 {	
     dr_mode = "host";
-    status = "okay";
+	status = "okay";
 };
 
 // I2C bus devices
@@ -904,8 +923,8 @@
         // Interrupt is Pin 72 GPIO1_IO05
 		interrupt-parent = <&gpio1>;
 		interrupts = <5 IRQ_TYPE_LEVEL_HIGH>;
+        int-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
         irq-is-id-quirk; // See: https://github.com/varigit/linux-imx/commit/fbe6aa2a9c014fdb10b29a715a1be695dac60828
-        usb-role-switch;
 		status ="okay";
 
 		port {
