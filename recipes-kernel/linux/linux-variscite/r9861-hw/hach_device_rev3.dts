@@ -187,10 +187,10 @@
     status = "okay";
 
 	// AD4632-24BBCZ ADC
-	ad4632: spidev@2 {
+	ad4632: spidev@1 {
 		compatible = "var,spidev";
 		spi-max-frequency = <20000000>;
-		reg = <2>;
+		reg = <1>;
 		status = "okay";
 	};
 	
