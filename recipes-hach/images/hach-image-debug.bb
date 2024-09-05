@@ -35,6 +35,7 @@ IMAGE_INSTALL += " \
     \
     spitools \
     i2c-tools \
+    memtester \
     \
     quota \
     \
