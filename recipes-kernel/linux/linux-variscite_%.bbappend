@@ -18,6 +18,7 @@ SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
+    file://0001-RND-2193-imx8mp-var-dart-Move-gpu_reserved-below-1GB.patch \
     file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE} \
