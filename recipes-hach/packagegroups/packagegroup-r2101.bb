@@ -12,12 +12,17 @@ R2101_PKGS:append:r2101-sw = "\
     ldd \
     \
     iperf3 \
+    ethtool \
     \
     libgpiod-tools \
     i2c-tools \
     \
     openvpn \
     networkmanager-openvpn \
+    \
+    rsync \
+    \
+    python3-pip \
 "
 
 # Add depends lists, if any.
