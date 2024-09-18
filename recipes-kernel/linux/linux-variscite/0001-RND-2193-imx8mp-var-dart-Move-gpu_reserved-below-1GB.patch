@@ -1,0 +1,66 @@
+From 7a22aaef288c6a113ae3b6f86895e6f967336cf2 Mon Sep 17 00:00:00 2001
+From: Nate Drude <nate.d@variscite.com>
+Date: Tue, 10 Sep 2024 20:52:42 +0000
+Subject: [PATCH] RND-2193: imx8mp-var-dart: Move gpu_reserved below 1GB
+
+Following https://github.com/varigit/linux-imx/commit/568a52311edf13b41284ee9b494a081ca82149bb, NXP
+hardcoded the GPU to start at 0x1_0000_0000, which assumes more than 2GB of DDR.
+
+This is causing crashes on 2GB SOMs, which can be reproduced using:
+
+$ /opt/imx-gpu-sdk/GLES3/Bloom___Wayland_XDG/GLES3.Bloom___Wayland_XDG &
+$ memtester 1G
+
+Shortly after running memtester, the GPU will freeze and will eventually
+print a ** GPU STATE DUMP **
+
+This patch moves gpu_reserved to 0x60000000 which is within the 2GB memory space.
+
+Tested using:
+- VAR-SOM-MX8M-PLUS 2GB
+- VAR-SOM-MX8M-PLUS 4GB
+
+Tested-by: Nate Drude <nate.d@variscite.com>
+Signed-off-by: Nate Drude <nate.d@variscite.com>
+---
+ arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi | 6 ++++++
+ arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi  | 6 ++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi b/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
+index 92239baa34c2..48a6150bd310 100644
+--- a/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
++++ b/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
+@@ -117,6 +117,12 @@ vddio0: vddio-regulator {
+ 	};
+ };
+ 
++ /* Move gpu_reserved to support SOMs with <= 1GB memory */
++&gpu_reserved {
++	reg = <0x0 0x60000000 0 0x10000000>;
++	no-map;
++};
++
+ &i2c1 {
+ 	clock-frequency = <400000>;
+ 	pinctrl-names = "default", "gpio";
+diff --git a/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi b/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
+index 17774287a7ff..cde671e27432 100644
+--- a/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
++++ b/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
+@@ -172,6 +172,12 @@ vddio0: vddio-regulator {
+ 	};
+ };
+ 
++ /* Move gpu_reserved to support SOMs with <= 1GB memory */
++&gpu_reserved {
++	reg = <0x0 0x60000000 0 0x10000000>;
++	no-map;
++};
++
+ &i2c1 {
+ 	clock-frequency = <400000>;
+ 	pinctrl-names = "default", "gpio";
+-- 
+2.43.0
+

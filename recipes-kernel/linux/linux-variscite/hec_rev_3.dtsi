@@ -121,6 +121,8 @@
         #gpio-cells = <2>;
         interrupt-controller;
         #interrupt-cells = <2>;
+        
+        #address-cells = <0>;
         reset-gpios = <&gpio4 21 GPIO_ACTIVE_LOW>;
 
         gpio-line-names = "GPIO_P00",
