@@ -1,0 +1,51 @@
+From 93d2899b4442a15cfcd1bd1f996f04aab32c5f78 Mon Sep 17 00:00:00 2001
+From: Nate Drude <nate.d@variscite.com>
+Date: Wed, 11 Sep 2024 17:52:41 +0000
+Subject: [PATCH 2/2] imx8mp_var_dart: Delete linux,cma node
+
+The Linux cma size is provided by U-Boot: https://github.com/varigit/uboot-imx/blob/90c6d299d304f34830a621910469465f851feeca/include/configs/imx8mp_var_dart.h#L122-L131
+
+Fixes the following error on SOMs with less than 4GB memory:
+[    0.000000] OF: reserved mem: failed to allocate memory for node 'linux,cma': size 960 MiB
+
+Signed-off-by: Nate Drude <nate.d@variscite.com>
+---
+ arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi | 5 +++++
+ arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi  | 5 +++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi b/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
+index 48a6150bd310..45f86e54bb21 100644
+--- a/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
++++ b/arch/arm64/boot/dts/freescale/imx8mp-var-dart.dtsi
+@@ -42,6 +42,11 @@ reg_audio: regulator-audio-vdd {
+ 		regulator-always-on;
+ 	};
+ 
++	reserved-memory {
++		/* cma region is provided by kernel command line as cma=<size>M */
++		/delete-node/ linux,cma;
++	};
++
+ 	sound-wm8904 {
+ 		compatible = "simple-audio-card";
+ 		simple-audio-card,bitclock-master = <&dailink_master>;
+diff --git a/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi b/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
+index cde671e27432..bd611e896929 100644
+--- a/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
++++ b/arch/arm64/boot/dts/freescale/imx8mp-var-som.dtsi
+@@ -54,6 +54,11 @@ reg_audio: regulator-audio-vdd {
+ 		regulator-always-on;
+ 	};
+ 
++	reserved-memory {
++		/* cma region is provided by kernel command line as cma=<size>M */
++		/delete-node/ linux,cma;
++	};
++
+ 	sound-wm8904 {
+ 		compatible = "simple-audio-card";
+ 		simple-audio-card,bitclock-master = <&dailink_master>;
+-- 
+2.43.0
+
