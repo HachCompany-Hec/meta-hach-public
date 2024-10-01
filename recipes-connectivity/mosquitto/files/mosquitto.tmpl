@@ -27,10 +27,10 @@ listener 8883
 #bind-interface eth_cdi
 
 # encryption certs, private key, and CRL
-certfile /opt/hach/keys/device-cert.crt
-keyfile /opt/hach/keys/device-key.pem
-cafile /opt/hach/keys/root.crt
-crlfile /opt/hach/keys/revoked_certificates.pem
+certfile $sys_device_cert
+keyfile $sys_device_key
+cafile $sys_cacert
+crlfile $sys_crl
 
 # require a valid cert from clients (mTLS)
 require_certificate true
