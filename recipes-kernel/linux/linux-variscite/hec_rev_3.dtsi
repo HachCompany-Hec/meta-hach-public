@@ -261,8 +261,6 @@
         compatible = "infineon,slb9670";
         reg = <0>;
         spi-max-frequency = <20000000>;
-        interrupt-parent = <&adapter_exp>;
-        interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
 
         status = "okay";
     };
