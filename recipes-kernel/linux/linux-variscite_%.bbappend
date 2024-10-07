@@ -33,7 +33,7 @@ SRC_URI:append:r2103-hw = " \
 SRC_URI:append:r9861-hw = " \
     file://ZZ_Add_Spectrum_Extra_HW_Device_Tree.patch \
     file://hach_device_breadboard.dts \
-    file://hach_device_rev3.dts \
+    file://hach_device_rev2.dts \
 "
 
 do_configure:append() {
@@ -45,7 +45,7 @@ do_configure:append() {
 
 do_configure:append:r9861-hw() {
     cp ${WORKDIR}/hach_device_breadboard.dts ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/hach_device_rev3.dts ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/hach_device_rev2.dts ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 
 # Add these TPM kernel module to auto load.

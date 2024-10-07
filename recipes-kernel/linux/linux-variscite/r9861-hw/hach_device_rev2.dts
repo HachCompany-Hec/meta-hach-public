@@ -5,7 +5,7 @@
  * Hach r9861 device tree.
  */
 
-#include "hec_rev_3.dtsi"
+#include "hec_rev_2.dtsi"
 
 / {
     model = "Hach r9861 Spectrophotometer";
@@ -182,22 +182,23 @@
 &ecspi2 {
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <3>;
-    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,	   // Adapterboard TPM CS
+    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,	// Adapterboard TPM CS
+                <&gpio4 21 GPIO_ACTIVE_LOW>,    // Adapterboard Nor Flash CS
                 <&pca9555_MB_EXP_GPIO 10 GPIO_ACTIVE_LOW>; // MB AD4632 (Mess1) CS
     status = "okay";
 
 	// AD4632-24BBCZ ADC
-	ad4632: spidev@1 {
+	ad4632: spidev@2 {
 		compatible = "var,spidev";
 		spi-max-frequency = <20000000>;
-		reg = <1>;
+		reg = <2>;
 		status = "okay";
 	};
 	
 };
 
 // Override names w.r.t. what NPD team use.
-&adapter_exp {
+&tca9539 {
     gpio-line-names = "USB_IOUT1_EN",
                       "USB_IOUT2_EN",
                       "USB_IOUT1_FAULT",
@@ -205,7 +206,7 @@
                       "VOLT_MUX_A",
                       "VOLT_MUX_B",
                       "VOLT_MUX_C",
-                      "GPIO_P07",
+                      "EXP_RST",
                       "TPM_IRQ",
                       "TPM_CS",
                       "TPM_RST",
@@ -246,7 +247,7 @@
         #interrupt-cells = <2>;
         
         // Current PortExpander doesn't contain reset line
-        // reset-gpios = <&adapter_exp 2 GPIO_ACTIVE_LOW>;
+        // reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
 
         // List as gpiochip6 by gpioinfo command.
         gpio-line-names = "GPIO_CDT_1",
@@ -593,7 +594,6 @@
 			};
 		};
 	};    
-
 };
 
 &mipi_csi_0 {
@@ -625,6 +625,5 @@
         	status = "okay";
     	};
 };
-
 
 

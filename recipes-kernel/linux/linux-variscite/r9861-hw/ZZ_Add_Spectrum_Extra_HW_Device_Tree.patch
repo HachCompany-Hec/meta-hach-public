@@ -5,4 +5,4 @@
  			  imx8qm-mek-revd-sof-wm8962.dtb imx8qm-mek-sof.dtb
  dtb-$(CONFIG_ARCH_MXC) += hach_device.dtb
 +dtb-$(CONFIG_ARCH_MXC) += hach_device_breadboard.dtb
-+dtb-$(CONFIG_ARCH_MXC) += hach_device_rev3.dtb
++dtb-$(CONFIG_ARCH_MXC) += hach_device_rev2.dtb

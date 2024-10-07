@@ -4,15 +4,14 @@
  * Copyright 2020-2023 Variscite Ltd.
  */
 
-#include "hec_rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
 	model = "HACH generic bootloader";
-
+	
 	chosen {
 		stdout-path = &uart2;
 	};
-
 };
 
 // NOTE:: Due to OTG design issue, Use USB-1 as Peripheral model ONLY.
@@ -31,7 +30,18 @@
 	scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;
 	sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
 	status = "okay";
-	
+    
+    // GPIO_DISP : GPIO expander [Display Adapter Board] NXP PCA9555 -
+    pca9555_GPIO_DISP: gpio@24 {
+        compatible = "nxp,pca9555";
+        reg = <0x24>;
+        #address-cells = <0>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        status = "okay";
+    };
+    
     // GPIO_EXP_SUPPLY : GPIO expander [Main Board] NXP PCA9555 -
     pca9555_EXP_SUPPLY: gpio@26 {
         compatible = "nxp,pca9555";
@@ -40,26 +50,9 @@
         gpio-controller;
         #gpio-cells = <2>;
 
-        // List as gpiochip8 by gpioinfo command.
-        gpio-line-names = "GPIO_V_LAMP_ADJ_ALERT",
-                          "GPIO_V_LAMP_ADJ_EN",
-                          "GPIO_LAMP_ON",
-                          "GPIO_TP_RESTART",
-                          "GPIO_MB_REF_PDT7",
-                          "GPIO_MB_REF_PDT0",
-                          "GPIO_MB_REF_PDT1",
-                          "GPIO_MB_REF_PDT5",
-                          "GPIO_VCC_EN",
-                          "GPIO_9_reserved",
-                          "GPIO_VCC_USB_EN",
-                          "GPIO_V_ANALOG_EN",
-                          "GPIO_VCC_1V8_EN",
-                          "GPIO_V_LAMP_EN",
-                          "GPIO_VM_EN",
-                          "GPIO_15_RESERVE_GPIO_1";
-
         status = "okay";
     };
+    
 };
 
 

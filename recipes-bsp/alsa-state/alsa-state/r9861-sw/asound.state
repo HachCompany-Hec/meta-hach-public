@@ -190,8 +190,8 @@ state.wm8904audio {
         control.15 {
                 iface MIXER
                 name 'Headphone Volume'
-                value.0 35
-                value.1 35
+                value.0 63
+                value.1 63
                 comment {
                         access 'read write'
                         type INTEGER

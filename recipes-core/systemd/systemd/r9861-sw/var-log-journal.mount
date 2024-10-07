@@ -1,0 +1,10 @@
+[Unit]
+Before=systemd-journal-flush.service
+
+[Install]
+RequiredBy=systemd-journal-flush.service
+
+[Mount]
+What=/opt/hach/data/logs
+Where=/var/log/journal
+Options=noauto,bind

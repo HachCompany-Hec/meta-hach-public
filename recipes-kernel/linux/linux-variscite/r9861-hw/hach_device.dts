@@ -5,7 +5,7 @@
  * Hach r9861 device tree.
  */
 
-#include "hec_rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
     model = "Hach r9861 Spectrophotometer";
@@ -182,23 +182,22 @@
 &ecspi2 {
     pinctrl-names = "default";
     fsl,spi-num-chipselects = <3>;
-    cs-gpios =  <&tca9539 9 GPIO_ACTIVE_LOW>,	// Adapterboard TPM CS
-                <&gpio4 21 GPIO_ACTIVE_LOW>,    // Adapterboard Nor Flash CS
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,	   // Adapterboard TPM CS
                 <&pca9555_MB_EXP_GPIO 10 GPIO_ACTIVE_LOW>; // MB AD4632 (Mess1) CS
     status = "okay";
 
 	// AD4632-24BBCZ ADC
-	ad4632: spidev@2 {
+	ad4632: spidev@1 {
 		compatible = "var,spidev";
 		spi-max-frequency = <20000000>;
-		reg = <2>;
+		reg = <1>;
 		status = "okay";
 	};
 	
 };
 
 // Override names w.r.t. what NPD team use.
-&tca9539 {
+&adapter_exp {
     gpio-line-names = "USB_IOUT1_EN",
                       "USB_IOUT2_EN",
                       "USB_IOUT1_FAULT",
@@ -206,7 +205,7 @@
                       "VOLT_MUX_A",
                       "VOLT_MUX_B",
                       "VOLT_MUX_C",
-                      "EXP_RST",
+                      "GPIO_P07",
                       "TPM_IRQ",
                       "TPM_CS",
                       "TPM_RST",
@@ -220,6 +219,11 @@
     usb_iout1-hog {
 	    gpio-hog;
 	    gpios = <0 0>;
+	    output-high;
+    };
+    usb_iout2-hog {
+	    gpio-hog;
+	    gpios = <1 0>;
 	    output-high;
     };
 };
@@ -247,7 +251,7 @@
         #interrupt-cells = <2>;
         
         // Current PortExpander doesn't contain reset line
-        // reset-gpios = <&tca9539 2 GPIO_ACTIVE_LOW>;
+        // reset-gpios = <&adapter_exp 2 GPIO_ACTIVE_LOW>;
 
         // List as gpiochip6 by gpioinfo command.
         gpio-line-names = "GPIO_CDT_1",
@@ -385,70 +389,10 @@
 
 // I2C#C
 &i2c4 {
-
-	// Goodix GT928 Capacitive Touch Controller (for Winstar/Densitron Display)
-	// I2c should be 0x5d or 0x14
-	gt928_ts_5d: gt928_ts@5d {
-		compatible = "goodix,gt928";
-		reg = <0x5d>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_captouch>;
-		interrupt-parent = <&gpio4>;
-		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
-        irq-gpios = <&gpio4 25 IRQ_TYPE_EDGE_FALLING>;
-        // disable reset-gpio, otherwise touch will be disabled while sleeping
-        //reset-gpios = <&pca9555_MB_EXP_GPIO 3 GPIO_ACTIVE_LOW>;
-		touchscreen-size-x = <1280>;
-		touchscreen-size-y = <800>;
-        touchscreen-x-mm = <217>;
-        touchscreen-y-mm = <136>;
-		//touchscreen-inverted-x;
-		//touchscreen-inverted-y;
-		wakeup-source;
-		status = "okay";
-	};
-	
-	// tempfix: TS changes address when reset-gpio is toggled.
-	gt928_ts_14: gt928_ts@14 {
-		compatible = "goodix,gt928";
-		reg = <0x14>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_captouch>;
-		interrupt-parent = <&gpio4>;
-		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
-        // irq-gpios = <&gpio4 25 IRQ_TYPE_EDGE_FALLING>;
-        // disable reset-gpio, otherwise touch will be disabled while sleeping
-        // reset-gpios = <&pca9555_MB_EXP_GPIO 3 GPIO_ACTIVE_LOW>;
-		touchscreen-size-x = <1280>;
-		touchscreen-size-y = <800>;
-        touchscreen-x-mm = <217>;
-        touchscreen-y-mm = <136>;
-		//touchscreen-inverted-x;
-		//touchscreen-inverted-y;
-		wakeup-source;
-		status = "okay";
-	};
-
-    // ilitek,ili251x
-	ili2511_ts_41: ili2511_ts@41 {
-		compatible = "ilitek,ili251x";
-		reg = <0x41>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_captouch>;
-		interrupt-parent = <&gpio4>;
-		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
-        //irq-gpios = <&gpio4 25 IRQ_TYPE_EDGE_FALLING>;
-        // disable reset-gpio, otherwise touch will be disabled while sleeping
-        //reset-gpios = <&pca9555_MB_EXP_GPIO 3 GPIO_ACTIVE_LOW>;
-
-		wakeup-source;
-		status = "okay";
-	};
-	
     // sitronix
-	sitronix_ts: st1727_ts@55 {
+	sitronix_ts: st1727_ts@38 {
 		compatible = "sitronix,st1633";
-		reg = <0x55>;
+		reg = <0x38>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&pinctrl_captouch>;
 		interrupt-parent = <&gpio4>;
@@ -520,6 +464,13 @@
                           "GPIO_15_RESERVE_GPIO_1";
 
         status = "okay";
+        
+        // enable tp
+		//tp-hog {
+		//	gpio-hog;
+		//	gpios = <3 0>;
+		//	output-high;
+		//};
     };
     
     // GPIO_DISP : GPIO expander [Display Adapter Board] NXP PCA9555 -
@@ -549,7 +500,7 @@
                           "GPIO_DISP_UPDN",
                           "GPIO_DISP_DIR",
                           "GPIO_DISP_RESET_N",
-                          "GPIO_DISP_STANDBY",
+                          "GPIO_DISP_STANDBY_N",
                           "GPIO_LED_EN",
                           "GPIO_VCC_AL_PG_OD",
                           "GPIO_VCC_AL_EN";
@@ -563,19 +514,19 @@
 			output-high;
 		};
 		
-        // pull down standby pin of our display
+        // pull up standby pin of our display
 		disp_standby-hog {
 			gpio-hog;
 			gpios = <12 0>;
-			output-low;
+			output-high;
 		};
 		
-        // pull down ambilight enable pin
-		//disp_led-hog {
-		//	gpio-hog;
-		//	gpios = <13 0>;
-		//	output-low;
-		//};
+        // pull up ambilight enable pin
+		disp_led-hog {
+			gpio-hog;
+			gpios = <13 0>;
+			output-high;
+		};
 		
     };
     
@@ -594,6 +545,7 @@
 			};
 		};
 	};    
+
 };
 
 &mipi_csi_0 {
@@ -625,5 +577,6 @@
         	status = "okay";
     	};
 };
+
 
 
