@@ -121,6 +121,8 @@
         #gpio-cells = <2>;
         interrupt-controller;
         #interrupt-cells = <2>;
+        
+        #address-cells = <0>;
         reset-gpios = <&gpio4 21 GPIO_ACTIVE_LOW>;
 
         gpio-line-names = "GPIO_P00",
@@ -259,8 +261,6 @@
         compatible = "infineon,slb9670";
         reg = <0>;
         spi-max-frequency = <20000000>;
-        interrupt-parent = <&adapter_exp>;
-        interrupts = <8 IRQ_TYPE_EDGE_FALLING>;
 
         status = "okay";
     };

@@ -14,7 +14,7 @@
 //! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
 //--------------------------------------------------------------------------------------------------------------------//
 
-#include "hec_rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
     model = "Hach r2103 controller main board. Rev 2";
@@ -39,12 +39,6 @@
     gpio-leds {
         compatible = "gpio-leds";
         status = "okay";
-
-        heartbeat {
-            label = "Heartbeat";
-            linux,default-trigger = "heartbeat";
-            gpios = <&gpio5 13 GPIO_ACTIVE_HIGH>;
-        };
     };
 
     backlight: backlight {
@@ -121,7 +115,7 @@
 
         //enable-gpios = <&pcal9539_displayBrdPortExp 8 GPIO_ACTIVE_HIGH>;
         //power-supply = <&pcal9539_displayBrdPortExp 12 GPIO_ACTIVE_HIGH>;
-        reset-gpios =  <&pcal9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
+        reset-gpios =  <&tcal9539_displayBrdPortExp 14 GPIO_ACTIVE_HIGH>;
 
         panel-timing {
             clock-frequency = <44900000 51200000 63000000>;
@@ -207,8 +201,8 @@
     // For the FEC ethernet switch control
     pinctrl_ecspi2: ecspi2grp {
         fsl,pins = <
-            MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x12
-            MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x12
+            MX8MP_IOMUXC_ECSPI2_SCLK__ECSPI2_SCLK               0x04
+            MX8MP_IOMUXC_ECSPI2_MOSI__ECSPI2_MOSI               0x04
             MX8MP_IOMUXC_ECSPI2_MISO__ECSPI2_MISO               0x12
             MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25                   0x12            // Pin  25, GPIO_3 FEC/Switch SPI CS
         >;
@@ -221,12 +215,20 @@
          >;
     };
 
+    // For USB C, INTB/OUT3 (disconnected) and ID pin on PTN5150
+	pinctrl_extcon: extcongrp {
+		fsl,pins = <
+			MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05				    0x10
+		>;
+	};
+
     // Main Board Port Expander - IRQ
-    pinctrl_pcal9539_mb: gpioMBPEIrq {
+    pinctrl_tcal9539_mb: gpioMBPEIrq {
         fsl,pins = <
-            MX8MP_IOMUXC_SAI1_RXD2__GPIO4_IO04                  0x12            // Pin  72, GPIO_9 IMX8MP shows GPIO1_IO05 also valid
+            MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x12            // Pin  39, GPIO_8, GPIO5_IO13
         >;
     };
+
     // PSE controller - IRQ
     pinctrl_pseController_mb: pseCtrlIrq {
         fsl,pins = <
@@ -235,12 +237,7 @@
     };
 
     // Display Board Port Expander - IRQ
-    pinctrl_pcal9539_displaybd: gpioDisplayPEIrq {
-        // PUll Disabled, CMOS, WEAK Pull Up, Open Drain Disable, Fast Slew, x4 drive strength.
-        fsl,pins = <
-            MX8MP_IOMUXC_ECSPI2_SS0__GPIO5_IO13                 0x52            // Pin  39, GPIO_8, GPIO5_IO13
-        >;
-    };
+    // REMOVED in Rev 3 main, Rev 4 display
 
     // Ambient Light Sensor - IRQ
     pinctrl_ambientLight_db: AmbLightIrq {
@@ -315,25 +312,21 @@
 // SPI for the Ethernet switch control
 &ecspi2 {
     pinctrl-names = "default";
-    fsl,spi-num-chipselects = <3>;
+    fsl,spi-num-chipselects = <2>;
     pinctrl-0 = <&pinctrl_ecspi2>;
-    // TODO: can we extend rather than re-declare the cs-gpios, i.e. with a "+=" syntax?
+
     cs-gpios =
-                <&tca9539 9 GPIO_ACTIVE_LOW>,    // GPIO_P09 - TPM
-                <&gpio4  21 GPIO_ACTIVE_LOW>,    // Pin 23, GPIO_1, GPIO4_IO21 - NOR flash
+                <&adapter_exp 9 GPIO_ACTIVE_LOW>,    // GPIO_P09 - TPM
                 <&gpio4  25 GPIO_ACTIVE_LOW>;    // Pin 25, GPIO_3, GPIO4_IO25 - FEC switch
     status = "okay";
 
-    // Switch appears to only probe correctly if it's the first device declared, regardless of address or CS GPIO sequence.
-    // More testing required.
-    // Thus, TPM & NOR Flash are redeclared with same addresses below.
     // Ethernet switch is also the PHY for the CDI network interface.
-    ksz8795clx: switch@2 {
+    ksz8795clx: switch@1 {
         compatible = "microchip,ksz8795";
-        reg = <2>;
-        reset-gpios = <&tca9539 0 GPIO_ACTIVE_LOW>; // GPIO_P00
+        reg = <1>;
+        reset-gpios = <&adapter_exp 0 GPIO_ACTIVE_LOW>; // GPIO_P00
         reset-duration = <100>;
-        spi-max-frequency = <20000000>;
+        spi-max-frequency = <10000000>;  // slow down the rate for thermal margin
         pinctrl-names = "default";
         pinctrl-0 = <&pinctrl_ksz>;
         interrupt-parent = <&gpio4>;  // Pin 26, GPIO_4, GPIO4_IO26
@@ -376,8 +369,34 @@
     };
 };
 
+//////////////////////////////////////////////////
+// ToDo: Main Board Rev3 has USB0 routed to modem
+// usb port on main board and the USB1 routed to
+// the usb-c on the display board. The display
+// board should support OTG where as the main board
+// modem usb only needs to be host. As a result,
+// until the routing is swapped OTG can't be 
+// supported on the usb-c port.
+//
+// When Main Board Rev4 is release, the device tree
+// is already setup to support OTG on the usb-c
+// all that is required is to change dr_mode in the 
+// node usb_dwc3_0 from "host" to "otg". If swapped
+// before Rev4 then the main board usb will change
+// to host when a UFP is connected to the usb-c
+// otherwise will be in device mode (only supporting
+// DFP devices).
+//////////////////////////////////////////////////
+
 // USB interfaces -
 &usb3_phy0 {
+    fsl,phy-tx-vref-tune = <0xe>;
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vboost-level = <5>;
+    fsl,phy-comp-dis-tune = <7>;
+    fsl,pcs-tx-deemph-3p5db = <0x21>;
+    fsl,phy-pcs-tx-swing-full = <0x7f>;
+
     status = "okay";
 };
 
@@ -387,7 +406,20 @@
 
 &usb_dwc3_0 {
     dr_mode = "host";
-    status = "okay";
+    hnp-disable; // disable Host Negotiation Protocol
+    srp-disable; // disable the Session Request Protocol 
+    adp-disable; // disable the Attach Detection Protocol
+    usb-role-switch; // dynamically switch between host and peripheral roles
+	role-switch-default-mode = "none";
+	snps,dis-u1-entry-quirk;
+	snps,dis-u2-entry-quirk;
+	status = "okay";
+
+    port {
+        usb3_drd_sw: endpoint {
+            remote-endpoint = <&typec_dr_sw>;
+        };
+    };
 };
 
 &usb3_phy1 {
@@ -400,9 +432,9 @@
     status = "okay";
 };
 
-&usb_dwc3_1 {
+&usb_dwc3_1 {	
     dr_mode = "host";
-    status = "okay";
+	status = "okay";
 };
 
 // I2C bus devices
@@ -424,10 +456,10 @@
                       "unused",                 // Line 2
                       "unused",                 // Line 3
                       "unused",                 // Line 4
-                      "unused",                 // Line 5
+                      "PTN_ID",                 // Line 5 PTN5150 ID line for driving vbus enable line
                       "AmbientLightInt",        // Line 6 Ambient Light sensor interrupt
                       "unused",                 // Line 7
-                      "HecAdptrIoExpReset",     // Line 8 Reset Line for tca9539 IO Expander on HEC Adapter. TODO: verify
+                      "unused",                 // Line 8
                       "unused",                 // Line 9
                       "PhyReset",               // Line 10 ?????
                       "unused",                 // Line 11
@@ -498,7 +530,7 @@
                       "unused",                 // Line 1
                       "unused",                 // Line 2
                       "unused",                 // Line 3
-                      "MainBrdIoExpInt",        // Line 4 Interrupt line coming from pcal9539_mainBrdPortExp
+                      "unused",                 // Line 4
                       "unused",                 // Line 5
                       "unused",                 // Line 6
                       "unused",                 // Line 7
@@ -515,9 +547,9 @@
                       "unused",                 // Line 18
                       "unused",                 // Line 19
                       "unused",                 // Line 20
-                      "HecAdptrSpiFlashCS",     // Line 21 SPI Chip select for HEC NOR flash GPIO4_IO21
+                      "HecAdptrIoExpReset",     // Line 21 Reset Line for adapter_exp IO Expander on HEC Adapter. GPIO4_IO21
                       "HecRTCInt",              // Line 22 Interrupt for Real-time clock on HEC adapter
-                      "HecAdptrIoExpInt",       // Line 23 Interrupt Line for tca9539 IO Expander on HEC Adapter.
+                      "HecAdptrIoExpInt",       // Line 23 Interrupt Line for adapter_exp IO Expander on HEC Adapter.
                       "unused",                 // Line 24
                       "KSZSwitchCS*",           // Line 25 SPI Chip select for KSZ Switch on FEC port
                       "KSZSwitchInt*",          // Line 26 IRQ for KSZ Switch
@@ -535,7 +567,7 @@
                       "unused",                 // Line 1
                       "unused",                 // Line 2
                       "unused",                 // Line 3
-                      "???",                 // Line 4
+                      "???",                    // Line 4
                       "unused",                 // Line 5
                       "unused",                 // Line 6
                       "unused",                 // Line 7
@@ -544,11 +576,11 @@
                       "unused",                 // Line 10
                       "unused",                 // Line 11
                       "unused",                 // Line 12
-                      "DisplayBrdIoExpInt",     // Line 13 Interrupt line coming from pcal9539_displayBrdPortExp
+                      "MainBrdIoExpInt",        // Line 13 Interrupt line coming from tcal9539_mainBrdPortExp
                       "unused",                 // Line 14
                       "unused",                 // Line 15
                       "unused",                 // Line 16
-                      "unused",                 // Line 17
+                      "spi1 CS0",               // Line 17
                       "i2c2-scl",               // Line 18 scl signal to &i2c3
                       "i2c2-sda",               // Line 19 sda signal to &i2c3
                       "i2c3-scl",               // Line 20 scl signal to &i2c4
@@ -570,7 +602,7 @@
     // replaces it with the names from the Rialto Main Board Schematic. The
     // schematic names start with GPIO_P##, but those are left off so if the
     // signal moves, it doesn't require the name to change.
-&tca9539 {
+&adapter_exp {
     // /delete-property/ gpio-line-names;
     gpio-line-names = "ENET1_SW_RST*",
                       "DISP_IOEXP_RST*",
@@ -579,43 +611,43 @@
                       "TP35",
                       "TP36",
                       "TP37",
-                      "GPIO_RST",
+                      "GPIO_P07",
                       "TPM_IRQ",
                       "TPM_CS",
                       "TPM_RST",
                       "FLASH_WP",
-                      "ID0",
-                      "ID1",
-                      "ID2",
-                      "ID3";
+                      "REV_ID0",
+                      "REV_ID1",
+                      "REV_ID2",
+                      "REV_ID3";
 };
 
 //
 // I2C_A interface - Rialto main board additions
 //
 &i2c3 {
-    // GPIO expander [Main Board] NXP PCAL9539APW -
+    // GPIO expander [Main Board] TI TCAL9539RTW -
     // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
-    pcal9539_mainBrdPortExp: gpio@75 {
+    tcal9539_mainBrdPortExp: gpio@75 {
         compatible = "nxp,pcal6416";
         reg = <0x75>;
 
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_pcal9539_mb>;
+        pinctrl-0 = <&pinctrl_tcal9539_mb>;
         gpio-controller;
         #gpio-cells = <2>;
 
-        // uses GPIO9, SOM pin 72 for interrupt which is on GPIO4_IO04
-        interrupt-parent = <&gpio4>;
-        interrupts = <04 IRQ_TYPE_EDGE_FALLING>;
+        // uses GPIO8, SOM pin 39 for interrupt which is on GPIO5_IO13
+        interrupt-parent = <&gpio5>;
+        interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
 
         #address-cells = <0>; // to stop warning
         interrupt-controller;
         #interrupt-cells = <2>;
-        
+
          // GPIO_PO2 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&tca9539 3 GPIO_ACTIVE_LOW>;
+        reset-gpios = <&adapter_exp 3 GPIO_ACTIVE_LOW>;
 
         // The gpio lines on the main board I/O Expander.
         // The names are from the Rialto Main Board Schematic. 
@@ -626,7 +658,7 @@
                           "MAIN_TEMP_INT*",
                           "USB1_OTG_FAULT",
                           "USB1_OTG_PWR",
-                          "USBH_VBUS_EN",
+                          "USBH_VBUS_EN/TP65",
                           "USBH_FAULT",
                           "POE_TPH",
                           "POE_TPL",
@@ -642,13 +674,14 @@
 
         status = "okay";
 
-        // GPIO_USBH_VBUS_EN hogged (preset and held) to "enabled" state during boot (see journalctl -b)
-        host-usb-power-hog {
+        // USB1_OTG_PWR hogged (preset and held) to "enabled" state during boot for modem (see journalctl -b)
+        host-usb-b-power-hog {
             gpio-hog;
-            gpios = <6 GPIO_ACTIVE_HIGH>;
-            output-high; 
-            line-name = "GPIO_USBH_VBUS_EN";
+            gpios = <5 GPIO_ACTIVE_HIGH>;
+            output-high;
+            line-name = "USB1_OTG_PWR";
         };
+
     };
 
     tcn75a_mb_temp: tcn75a_mb_temp@4f {
@@ -656,7 +689,7 @@
         reg = <0x4f>;
         // uses main board GPIO port expander P0_3, pin 7 for interrupt which is on GPIO_TEMP_MEAS_INT
         // Note: inclusion of the interrupt may or may not make a difference. Initial testing does not
-        interrupt-parent = <&pcal9539_mainBrdPortExp>;
+        interrupt-parent = <&tcal9539_mainBrdPortExp>;
         interrupts = <3 IRQ_TYPE_EDGE_FALLING>;
         label="MainBoardTempSensor";
         status = "okay";
@@ -670,13 +703,99 @@
         status = "okay";
     };
 
-    // ADS1115 4 channel for current measurement on the main board
-    // TODO: add port presets as on r2102/2101
+    //EEPROM for Hardware ID on the Pwr board
+    eeprom_pb: at24c04c@54 {
+        compatible = "atmel,24c04";
+        reg = <0x54>;
+        label="PwrBoardEEPROM";
+        status = "okay";
+    };
+
+    // ADS1115 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // pga (full scale):    0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
+    //
+    // Samples per second (ADS1015):
+    //                      0: 128
+    //                      1: 250
+    //                      2: 490
+    //                      3: 920
+    //                      4: 1600 (default)
+    //                      5: 2400
+    //                      6: 3300
+    //                      7: 3300
+    //
+    // Samples per second (ADS1115):
+    //                      0: 8
+    //                      1: 16
+    //                      2: 32
+    //                      3: 64
+    //                      4: 128 (default)
+    //                      5: 250
+    //                      6: 475
+    //                      7: 860
     adc_current: ads1115@48 {
         compatible = "ti,ads1115";
         reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
         label="MainBoardCurrentADC";
         status = "okay";
+
+        channel@0{
+            reg = <0>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@1{
+            reg = <1>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@2{
+            reg = <2>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@3{
+            reg = <3>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@4{
+            reg = <4>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@5{
+            reg = <5>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@6{
+            reg = <6>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
+        channel@7{
+            reg = <7>;
+            ti,gain = <1>;
+            ti,datarate = <5>;
+        };
     };
 
     // TPS23861 Ethernet POE PSE
@@ -717,39 +836,32 @@
     // GPIO expander on the Display Board 
     // NOTE: use the PCAL6416 driver link since it is programmatically identical with latching,
     // interrupts and reset. Voltages, addressing and packaging differ.
-    pcal9539_displayBrdPortExp: gpio@74 {
+    tcal9539_displayBrdPortExp: gpio@74 {
         compatible = "nxp,pcal6416";
         reg = <0x74>;
 
-        pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_pcal9539_displaybd>;
         gpio-controller;
         #gpio-cells = <2>;
 
-        // SOM pin 39 for interrupt which is on GPIO5_IO13
-        interrupt-parent = <&gpio5>;
-        interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
-        #address-cells = <0>; // to stop warning
-        interrupt-controller;
-        #interrupt-cells = <2>;
+        // There is no interrupt pin as all channels are outputs
 
         // GPIO_PO4 line is a reset line for the port exapnader on 
         //the adapter board tied to the Port expander on the HEC adapter board.
-        reset-gpios = <&tca9539 1 GPIO_ACTIVE_LOW>;
+        reset-gpios = <&adapter_exp 1 GPIO_ACTIVE_LOW>;
        
-        // List as gpiochip7 by gpioinfo command.
+        // List as gpiochip8 by gpioinfo command.
         gpio-line-names = "LED_RED_LO",
                           "LED_RED_HI",
                           "LED_AMB_LO",
                           "LED_AMB_HI",
-                          "LED_WHT1_LO", 
+                          "TP39", 
                           "LED_WHT1_HI", 
                           "LED_WHT2_LO",
                           "LED_WHT2_HI",
                           "LCD_TFT_BIAS_EN",
                           "LCD_TFT_SELB",
-                          "LCD_TFT_L/R",
-                          "LCD_TFT_U/D",
+                          "USB_C_CC_EN*",
+                          "USB_C_VBUS_EN",
                           "LCD_TFT_VDD*",  // Active Low enable. 
                           "LCD_TP_RESET*",
                           "LCD_TFT_RESET*",
@@ -776,27 +888,12 @@
             line-name = "lcd-tft-selb";
         };
 
-        // Setting L/R scanning setting on the display
-        lcd-tft-l-r-hog {
-            gpio-hog;
-            gpios = <10 GPIO_ACTIVE_HIGH>;
-            output-high;
-            line-name = "lcd-tft-left-right";
-        };
-
-        // Setting U/D scanning setting on the display
-        lcd-tft-u-d-hog {
-            gpio-hog;
-            gpios = <11 GPIO_ACTIVE_HIGH>;
-            output-low;
-            line-name = "lcd-tft-up-down";
-        };
 
         // Display driver controls this line. VDD Line is inverted logic.
-        // WARNGIN: HW Documentation says this line should come up before Bias
+        // WARNING: HW Documentation says this line should come up before Bias
         // enable line, but doesn't specify any specific timing constraints. 
-        // Outputing high on this line turns off power to the display. 
-        // Outputing low on this line turns on power to the display. 
+        // Outputting high on this line turns off power to the display.
+        // Outputting low on this line turns on power to the display.
         lcd-tft-vdd-hog {
             gpio-hog;
             gpios = <12 GPIO_ACTIVE_HIGH>;
@@ -815,6 +912,26 @@
         };
 
     };
+
+	/* USB Type-C Controller */
+	typec@1d {
+		compatible = "nxp,ptn5150";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_extcon>;
+		reg = <0x1d>;
+        // vbus-gpios = <&tcal9539_displayBrdPortExp 11 GPIO_ACTIVE_HIGH>; // Not needed due to control with ID line
+        // Int is Pin 72 GPIO1_IO05
+        int-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+        irq-is-id-quirk; // See: https://github.com/varigit/linux-imx/commit/fbe6aa2a9c014fdb10b29a715a1be695dac60828
+		status ="okay";
+
+		port {
+			typec_dr_sw: endpoint {
+				remote-endpoint = <&usb3_drd_sw>;
+			};
+		};
+
+	};
 
     // Densitron Capacitive touch controller 
     /*
@@ -857,9 +974,7 @@
         interrupt-parent = <&gpio4>;
         interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
 
-        //irq-gpios = <&gpio4 27 IRQ_TYPE_EDGE_FALLING>; // TODO: remove if not used
-        // GPIO_PO4 line is a reset line tied with Port expander Reset line with external pullup.
-        reset-gpios = <&pcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>; // TODO: Verify
+        reset-gpios = <&tcal9539_displayBrdPortExp 13 GPIO_ACTIVE_LOW>;
 
         touchscreen-size-x = <1024>;
         touchscreen-size-y = <600>;
@@ -899,7 +1014,7 @@
     eeprom@50 {
         compatible = "microchip,24c04", "atmel,24c04";
         reg = <0x50>;
-        label="DispBoardEEProm";
+        label="DispBoardEEPROM";
         status = "okay";
     };
 
@@ -921,8 +1036,8 @@
         label="DispBoardTempSensor";
         status = "okay";
 
-        // Interrupt is TCA9539 Pin 2
-        interrupt-parent = <&tca9539>;
+        // Interrupt is adapter_exp Pin 2
+        interrupt-parent = <&adapter_exp>;
         interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
     };
 };
