@@ -8,7 +8,7 @@ CRBFL="\e[31m\e[1m\e[5m"; LF="\n"; TB="\t";
 # defaults:
 PROJECT_NAME=""
 PREMIRROR_URL=""
-LAYER="PUBLIC"
+LAYER="public"
 QEMU_MACHINE="qemux86-64"
 
 QEMU_BUILD="false"
@@ -30,65 +30,28 @@ color_code(){
     printf "\e[${1};1m"
 }
 
-#
-## Banner
-#
-banner(){
-    lines=(
-    "HACH provides the following ${CGBUL}${LAYER}${CE} image"
-    ""
-    "    Image : \"${CYBUL}hach-image${CE}\""
-    "    Kernel: \"${CYBUL}virtual/kernel${CE}\""
-    "    U-Boot: \"${CYBUL}virtual/bootloader${CE}\""
-    "    Docker: \"${CYBUL}virtual/docker${CE}\""
-    ""
-    "Build Image Ex. - \"${CYBUL}bitbake hach-image-swu${CE}\""
-)
-
-    # find the length of the longest line
-    width=0
-    for i in "${lines[@]}"; do
-
-        # strip non-printable chars before measuring str len
-        i="$(sed 's/\\e\[[0-9;]*m//g' <<< $i)"
-
-        # check length of string
-        if [ ${#i} -gt $width ]; then
-            width=${#i}
-        fi
-    done
-
-    # print the banner
-    printf '+%*s+\n' $(($width + 2)) "" | tr ' ' '-'
-    for i in "${lines[@]}"; do
-        printf "| %b " "$i"
-        w="$(sed 's/\\e\[[0-9;]*m//g' <<< $i | wc -c)"
-        printf '%*s|\n' $(($width - $w + 1)) "" 
-    done
-    printf '+%*s+\n' $(($width + 2)) "" | tr ' ' '-'
-}
-
-#
-## Usage guide.
-#
+# Usage guide.
 usage() {
+    echo -e "${LF}"
+    echo -e "Usage: ${CG}source export ${CE}[${CB}options${CE}]"
+
+    echo -e "${TB}-m [project name]"
+
+    # Bullet point list for project names
+    for target in "${TARGETS[@]}"; do
+        name=$(echo $target | cut -d';' -f1)
+        description=$(echo $target | cut -d';' -f2)
+        echo -e "${TB}${TB}• ${name}: ${description}"
+    done
+
+    echo -e "${TB}-p [premirror URL] \t\tdefault: \"${CW}${PREMIRROR_URL}${CE}\""
+    echo -e "${TB}-q \t\t\t\tbuild for qemu (ie. \"host build\") instead of real hardware"
+    echo -e "${TB}-o \t\t\t\tbuild the open source public layer only"
 
     echo -e "${LF}"
-    echo -e "Usage: ${CG}source export ${CE} [${CB}Options${CE}]"
-    echo -e "${TB}${CB}Options:${CE}"
-    echo -e "${TB}${TB}-m [${CK}project name${CE}]"
-    code=33
-    for i in "${TARGETS[@]}"; do
-        IFS=';' read -ra PROJECT <<< "$i"
-        echo -e "${TB}${TB}${TB}$(color_code ${code})${PROJECT[0]}${CE}: ${CK}${PROJECT[1]}${CE}"
-        ((code++))
-    done
-    echo -e "${TB}${TB}-p [${CK}premirror URL${CE}] \t\tdefault: \"${CW}${PREMIRROR_URL}${CE}\""
-    echo -e "${TB}${TB}-q \t\t\t\tbuild for qemu (ie. \"host build\") instead of real hardware"
-    echo -e ""
-    echo -e "${TB}Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
+    echo -e "Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
     echo -e "${LF}"
-    return 1
+    return 
 }
 
 distro_is_valid(){
@@ -102,9 +65,7 @@ distro_is_valid(){
     return 1
 }
 
-#
-## Main function, Prepare the Layer for Yocto build system readiness.
-#
+# Main function, Prepare the Layer for Yocto build system readiness.
 main(){
     # Check the command line parameters.
     while [ $# -gt 0 ]; do
@@ -124,30 +85,36 @@ main(){
                     return 1
                 else
                     PROJECT_NAME="$2"
-                    echo -e "${LF}${CW}PROJECT_NAME${CE}: ${CGBUL}${PROJECT_NAME}${CE}"
+                    echo -e "${LF}${CW}PROJECT_NAME${CE}:${TB}${CG}${PROJECT_NAME}${CE}"
                 fi
                 # Move past argument.
                 shift
                 ;;
             -q) QEMU_BUILD="true" ;;
+            -o) LAYER="public" ;;
              *) usage
                  return 1
         esac
         shift
     done
 
+    # Public build of QEMU is not possible.
+    if [[ "$LAYER" == "public" && "$QEMU_BUILD" == true ]]; then
+        echo -e "${LF}${CR}ERROR: QEMU does not support a build using public layer only.${CE}"
+        return 1
+    fi
+    
     # Sanity check, System must have PROJECT_NAME name if it is being setup for very first time.
     if [[ "$PROJECT_NAME" == "" ]]; then
-        echo -e "${LF}${CRBFL}ERROR: A PROJECT name is missing!, Yocto must have PROJECT name.${CE}"
-
+        echo -e "${LF}${CR}ERROR: A PROJECT name is missing!, Yocto must have PROJECT name.${CE}"
         usage
         return 1
     fi
 
     if [[ "$QEMU_BUILD" == "true" ]]; then
-        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${QEMU_MACHINE}${CE}"
+        echo -e "${CW}MACHINE_NAME${CE}:${TB}${CG}${QEMU_MACHINE}${CE}"
     else
-        echo -e "${CW}MACHINE_NAME${CE}: ${CGBUL}${PROJECT_NAME}-hw${CE}"
+        echo -e "${CW}MACHINE_NAME${CE}:${TB}${CG}${PROJECT_NAME}-hw${CE}"
     fi
 
     if [ -z "${WDIR}" ]; then
@@ -169,17 +136,12 @@ main(){
     # Source Poky Yocto Oe-Init script.
     . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
-    banner
 
     if [ $FIRST_TIME -eq 1 ]; then
         mkdir -p conf
-        cp ../sources/meta-hach-private/buildconf/*.conf conf/
+        cp ../sources/meta-hach-${LAYER}/buildconf/*.conf conf/
         sed -e "s,^PROJECT =.*,PROJECT = '$PROJECT_NAME'," -i conf/local.conf
         local distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
-        echo -e " ${CW}PROJECT${CE} = ${CYBUL}${distroName}${CE}${LF}"
-        echo -e " ${CM}+---------------------------------------------------+${CE}"
-        echo -e " ${CM}| HACH Private Layer set as primary layer - ENABLED |${CE}"
-        echo -e " ${CM}+---------------------------------------------------+${CE}${LF}"
     else
         # This block checks and make sure that we have correct PROJECT name in local.conf. User may switch PROJECT
         # type to build new image from previously set PROJECT.
@@ -189,9 +151,11 @@ main(){
 
             # Re-read changed distro name.
             distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
-            echo -e " ${CW}PROJECT${CE} = ${CYBUL}${distroName}${CE}${LF}"
         fi
     fi
+
+    echo -e "${CW}DISTRO:${CE}${TB}${TB}${CG}${distroName}${CE}"
+    echo -e "${CW}IMAGE:${CE}${TB}${TB}${CG}${LAYER}${CE}${LF}"
 
     # Delete the MACHINE= line for qemu if it exists. Do this even if qemu is enabled, so wwhen it's added again below
     # it isn't duplicated.
