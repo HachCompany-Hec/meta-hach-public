@@ -24,8 +24,9 @@ INIT_MANAGER = "systemd"
 FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
 
-# TODO: update to current libgpiod version
-PREFERRED_VERSION_libgpiod:qemuall = "1.6.4"
+# Use latest libgpiod version 2.0 instead of 1.6.4, which is default set by Variscite.
+PREFERRED_VERSION_libgpiod:qemuall = "2.0"
+PREFERRED_VERSION_libgpiod:var-som = "2.0"
 
 #
 # Default recipe i.e. provided and come from meta-variscite-sdk layer has version "1.21.2" whereas main meta-virtualization
