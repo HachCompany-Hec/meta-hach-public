@@ -47,6 +47,17 @@ DOCKER_PKGS ?= ""
 DOCKER_PKGS:mx8-nxp-bsp = "${DOCKER_SUPPORT}"
 DOCKER_PKGS:mx9-nxp-bsp = "${DOCKER_SUPPORT}"
 
+# Manufacturing packages.
+MFG_PKGS ?= ""
+MFG_PKGS:append = " \
+    python3-gpiod \
+    python3-pyserial \
+    python3-pyalsaaudio \
+    python3-pyaudio \
+    python3-spidev \
+    python3-pyusb \
+"
+
 # Packages that is useful for Hach's software.
 R2102_PKGS ?= ""
 R2102_PKGS:append = " \
@@ -67,6 +78,8 @@ R2102_PKGS:append = " \
     swupdate-client \
     umtp \
     libgpiod-tools \
+    \
+    ${MFG_PKGS} \
 "
 
 # Add depends lists, if any.
