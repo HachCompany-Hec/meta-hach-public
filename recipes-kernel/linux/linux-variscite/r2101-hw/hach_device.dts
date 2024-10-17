@@ -193,14 +193,14 @@
                       "ABPE_SOM_TRIG_OUT",      // Line 05
                       "ABPE_PHOTO_ADC_RDY",     // Line 06
                       "ABPE_TP68",              // Line 07
-                      "ABPE_TPM_IRQ",           // Line 08
-                      "ABPE_TPM_CS",            // Line 09
-                      "ABPE_TPM_RST",           // Line 10
-                      "ABPE_FLASH_WP",          // Line 11
-                      "ABPE_REV_ID0",           // Line 12
-                      "ABPE_REV_ID1",           // Line 13
-                      "ABPE_REV_ID2",           // Line 14
-                      "ABPE_REV_ID3";           // Line 15
+                      "TPM_IRQ",                // Line 08
+                      "TPM_CS",                 // Line 09
+                      "TPM_RST",                // Line 10
+                      "FLASH_WP",               // Line 11
+                      "REV_ID0",                // Line 12
+                      "REV_ID1",                // Line 13
+                      "REV_ID2",                // Line 14
+                      "REV_ID3";                // Line 15
 };
 
 // I2C_C, S72/73, SOM 90/92, DB_I2C_SCL/SDA
