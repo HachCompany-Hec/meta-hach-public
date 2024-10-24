@@ -11,6 +11,7 @@ R9861_PKGS = " \
     rtl8821au \
     \
     alsa-utils \
+    libdmtx \    
 "
 
 #R9861_PKGS:append:r9861-sw = ""
