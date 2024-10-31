@@ -1,0 +1,24 @@
+From 0af4ebd4d8b1b2d5ddb1470fe4a1062be69f96f4 Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 29 Oct 2024 16:53:12 -0600
+Subject: [PATCH] add scope to ipv6 addrs
+
+---
+ src/Socket.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/Socket.c b/src/Socket.c
+index 9a91c58..19030fc 100644
+--- a/src/Socket.c
++++ b/src/Socket.c
+@@ -1106,6 +1106,7 @@ int Socket_new(const char* addr, size_t addr_len, int port, SOCKET* sock)
+ 		{
+ 			address6.sin6_port = htons(port);
+ 			address6.sin6_family = family = AF_INET6;
++			address6.sin6_scope_id = ((struct sockaddr_in6*)(res->ai_addr))->sin6_scope_id;
+ 			memcpy(&address6.sin6_addr, &((struct sockaddr_in6*)(res->ai_addr))->sin6_addr, sizeof(address6.sin6_addr));
+ 		}
+ 		else
+-- 
+2.34.1
+
