@@ -1,0 +1,202 @@
+diff --git a/addressing.h b/addressing.h
+index 3e311fa..bda8fb7 100644
+--- a/addressing.h
++++ b/addressing.h
+@@ -41,7 +41,10 @@
+ typedef struct {
+   union { 
+     uint32_t in4;
+-    uint8_t in6[16];
++    struct {
++        uint8_t addr[16];
++        uint32_t scope;
++    } in6;
+     uint32_t id;
+   } addr;
+   uint16_t family;
+diff --git a/addrfilt.c b/addrfilt.c
+index 6208b46..88602cd 100644
+--- a/addrfilt.c
++++ b/addrfilt.c
+@@ -62,10 +62,10 @@ split_ip6(IPAddr *ip, uint32_t *dst)
+   int i;
+ 
+   for (i = 0; i < 4; i++)
+-    dst[i] = (uint32_t)ip->addr.in6[i * 4 + 0] << 24 |
+-             ip->addr.in6[i * 4 + 1] << 16 |
+-             ip->addr.in6[i * 4 + 2] << 8 |
+-             ip->addr.in6[i * 4 + 3];
++    dst[i] = (uint32_t)ip->addr.in6.addr[i * 4 + 0] << 24 |
++             ip->addr.in6.addr[i * 4 + 1] << 16 |
++             ip->addr.in6.addr[i * 4 + 2] << 8 |
++             ip->addr.in6.addr[i * 4 + 3];
+ }
+ 
+ /* ================================================== */
+diff --git a/candm.h b/candm.h
+index 401c015..2f70c74 100644
+--- a/candm.h
++++ b/candm.h
+@@ -455,7 +455,7 @@ typedef struct {
+ 
+ /* The maximum length of padding in request packet, currently
+    defined by CLIENT_ACCESSES_BY_INDEX3 */
+-#define MAX_PADDING_LENGTH 484
++#define MAX_PADDING_LENGTH 516
+ 
+ /* ================================================== */
+ 
+diff --git a/client.c b/client.c
+index 52906d3..1a5e39c 100644
+--- a/client.c
++++ b/client.c
+@@ -314,11 +314,11 @@ bits_to_mask(int bits, int family, IPAddr *mask)
+       if (bits > 128 || bits < 0)
+         bits = 128;
+       for (i = 0; i < bits / 8; i++)
+-        mask->addr.in6[i] = 0xff;
++        mask->addr.in6.addr[i] = 0xff;
+       if (i < 16)
+-        mask->addr.in6[i++] = (0xff << (8 - bits % 8)) & 0xff;
++        mask->addr.in6.addr[i++] = (0xff << (8 - bits % 8)) & 0xff;
+       for (; i < 16; i++)
+-        mask->addr.in6[i] = 0x0;
++        mask->addr.in6.addr[i] = 0x0;
+       break;
+     case IPADDR_ID:
+       mask->family = IPADDR_UNSPEC;
+diff --git a/nameserv.c b/nameserv.c
+index 9f7e648..fa6e333 100644
+--- a/nameserv.c
++++ b/nameserv.c
+@@ -107,9 +107,9 @@ DNS_Name2IPAddress(const char *name, IPAddr *ip_addrs, int max_addrs)
+       case AF_INET6:
+         if (address_family != IPADDR_UNSPEC && address_family != IPADDR_INET6)
+           continue;
+-        /* Don't return an address that would lose a scope ID */
++        /* Store scope for link-local IPs */
+         if (((struct sockaddr_in6 *)ai->ai_addr)->sin6_scope_id != 0)
+-          continue;
++          ip_addrs[i].addr.in6.scope = ((struct sockaddr_in6 *)ai->ai_addr)->sin6_scope_id;
+         ip_addrs[i].family = IPADDR_INET6;
+         memcpy(&ip_addrs[i].addr.in6, &((struct sockaddr_in6 *)ai->ai_addr)->sin6_addr.s6_addr,
+                sizeof (ip_addrs->addr.in6));
+diff --git a/socket.c b/socket.c
+index 5b22db5..98d0b1c 100644
+--- a/socket.c
++++ b/socket.c
+@@ -1374,7 +1374,7 @@ SCK_GetAnyLocalIPAddress(int family, IPAddr *local_addr)
+       break;
+     case IPADDR_INET6:
+ #ifdef FEAT_IPV6
+-      memcpy(&local_addr->addr.in6, &in6addr_any, sizeof (local_addr->addr.in6));
++      memcpy(&local_addr->addr.in6.addr, &in6addr_any, sizeof (local_addr->addr.in6.addr));
+ #else
+       memset(&local_addr->addr.in6, 0, sizeof (local_addr->addr.in6));
+ #endif
+@@ -1395,7 +1395,7 @@ SCK_GetLoopbackIPAddress(int family, IPAddr *local_addr)
+       break;
+     case IPADDR_INET6:
+ #ifdef FEAT_IPV6
+-      memcpy(&local_addr->addr.in6, &in6addr_loopback, sizeof (local_addr->addr.in6));
++      memcpy(&local_addr->addr.in6.addr, &in6addr_loopback, sizeof (local_addr->addr.in6.addr));
+ #else
+       memset(&local_addr->addr.in6, 0, sizeof (local_addr->addr.in6));
+       local_addr->addr.in6[15] = 1;
+@@ -1415,7 +1415,7 @@ SCK_IsLinkLocalIPAddress(IPAddr *addr)
+       return (addr->addr.in4 & 0xffff0000) == 0xa9fe0000;
+     case IPADDR_INET6:
+       /* fe80::/10 */
+-      return addr->addr.in6[0] == 0xfe && (addr->addr.in6[1] & 0xc0) == 0x80;
++      return addr->addr.in6.addr[0] == 0xfe && (addr->addr.in6.addr[1] & 0xc0) == 0x80;
+     default:
+       return 0;
+   }
+@@ -1785,9 +1785,10 @@ SCK_IPSockAddrToSockaddr(IPSockAddr *ip_sa, struct sockaddr *sa, int sa_length)
+         return 0;
+       memset(sa, 0, sizeof (struct sockaddr_in6));
+       sa->sa_family = AF_INET6;
+-      memcpy(&((struct sockaddr_in6 *)sa)->sin6_addr.s6_addr, ip_sa->ip_addr.addr.in6,
++      memcpy(&((struct sockaddr_in6 *)sa)->sin6_addr.s6_addr, ip_sa->ip_addr.addr.in6.addr,
+              sizeof (((struct sockaddr_in6 *)sa)->sin6_addr.s6_addr));
+       ((struct sockaddr_in6 *)sa)->sin6_port = htons(ip_sa->port);
++      ((struct sockaddr_in6 *)sa)->sin6_scope_id = ip_sa->ip_addr.addr.in6.scope;
+ #ifdef SIN6_LEN
+       ((struct sockaddr_in6 *)sa)->sin6_len = sizeof (struct sockaddr_in6);
+ #endif
+diff --git a/util.c b/util.c
+index a4c8288..73c1b81 100644
+--- a/util.c
++++ b/util.c
+@@ -301,7 +301,7 @@ UTI_IPToString(const IPAddr *addr)
+       snprintf(result, BUFFER_LENGTH, "%lu.%lu.%lu.%lu", a, b, c, d);
+       break;
+     case IPADDR_INET6:
+-      ip6 = addr->addr.in6;
++      ip6 = addr->addr.in6.addr;
+ #ifdef FEAT_IPV6
+       inet_ntop(AF_INET6, ip6, result, BUFFER_LENGTH);
+ #else
+@@ -340,8 +340,9 @@ UTI_StringToIP(const char *addr, IPAddr *ip)
+ #ifdef FEAT_IPV6
+   if (inet_pton(AF_INET6, addr, &in6) > 0) {
+     ip->family = IPADDR_INET6;
++    ip->addr.in6.scope = 0;
+     ip->_pad = 0;
+-    memcpy(ip->addr.in6, in6.s6_addr, sizeof (ip->addr.in6));
++    memcpy(&ip->addr.in6.addr, &in6.s6_addr, sizeof (ip->addr.in6.addr));
+     return 1;
+   }
+ #endif
+@@ -403,7 +404,7 @@ UTI_IPToRefid(const IPAddr *ip)
+         MD5_hash = HSH_GetHashId(HSH_MD5_NONCRYPTO);
+ 
+       if (MD5_hash < 0 ||
+-          HSH_Hash(MD5_hash, (const unsigned char *)ip->addr.in6, sizeof (ip->addr.in6),
++          HSH_Hash(MD5_hash, (const unsigned char *)ip->addr.in6.addr, sizeof (ip->addr.in6.addr),
+                    NULL, 0, buf, sizeof (buf)) != sizeof (buf))
+         LOG_FATAL("Could not get MD5");
+ 
+@@ -428,8 +429,8 @@ UTI_IPToHash(const IPAddr *ip)
+       len = sizeof (ip->addr.in4);
+       break;
+     case IPADDR_INET6:
+-      addr = ip->addr.in6;
+-      len = sizeof (ip->addr.in6);
++      addr = ip->addr.in6.addr;
++      len = sizeof (ip->addr.in6.addr);
+       break;
+     case IPADDR_ID:
+       addr = (unsigned char *)&ip->addr.id;
+@@ -465,7 +466,7 @@ UTI_IPHostToNetwork(const IPAddr *src, IPAddr *dest)
+       dest->addr.in4 = htonl(src->addr.in4);
+       break;
+     case IPADDR_INET6:
+-      memcpy(dest->addr.in6, src->addr.in6, sizeof (dest->addr.in6));
++      memcpy(&dest->addr.in6, &src->addr.in6, sizeof (dest->addr.in6));
+       break;
+     case IPADDR_ID:
+       dest->addr.id = htonl(src->addr.id);
+@@ -488,7 +489,7 @@ UTI_IPNetworkToHost(const IPAddr *src, IPAddr *dest)
+       dest->addr.in4 = ntohl(src->addr.in4);
+       break;
+     case IPADDR_INET6:
+-      memcpy(dest->addr.in6, src->addr.in6, sizeof (dest->addr.in6));
++      memcpy(&dest->addr.in6, &src->addr.in6, sizeof (dest->addr.in6));
+       break;
+     case IPADDR_ID:
+       dest->addr.id = ntohl(src->addr.id);
+@@ -522,10 +523,10 @@ UTI_CompareIPs(const IPAddr *a, const IPAddr *b, const IPAddr *mask)
+     case IPADDR_INET6:
+       for (i = 0, d = 0; !d && i < 16; i++) {
+         if (mask)
+-          d = (a->addr.in6[i] & mask->addr.in6[i]) -
+-              (b->addr.in6[i] & mask->addr.in6[i]);
++          d = (a->addr.in6.addr[i] & mask->addr.in6.addr[i]) -
++              (b->addr.in6.addr[i] & mask->addr.in6.addr[i]);
+         else
+-          d = a->addr.in6[i] - b->addr.in6[i];
++          d = a->addr.in6.addr[i] - b->addr.in6.addr[i];
+       }
+       return d;
+     case IPADDR_ID:
