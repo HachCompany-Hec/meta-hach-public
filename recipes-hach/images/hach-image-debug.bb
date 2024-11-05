@@ -32,6 +32,7 @@ IMAGE_INSTALL += " \
     nmap \
     \
     ldd \
+    ltrace \
     \
     spitools \
     i2c-tools \

@@ -34,7 +34,6 @@ fi
 # Make sure that all USB related kernel modules are not loaded. Firmware will handle the USB gadget connection
 # based on meter settings.
 modprobe -r g_ether usb_f_rndis usb_f_ecm libcomposite u_ether || true
-ifdown usb0
 
 modprobe libcomposite
 #echo "libcomposite ok"
