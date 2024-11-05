@@ -13,6 +13,7 @@ R9861_PKGS = " \
     alsa-utils \
     \
     imagemagick \
+    libdmtx \    
 "
 
 #R9861_PKGS:append:r9861-sw = ""
