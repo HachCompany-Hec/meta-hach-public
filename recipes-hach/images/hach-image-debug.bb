@@ -44,6 +44,10 @@ IMAGE_INSTALL += " \
     vim \
 "
 
+IMAGE_INSTALL:r9861-sw += " \
+    pv \
+"
+
 # add extra debugging support to qemu debug images
 INHIBIT_PACKAGE_DEBUG_SPLIT:qemuall = "1"
 INHIBIT_PACKAGE_STRIP:qemuall = "1"

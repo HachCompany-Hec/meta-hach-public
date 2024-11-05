@@ -450,18 +450,18 @@
                           "GPIO_V_LAMP_ADJ_EN",
                           "GPIO_LAMP_ON",
                           "GPIO_TP_RESTART",
-                          "GPIO_MB_REF_PDT7",
-                          "GPIO_MB_REF_PDT0",
-                          "GPIO_MB_REF_PDT1",
-                          "GPIO_MB_REF_PDT5",
-                          "GPIO_VCC_EN",
-                          "GPIO_9_reserved",
-                          "GPIO_VCC_USB_EN",
-                          "GPIO_V_ANALOG_EN",
-                          "GPIO_VCC_1V8_EN",
-                          "GPIO_V_LAMP_EN",
-                          "GPIO_VM_EN",
-                          "GPIO_15_RESERVE_GPIO_1";
+                          "GPIO_CAM_SYNC_OUT",
+                          "GPIO_CAMERA-LED1-ON",
+                          "GPIO_6_reserved",
+                          "GPIO_7_reserved",
+                          "GPIO_AUDIO_SDZ",
+                          "GPIO_CAM_FLASH",
+                          "GPIO_ADC_CS1",
+                          "GPIO_ADC_RST1",
+                          "GPIO_12_reserved",
+                          "GPIO_13_reserved",
+                          "GPIO_ADC_I2C_RDY",
+                          "GPIO_15_reserved";
 
         status = "okay";
         

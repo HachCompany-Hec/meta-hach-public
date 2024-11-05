@@ -11,6 +11,8 @@ R9861_PKGS = " \
     rtl8821au \
     \
     alsa-utils \
+    \
+    imagemagick \
 "
 
 #R9861_PKGS:append:r9861-sw = ""

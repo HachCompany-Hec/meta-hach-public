@@ -7,7 +7,7 @@ MACHINEOVERRIDES =. "hach-common:"
 DISTROOVERRIDES:append = ":${DISTRO}"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g wifi"
+DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
@@ -25,7 +25,8 @@ FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
 
 # TODO: update to current libgpiod version
-PREFERRED_VERSION_libgpiod:qemuall = "1.6.4"
+PREFERRED_VERSION_libgpiod:qemuall = "2.0"
+PREFERRED_VERSION_libgpiod:var-som = "2.0"
 
 #
 # Default recipe i.e. provided and come from meta-variscite-sdk layer has version "1.21.2" whereas main meta-virtualization
