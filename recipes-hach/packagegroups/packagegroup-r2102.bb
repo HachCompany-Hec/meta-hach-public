@@ -5,10 +5,6 @@ inherit packagegroup
 
 inherit features_check
 
-# Add security packages
-SEC_PKGS = "packagegroup-var-security"
-SEC_PKGS:qemuall = ""
-
 # Support GPU libs and tools.
 USE_GPU_TOOLS ?= ""
 
@@ -37,7 +33,6 @@ TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
     docker-moby \
-    python3-distutils \
     python3-distutils-extra \
     python3-dateutil \
     python3-docutils \
@@ -84,7 +79,6 @@ R2102_PKGS:append = " \
 
 # Add depends lists, if any.
 RDEPENDS:${PN} = " \
-    ${SEC_PKGS} \
     ${USE_GPU_TOOLS} \
     ${USE_GSTREAMER_TOOLS} \
     ${USE_OE_CMD_LINE_TOOLS} \
