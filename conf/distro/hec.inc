@@ -25,17 +25,8 @@ FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
 
 # Use latest libgpiod version 2.0 instead of 1.6.4, which is default set by Variscite.
-PREFERRED_VERSION_libgpiod:qemuall = "2.0"
-PREFERRED_VERSION_libgpiod:var-som = "2.0"
-
-#
-# Default recipe i.e. provided and come from meta-variscite-sdk layer has version "1.21.2" whereas main meta-virtualization
-# has version of "1.29.2". Which is latest.
-#
-# Main issue of using Variscite provided compose recipe adds docker-compose executable, i.e. is failing due to couple of
-# python runtime dependency. Let's use latest from meta-virtualization so that this new version works on Kirkstone Yocto.
-#
-PREFERRED_VERSION_python3-docker-compose ?= "1.29%"
+PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
+PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
 
 # Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
 # not be desired on a user network.

@@ -25,18 +25,10 @@ USE_OE_CMD_LINE_TOOLS = " \
 # TPM Support.
 TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2 libtss2-tcti-device', '', d)}"
 
-# Docker support.
-#   NOTE: Keep python3 distutism dateutil and docutils. Must required for docker-compose to run on target. It depends on
-#         these 3 utils. Python3 >= 3.10 has deprecated default distutils and meta-virtualization does not add these by
-#         default. It's bug or miss from mainline meta-virtualization. So add them here to fix runtime issue for compose.
-#
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
     docker-moby \
-    python3-distutils-extra \
-    python3-dateutil \
-    python3-docutils \
-    python3-docker-compose \
+    docker-compose \
 "
 DOCKER_PKGS ?= ""
 DOCKER_PKGS:mx8-nxp-bsp = "${DOCKER_SUPPORT}"
