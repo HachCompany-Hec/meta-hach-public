@@ -51,6 +51,9 @@ USERADD_GID_TABLES:append = " files/${DISTRO}/group"
 # rendering.
 PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm r600 virgl"
 
+# Disable x11 support in vim - it causes a build fail since gtk is set up for wayland and does not install gdk/gdkx.h
+PACKAGECONFIG:remove:pn-vim = " x11 "
+
 # Include a /etc/buildinfo file on the rootfs with build info (eg. image name). Additional variables can be added below.
 INHERIT += "image-buildinfo"
 IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH" 
