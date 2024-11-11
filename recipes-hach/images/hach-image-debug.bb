@@ -45,7 +45,7 @@ IMAGE_INSTALL += " \
     vim \
 "
 
-IMAGE_INSTALL:r9861-sw += " \
+IMAGE_INSTALL:append:r9861-sw = " \
     pv \
 "
 

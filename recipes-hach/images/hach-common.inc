@@ -60,7 +60,7 @@ IMAGE_FSTYPES_DEBUGFS = "tar.bz2"
 # Add logic to disable CURSOR display on Main display or rather one could call it as disable virtual terminal on Main Display.
 #
 systemd_disable_vt () {
-    rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service
+    rm ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty.target.wants/getty@tty*.service || true
 }
 
 IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contains('DISTRO_FEATURES', 'systemd', True, False, d) and bb.utils.contains('USE_VT', '0', True, False, d) else ''} "
