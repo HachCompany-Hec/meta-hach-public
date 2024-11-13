@@ -49,6 +49,7 @@ IMAGE_INSTALL += " \
     mtd-utils \
     \
     curl \
+    socat \
 "
 
 # build debugfs archive (not part of rootfs or final image)
