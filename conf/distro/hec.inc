@@ -28,6 +28,9 @@ FW_COMMIT ?= "${AUTOREV}"
 PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
 PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
 
+# Use the non-imx version of QEMU, since the imx one fails to build on the host
+PREFERRED_VERSION_qemu-system-native:qemuall = "8.2.1"
+
 # Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
 # not be desired on a user network.
 PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"
