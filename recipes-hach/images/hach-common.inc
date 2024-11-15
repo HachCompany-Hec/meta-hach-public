@@ -50,6 +50,9 @@ IMAGE_INSTALL += " \
     \
     curl \
     socat \
+    \
+    e2fsprogs-mke2fs \
+    e2fsprogs-e2fsck \
 "
 
 # build debugfs archive (not part of rootfs or final image)
