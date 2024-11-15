@@ -15,6 +15,7 @@ R9861_PKGS = " \
     imagemagick \
     libdmtx \    
     dmtx-utils \
+    v4l-utils \
 "
 
 #R9861_PKGS:append:r9861-sw = ""
