@@ -11,6 +11,7 @@ RDEPENDS:${PN}:append = "inotify-tools"
 SRC_URI += " \
     file://chrony.conf \
     file://chrony.service \
+    file://0001-ipv6-ll.patch \
 "
 
 do_install:append() {
