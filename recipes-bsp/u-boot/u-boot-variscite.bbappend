@@ -27,6 +27,8 @@ SRC_URI += "\
     file://hec_rev_3.dtsi \
     file://hec_rev_4.dtsi \
     file://hec-u-boot.dtsi \
+    file://0001-Add-i.MX8MP-LVDS-support-in-uboot.patch \
+    file://0002-imx8mp_var_dart-Add-support-for-LVDS.patch \
 "
 
 # Install HACH's generic device trees into the uboot source tree.
