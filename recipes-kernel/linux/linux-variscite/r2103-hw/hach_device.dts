@@ -166,11 +166,12 @@
         >;
     };
 
-    // UART_C
-    pinctrl_uart4: uart4grp {
+    // UART_B
+    pinctrl_uart3: uart3grp {
         fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40            // Pin 115
-            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40            // Pin 171
+            MX8MP_IOMUXC_UART3_RXD__UART3_DCE_RX                0x40            // Pin 53
+            MX8MP_IOMUXC_UART3_TXD__UART3_DCE_TX                0x40            // Pin 52
+            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x40            // Pin 51 - fast slew, X1
         >;
     };
 
@@ -263,6 +264,23 @@
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm3_4to20_a>;
     status = "disabled";
+};
+
+// UART_B (SOM, Reserved as WBD), UART_3 (SOM), S41, S42, P42, P43
+//
+// NOTE: First disable the device node for WBD device followed by peripheral node to avoid out of order kernel boot
+//       warnings.
+//
+&bluetooth_iw61x{
+    status = "disabled";
+};
+
+// Configure UART_3 (/dev/ttymxc2) as a regular serial port for use as an SC Modbus RTU port.
+&uart3 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart3>;
+    status = "okay";
+    /delete-node/ bluetooth_iw61x;
 };
 
 // Display and touch screen interfaces declared in parent file
