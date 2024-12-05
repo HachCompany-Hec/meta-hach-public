@@ -40,8 +40,6 @@ IMAGE_INSTALL += " \
     \
     quota \
     \
-    kernel-module-sandbox \
-    \
     vim \
 "
 

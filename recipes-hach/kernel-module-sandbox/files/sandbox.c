@@ -110,7 +110,7 @@ static int __init sandbox_init(void)
 		goto cdev_add_failed;
 	}
 
-	cl = class_create(THIS_MODULE, DEVICE_NAME);
+	cl = class_create(DEVICE_NAME);
 	if (IS_ERR(cl)) {
 		pr_err("sandbox: class_create() failed\n");
 		ret = PTR_ERR(cl);

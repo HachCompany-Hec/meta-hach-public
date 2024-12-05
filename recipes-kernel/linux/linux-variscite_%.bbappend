@@ -17,7 +17,6 @@ DTS_KERNEL_SRC_LOCATION:mx8-nxp-bsp = "arch/arm64/boot/dts/freescale"
 SRC_URI += "\
     file://defconfig \
     file://Add_HACH_Machine_Custom_Device_tree.patch \
-    file://Revert-net-phy-balance-calls-to-suspend-and-resume.patch \
     file://0001-RND-2193-imx8mp-var-dart-Move-gpu_reserved-below-1GB.patch \
     file://0002-imx8mp_var_dart-Delete-linux-cma-node.patch \
     file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
