@@ -291,6 +291,9 @@
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_uart3>;
     rs485-rx-during-tx;
+    uart-has-rtscts;
+    rs485-rts-active-high;
+    rs485-rts-delay = <1 1>;
     status = "okay";
     /delete-node/ bluetooth_iw61x;
 };
@@ -303,6 +306,8 @@
     status = "okay";
     rts-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;  // Pin 84, GPIO_3, GPIO3_IO06
     rs485-rx-during-tx;
+    rs485-rts-active-high;
+    rs485-rts-delay = <1 1>;
 };
 
 // Display and touch screen interfaces declared in parent file
