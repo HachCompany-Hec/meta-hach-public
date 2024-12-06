@@ -166,11 +166,22 @@
         >;
     };
 
+    // UART_B
+    pinctrl_uart3: uart3grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_ECSPI1_SCLK__UART3_DCE_RX              0x140  // Pin 53
+            MX8MP_IOMUXC_ECSPI1_MOSI__UART3_DCE_TX              0x140  // Pin 52
+            MX8MP_IOMUXC_ECSPI1_MISO__UART3_DCE_CTS             0x0    // Pin 50
+            MX8MP_IOMUXC_ECSPI1_SS0__UART3_DCE_RTS              0x0    // Pin 51
+        >;
+    };
+
     // UART_C
     pinctrl_uart4: uart4grp {
         fsl,pins = <
-            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x40            // Pin 115
-            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x40            // Pin 171
+            MX8MP_IOMUXC_UART4_RXD__UART4_DCE_RX                0x140  // Pin 115
+            MX8MP_IOMUXC_UART4_TXD__UART4_DCE_TX                0x140  // Pin 171
+            MX8MP_IOMUXC_NAND_DATA00__GPIO3_IO06                0x0    // Pin 84
         >;
     };
 
@@ -263,6 +274,40 @@
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm3_4to20_a>;
     status = "disabled";
+};
+
+// UART_B (SOM, Reserved as WBD), UART_3 (SOM), S41, S42, P42, P43
+//
+// NOTE: First disable the device node for WBD device followed by peripheral node to avoid out of order kernel boot
+//       warnings.
+//
+&bluetooth_iw61x{
+    status = "disabled";
+};
+
+// Configure UART_3 (/dev/ttymxc2) as a regular serial port for use as an SC Modbus RTU port.
+&uart3 {
+    linux,rs485-enabled-at-boot-time;
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart3>;
+    rs485-rx-during-tx;
+    uart-has-rtscts;
+    rs485-rts-active-high;
+    rs485-rts-delay = <1 1>;
+    status = "okay";
+    /delete-node/ bluetooth_iw61x;
+};
+
+// Configure UART_4 (/dev/ttymxc3) as a regular serial port for use as an SC Modbus RTU port.
+&uart4 {
+    linux,rs485-enabled-at-boot-time;
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart4>;
+    status = "okay";
+    rts-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;  // Pin 84, GPIO_3, GPIO3_IO06
+    rs485-rx-during-tx;
+    rs485-rts-active-high;
+    rs485-rts-delay = <1 1>;
 };
 
 // Display and touch screen interfaces declared in parent file
