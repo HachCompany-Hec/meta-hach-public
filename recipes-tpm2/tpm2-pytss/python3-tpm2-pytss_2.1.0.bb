@@ -1,7 +1,7 @@
 SUMMARY = "TPM 2.0 TSS Bindings for Python"
 HOMEPAGE = "https://github.com/tpm2-software/tpm2-pytss"
 AUTHOR = "William Roberts <william.c.roberts@intel.com>"
-LICENSE = "BSD"
+LICENSE = "BSD-2-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=500b2e742befc3da00684d8a1d5fd9da"
 
 # SRC_URI = "https://files.pythonhosted.org/packages/0f/e7/1680ec28f41196fb8adc0a2b2dc1e16d383b25446402dc83d158f3191d8b/tpm2-pytss-2.1.0.tar.gz"
