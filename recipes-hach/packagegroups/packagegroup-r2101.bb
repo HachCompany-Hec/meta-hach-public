@@ -11,6 +11,9 @@ DATAMODEL_PKGS:append:r2101-sw = "\
     python3-pandas \
     python3-numpy \
     \
+    python3-scipy \
+    python3-scikit-learn \
+    \
     python3-pyzmq \
     python3-protobuf \
     python3-pybind11 \
