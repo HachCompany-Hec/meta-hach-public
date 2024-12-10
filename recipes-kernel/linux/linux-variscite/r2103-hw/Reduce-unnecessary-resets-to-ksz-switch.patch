@@ -1,5 +1,5 @@
 diff --git a/drivers/net/dsa/microchip/ksz8795.c b/drivers/net/dsa/microchip/ksz8795.c
-index 22250ae222b5..90005a4b85b7 100644
+index 28d7ada3ec06..567248c96b53 100644
 --- a/drivers/net/dsa/microchip/ksz8795.c
 +++ b/drivers/net/dsa/microchip/ksz8795.c
 @@ -60,7 +60,14 @@ static int ksz8_ind_write8(struct ksz_device *dev, u8 table, u16 addr, u8 data)
@@ -19,10 +19,10 @@ index 22250ae222b5..90005a4b85b7 100644
  		ksz_cfg(dev, KSZ8863_REG_SW_RESET,
  			KSZ8863_GLOBAL_SOFTWARE_RESET | KSZ8863_PCS_RESET, true);
 diff --git a/drivers/net/dsa/microchip/ksz_common.c b/drivers/net/dsa/microchip/ksz_common.c
-index 3d59298eaa5c..b0d64899a32f 100644
+index 286e20f340e5..34aa1a1ad49a 100644
 --- a/drivers/net/dsa/microchip/ksz_common.c
 +++ b/drivers/net/dsa/microchip/ksz_common.c
-@@ -1940,24 +1940,35 @@ static int ksz_setup(struct dsa_switch *ds)
+@@ -2118,17 +2118,26 @@ static int ksz_setup(struct dsa_switch *ds)
  	if (!dev->vlan_cache)
  		return -ENOMEM;
  
@@ -44,8 +44,8 @@ index 3d59298eaa5c..b0d64899a32f 100644
  	}
  
  	/* set broadcast storm protection 10% rate */
--	regmap_update_bits(dev->regmap[1], regs[S_BROADCAST_CTRL],
-+	ret = regmap_update_bits(dev->regmap[1], regs[S_BROADCAST_CTRL],
+-	regmap_update_bits(ksz_regmap_16(dev), regs[S_BROADCAST_CTRL],
++	ret = regmap_update_bits(ksz_regmap_16(dev), regs[S_BROADCAST_CTRL],
  			   BROADCAST_STORM_RATE,
  			   (BROADCAST_STORM_VALUE *
  			   BROADCAST_STORM_PROT_RATE) / 100);
@@ -54,17 +54,19 @@ index 3d59298eaa5c..b0d64899a32f 100644
  
  	dev->dev_ops->config_cpu_port(ds);
  
- 	dev->dev_ops->enable_stp_addr(dev);
+@@ -2136,8 +2145,10 @@ static int ksz_setup(struct dsa_switch *ds)
  
--	regmap_update_bits(dev->regmap[0], regs[S_MULTICAST_CTRL],
-+	ret = regmap_update_bits(dev->regmap[0], regs[S_MULTICAST_CTRL],
+ 	ds->num_tx_queues = dev->info->num_tx_queues;
+ 
+-	regmap_update_bits(ksz_regmap_8(dev), regs[S_MULTICAST_CTRL],
++	ret = regmap_update_bits(ksz_regmap_8(dev), regs[S_MULTICAST_CTRL],
  			   MULTICAST_STORM_DISABLE, MULTICAST_STORM_DISABLE);
 +	if (ret)
 +		return ret;
  
  	ksz_init_mib_timer(dev);
  
-@@ -2727,6 +2738,7 @@ static int ksz_switch_detect(struct ksz_device *dev)
+@@ -3046,6 +3057,7 @@ static int ksz_switch_detect(struct ksz_device *dev)
  	ret = ksz_read16(dev, REG_CHIP_ID0, &id16);
  	if (ret)
  		return ret;

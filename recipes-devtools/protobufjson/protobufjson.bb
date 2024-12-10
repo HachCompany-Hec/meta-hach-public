@@ -6,11 +6,15 @@ SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=master;pr
            file://0001-use-system-protobuf.patch \
            file://0002-do-not-hardcode-compiler-name.patch \
            file://0003-add-json-to-header-conversion.patch \
+           file://0004-libproto-v4-upgrade.patch \
            "
 
 SRCREV = "0799936266f73d636bb0d27f532527e1b2862c1f"
 
 DEPENDS += "protobuf"
+
+# We need pkg-config for building with protobuf v4
+inherit pkgconfig
 
 # Allow this tool to be built for the build machine, and the SDK
 BBCLASSEXTEND = "native nativesdk"

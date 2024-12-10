@@ -6,7 +6,7 @@ require hach-common.inc
 IMAGE_POSTPROCESS_COMMAND += "fix_filename"
 
 fix_filename(){
-    ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.tar.zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.tar.zst
+    ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.rootfs.tar.zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.rootfs.tar.zst
 }
 
 # Monkey patch in our own version of sdk.populate to allow shipping libGL. This is just a copy of the real

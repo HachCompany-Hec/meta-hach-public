@@ -1,0 +1,44 @@
+diff --git a/Makefile b/Makefile
+index 9dc67e6..1beb146 100644
+--- a/Makefile
++++ b/Makefile
+@@ -4,7 +4,7 @@ UNAME_S := $(shell uname -s)
+ #LDLIBS ?= lib/protobuf-3.21.2/dist/lib/libprotobuf.a
+ 
+ ifeq ($(UNAME_S),Linux)
+-	LDLIBS += -lstdc++fs -pthread -lprotobuf
++	LDLIBS += -lstdc++fs -pthread `pkg-config --cflags --libs protobuf`
+ endif
+ 
+ all: ProtoToJson JsonToProto
+diff --git a/ProtobufJson.cc b/ProtobufJson.cc
+index 960c23b..1719d54 100644
+--- a/ProtobufJson.cc
++++ b/ProtobufJson.cc
+@@ -11,7 +11,7 @@
+ #include <google/protobuf/descriptor.h>
+ #include <google/protobuf/util/json_util.h>
+ #include <google/protobuf/dynamic_message.h>
+-#include <google/protobuf/stubs/strutil.h>
++#include <absl/strings/escaping.h>
+ #include <string>
+ #include <vector>
+ #include <map>
+@@ -25,7 +25,7 @@ using google::protobuf::FileDescriptorSet;
+ using google::protobuf::Descriptor;
+ using google::protobuf::DynamicMessageFactory;
+ using google::protobuf::Message;
+-using google::protobuf::Base64Unescape;
++using absl::Base64Unescape;
+ using google::protobuf::DescriptorPool;
+ using google::protobuf::Reflection;
+ using google::protobuf::FieldDescriptor;
+@@ -1040,7 +1040,7 @@ int main(int argc, char** argv){
+   DynamicMessageFactory dynamicMessageFactory;
+   Message* message = dynamicMessageFactory.GetPrototype(messageDescriptor)->New();
+ 
+-  Status conversionStatus;
++  absl::Status conversionStatus;
+   if (options.convertType == EnumConvertType::PROTO_TO_JSON) {
+     bool parseSuccessful;
+     // Converting protobuf to JSON
