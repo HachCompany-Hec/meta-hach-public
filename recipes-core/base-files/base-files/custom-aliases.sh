@@ -20,4 +20,3 @@ alias mv='mv -i'
 # Aliases for development
 #
 alias inspect-ui='ssh -L 0.0.0.0:9223:localhost:9222 localhost -N'
-
