@@ -388,11 +388,12 @@
     };
 
     // ADS1015 4 channel, https://www.kernel.org/doc/Documentation/devicetree/bindings/iio/adc/ti%2Cads1015.yaml
-    interfaceBrdAdc: ads1015@48 {
-        compatible = "ti,ads1015";
-        reg = <0x48>;
-        status = "okay";
-    };
+    // NOTE: Interface board ADC is now handled in user-space I2C driver for better error recovery. Keep it Disabled.
+    //interfaceBrdAdc: ads1015@48 {
+    //    compatible = "ti,ads1015";
+    //    reg = <0x48>;
+    //    status = "okay";
+    //};
 };
 
 // SPI-A, SOM - SPI-2
