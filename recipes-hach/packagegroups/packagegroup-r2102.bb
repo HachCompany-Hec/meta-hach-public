@@ -20,6 +20,10 @@ USE_GSTREAMER_TOOLS:qemuall = ""
 USE_OE_CMD_LINE_TOOLS = " \
     net-tools \
     sysklogd \
+    \
+    grep \
+    sed \
+    coreutils \
 "
 
 # TPM Support.

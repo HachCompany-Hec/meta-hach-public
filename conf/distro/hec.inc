@@ -24,7 +24,7 @@ INIT_MANAGER = "systemd"
 FW_BRANCH ?= "develop"
 FW_COMMIT ?= "${AUTOREV}"
 
-# Use latest libgpiod version 2.0 instead of 1.6.4, which is default set by Variscite.
+# Use latest libgpiod version 2.1.% instead of 1.6.4, which is default set by Variscite.
 PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
 PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
 
@@ -63,3 +63,13 @@ IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE
 IMAGE_BUILDINFO_VARS:append = " MACHINE_FEATURES DISTRO_FEATURES COMMON_FEATURES IMAGE_FEATURES"
 IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
 
+# Layer "meta-python-ai" support
+#
+#   - "scipy" & "scikit-learn" support needed for Data-model execution, Data science team at HACH use these 2 python
+#     libs and modules heavily to train model that runs on target. As of PoR, Hach Data science team will use these pkgs
+#     hence we neee to add this "meta-python-ai" layer for all HEC based machine. If respective Machine does not add any
+#     of these packages to their image then it does not affect their image. Just a later in their build system.
+#
+FORTRAN:forcevariable = ",fortran"
+RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
+HOSTTOOLS += "gfortran"
