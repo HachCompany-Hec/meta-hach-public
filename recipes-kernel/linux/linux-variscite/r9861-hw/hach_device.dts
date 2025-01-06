@@ -2,11 +2,581 @@
 /*
  * Copyright 2019 NXP
  * Copyright 2020-2021 Variscite Ltd.
- * Hach r2102 device tree.
+ * Hach r9861 device tree.
  */
 
-#include "r2102-rev_2.dtsi"
+#include "hec_rev_3.dtsi"
 
 / {
-    model = "Hach r9861 Spectrophotometer.";
+    model = "Hach r9861 Spectrophotometer";
+    
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwm1 0 100000 0>;
+		status = "okay";
+
+		brightness-levels = < 0  1  2  3  4  5  6  7  8  9
+				     10 11 12 13 14 15 16 17 18 19
+				     20 21 22 23 24 25 26 27 28 29
+				     30 31 32 33 34 35 36 37 38 39
+				     40 41 42 43 44 45 46 47 48 49
+				     50 51 52 53 54 55 56 57 58 59
+				     60 61 62 63 64 65 66 67 68 69
+				     70 71 72 73 74 75 76 77 78 79
+				     80 81 82 83 84 85 86 87 88 89
+				     90 91 92 93 94 95 96 97 98 99
+				    100>;
+		default-brightness-level = <80>;
+	};
+	
+	// Winstar WF101LSYJPLNG0# (tft, EK79202B1), touch panel (GT928)
+	lvds_panel: lvds_panel {
+		compatible = "panel-lvds";
+		backlight = <&backlight>;
+    	//enable-gpio  = <&gpio5 16 GPIO_ACTIVE_HIGH>;
+    	// panel-type   = "lvds";
+		// 216.96 x 135.6
+		width-mm = <217>;
+		height-mm = <136>;
+		label = "EK79202B1";
+		data-mapping = "vesa-24";
+		status = "okay";
+
+		panel-timing {
+			clock-frequency = <66300000 72400000 78900000>; // 66.3 72.4 78.9
+			hactive = <1280>;
+			vactive = <800>;
+			hback-porch = <88>;  // 88 88 88
+			hfront-porch = <12 72 132>; // 12 72 132
+			vback-porch = <23>;         // 23 23 23
+			vfront-porch = <1 15 49>;   // 1 15 49
+			hsync-len = <2 20 40>;      // 2 - 40
+			vsync-len = <2 10 20>;      // 2 10 20
+			//hsync-active = <0>;
+			//vsync-active = <0>;
+			de-active = <1>;
+		};
+
+		port {
+			panel_lvds_in: endpoint {
+				remote-endpoint = <&lvds_out>;
+			};
+		};
+	};
+
+	// Densitron DMT101H4HLCMI-3A (tft, EK79202DA), touch panel (GT928)
+
 };
+
+// 2nd Ethernet not used (eth_cdi)
+&fec {
+    status = "disabled";
+};
+
+// BT
+&uart3 {
+	status = "disabled";
+};
+
+// WIFI
+&usdhc1 {
+	status = "disabled";
+};
+
+// CAN
+&flexcan2 {
+	status = "disabled";
+};
+
+// USB-B (HEC #A, SOM USB2)
+&usb3_phy1 {
+	// values taken from imx8mp-var-som-symphony.dts
+    fsl,phy-tx-preemp-amp-tune = <3>;
+    fsl,phy-tx-vref-tune = <0xb>;
+    status = "okay";
+};
+
+&usb3_1 {
+    status = "okay";
+};
+
+&usb_dwc3_1 {
+    dr_mode = "host";
+    status = "okay";
+};
+
+// Disabled, Pins (MOSI) used by MB Port Expander
+&ecspi1 {
+	status = "disabled";
+    /delete-node/ads7846@0;  // Defined/imported from ixm8mp-var-som.dtsi
+};
+
+
+// LVDS
+&lcdif2 {
+	status = "okay";
+};
+
+&ldb {
+    status = "okay";
+	
+	// HEC Adapterboard LVDS#B
+    lvds-channel@1 {
+        fsl,data-mapping = "spwg"; // spwg
+        fsl,data-width = <24>;
+        status = "okay";
+		    
+        port@1 {
+            reg = <1>;
+
+            lvds_out: endpoint {
+                remote-endpoint = <&panel_lvds_in>;
+            };
+        };
+    };
+};
+
+&ldb_phy {
+    status = "okay";
+};
+
+
+&iomuxc {
+    // Main Board Port Expander - IRQ
+    pinctrl_pca9555_mbExpGpio: gpioMBPEIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C1_SDA__GPIO5_IO15        0x12            // Pin 187, (hec:GPIO_14)
+        >;
+    };
+    
+    // Main Board Port Expander Mess1 - IRQ
+    pinctrl_pca9555_mbExpMess1: gpioMBPEM1Irq {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C1_SCL__GPIO5_IO14        0x12            // Pin 189, (hec:GPIO_15)
+        >;
+    };
+    
+    // Main Board Port Expander Supply - IRQ
+    pinctrl_pca9555_mbExpSupply: gpioMBPESupIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_SAI1_TXD6__GPIO4_IO18        0x12            // Pin 77, (hec:GPIO_12)
+        >;
+    };
+    
+    // Display Board Port Expander - IRQ
+    pinctrl_pca9555_dispAdapter: gpioDBPEDispIrq {
+        fsl,pins = <
+            MX8MP_IOMUXC_I2C2_SCL__GPIO5_IO16        0x12            // (hec:GPIO_17)
+        >;
+    };
+    
+    // Display i2c touch - IRQ
+	pinctrl_captouch: captouchgrp {
+		fsl,pins = <
+			MX8MP_IOMUXC_SAI2_TXC__GPIO4_IO25         0x16			  // 
+		>;
+	};
+};
+
+// SPI#A interface - Spectrum main board additions			 
+&ecspi2 {
+    pinctrl-names = "default";
+    fsl,spi-num-chipselects = <3>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,	   // Adapterboard TPM CS
+                <&pca9555_MB_EXP_GPIO 10 GPIO_ACTIVE_LOW>; // MB AD4632 (Mess1) CS
+    status = "okay";
+
+	// AD4632-24BBCZ ADC
+	ad4632: spidev@1 {
+		compatible = "var,spidev";
+		spi-max-frequency = <20000000>;
+		reg = <1>;
+		status = "okay";
+	};
+	
+};
+
+// Override names w.r.t. what NPD team use.
+&adapter_exp {
+    gpio-line-names = "USB_IOUT1_EN",
+                      "USB_IOUT2_EN",
+                      "USB_IOUT1_FAULT",
+                      "USB_IOUT2_FAULT",
+                      "VOLT_MUX_A",
+                      "VOLT_MUX_B",
+                      "VOLT_MUX_C",
+                      "GPIO_P07",
+                      "TPM_IRQ",
+                      "TPM_CS",
+                      "TPM_RST",
+                      "FLASH_WP",
+                      "REV_ID0",
+                      "REV_ID1",
+                      "REV_ID2",
+                      "REV_ID3";
+                      
+    // enable usb voltage
+    usb_iout1-hog {
+	    gpio-hog;
+	    gpios = <0 0>;
+	    output-high;
+    };
+    usb_iout2-hog {
+	    gpio-hog;
+	    gpios = <1 0>;
+	    output-high;
+    };
+};
+
+// I2C#A interface - Spectrum main board additions
+&i2c3 {
+    // This adds to what is defined for the HEC adapter board
+
+    // MB_EXP_GPIO: GPIO expander [Main Board] NXP PCA9555 -
+    pca9555_MB_EXP_GPIO: gpio@25 {
+        compatible = "nxp,pca9555";
+        reg = <0x25>;
+        #address-cells = <0>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pca9555_mbExpGpio>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        // uses HEC_GPIO14, SOM pin 187 for interrupt which is on GPIO5_IO15
+        interrupt-parent = <&gpio5>;
+        interrupts = <15 IRQ_TYPE_EDGE_FALLING>;
+
+        interrupt-controller;
+        #interrupt-cells = <2>;
+        
+        // Current PortExpander doesn't contain reset line
+        // reset-gpios = <&adapter_exp 2 GPIO_ACTIVE_LOW>;
+
+        // List as gpiochip6 by gpioinfo command.
+        gpio-line-names = "GPIO_CDT_1",
+                          "GPIO_CDT_2",
+                          "GPIO_CDT_3",
+                          "GPIO_CDT_4",
+                          "GPIO_CAM_SYNC_OUT",
+                          "GPIO_CAM_LED1_ON",
+                          "GPIO_6_reserved",
+                          "GPIO_7_reserved",
+                          "GPIO_AUDIO_SDZ",
+                          "GPIO_CAM_FLASH",
+                          "GPIO_ADC_CS1",
+                          "GPIO_ADC_RST1",
+                          "GPIO_12_reserved",
+                          "GPIO_13_reserved",
+                          "GPIO_ADC_I2C_RDY",
+                          "GPIO_15_reserved";
+
+        // wakeup-source;
+        status = "okay";
+    };
+    
+    // GPIO_MESS1 : GPIO expander [Main Board] NXP PCA9555 -
+    pca9555_GPIO_MESS1: gpio@27 {
+        compatible = "nxp,pca9555";
+        reg = <0x27>;
+        #address-cells = <0>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pca9555_mbExpMess1>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        // uses GPIO15, SOM pin 189 for interrupt which is on GPIO5_IO14
+        interrupt-parent = <&gpio5>;
+        interrupts = <14 IRQ_TYPE_EDGE_FALLING>;
+
+        // List as gpiochip7 by gpioinfo command.
+        gpio-line-names = "GPIO_GAIN_0TH_ORDER",
+                          "GPIO_POT_0TH_ORDER",
+                          "GPIO_MUX_A",
+                          "GPIO_MUX_B",
+                          "GPIO_MUX_C",
+                          "GPIO_TURB_LED_ON_EXT",
+                          "GPIO_GAIN_CDT_TRB_REF",
+                          "GPIO_CDT_LED_ON_EXT",
+                          "GPIO_SEL_GAIN_MEAS",
+                          "GPIO_SEL_GAIN_REF",
+                          "GPIO_CS_POT_MEAS",
+                          "GPIO_CS_POT_REF",
+                          "GPIO_POT_INC",
+                          "GPIO_POT_UD",
+                          "GPIO_AD16_ALERT_RD_AD2",
+                          "GPIO_AD16_ALERT_RDY";
+
+        status = "okay";
+    };
+    
+    // ADS1115 4 channel, where
+    //
+    // reg:                 0: Voltage over AIN0 and AIN1.
+    //                      1: Voltage over AIN0 and AIN3.
+    //                      2: Voltage over AIN1 and AIN3.
+    //                      3: Voltage over AIN2 and AIN3.
+    //                      4: Voltage over AIN0 and GND.
+    //                      5: Voltage over AIN1 and GND.
+    //                      6: Voltage over AIN2 and GND.
+    //                      7: Voltage over AIN3 and GND.
+    //
+    // ti,gain              0: +/- 6.144 V
+    //                      1: +/- 4.096 V
+    //                      2: +/- 2.048 V (default)
+    //                      3: +/- 1.024 V
+    //                      4: +/- 0.512 V
+    //                      5: +/- 0.256 V
+    //
+    // ti,datarate
+    //      Data acquisition rate in samples per second for ADS1115
+    //      				0: 8
+	//     					1: 16
+    //						2: 32
+    //						3: 64
+    //						4: 128 (default)
+    //						5: 250
+    //						6: 475
+    //						7: 860
+    // See binding for documentaton: <KROOT>/Documentation/devicetree/bindings/iio/adc/ti,ads1015.yaml
+    adc_m1: ads1115@48 {
+        compatible = "ti,ads1115";
+        reg = <0x48>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+        status = "okay";
+        
+        // Muxed Meas, Ref, 0th_Order
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+    };
+    
+    adc_m2: ads1115@4a {
+        compatible = "ti,ads1115";
+        reg = <0x4a>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+        status = "okay";
+        
+        // Muxed, AD2, LED_CDT-TURB_REF_EXT, CDT_SIGNAL_EXT, HUMIDITY_SENSOR, ENV_TEMP
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        // Cuvette detection round
+        channel@6{
+            reg = <6>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        // Led Cdt Turb Ref
+        channel@7{
+            reg = <7>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+    };
+};
+
+&gpio4 {
+	wakeup-source;
+};
+
+// I2C#C
+&i2c4 {
+    // sitronix
+	sitronix_ts: st1727_ts@38 {
+		compatible = "sitronix,st1633";
+		reg = <0x38>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_captouch>;
+		interrupt-parent = <&gpio4>;
+		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
+        //irq-gpios = <&gpio4 25 IRQ_TYPE_EDGE_FALLING>;
+        // disable reset-gpio, otherwise touch will be disabled while sleeping
+        //reset-gpios = <&pca9555_MB_EXP_GPIO 3 GPIO_ACTIVE_LOW>;
+        
+		wakeup-source;
+		status = "okay";
+	};
+	
+	// ADS1115 ADC on mainboard to measure lamp temperature and voltage
+    adc_volt: ads1115@49 {
+        compatible = "ti,ads1115";
+        reg = <0x49>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+        status = "okay";
+        
+        // Lamp Temp
+        channel@4{
+            reg = <4>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+        // Lamp Volt
+        channel@5{
+            reg = <5>;
+            ti,gain = <2>;
+            ti,datarate = <4>;
+        };
+    };
+
+    // GPIO_EXP_SUPPLY : GPIO expander [Main Board] NXP PCA9555 -
+    pca9555_EXP_SUPPLY: gpio@26 {
+        compatible = "nxp,pca9555";
+        reg = <0x26>;
+        #address-cells = <0>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pca9555_mbExpSupply>;
+        gpio-controller;
+        #gpio-cells = <2>;
+
+        // uses GPIO12, SOM pin 77 for interrupt which is on GPIO4_IO18
+        interrupt-parent = <&gpio4>;
+        interrupts = <18 IRQ_TYPE_EDGE_FALLING>;
+
+        //interrupt-controller;
+        //#interrupt-cells = <2>;
+
+        // List as gpiochip8 by gpioinfo command.
+        gpio-line-names = "GPIO_V_LAMP_ADJ_ALERT",
+                          "GPIO_V_LAMP_ADJ_EN",
+                          "GPIO_LAMP_ON",
+                          "GPIO_TP_RESTART",
+                          "GPIO_CAM_SYNC_OUT",
+                          "GPIO_CAMERA-LED1-ON",
+                          "GPIO_6_reserved",
+                          "GPIO_7_reserved",
+                          "GPIO_AUDIO_SDZ",
+                          "GPIO_CAM_FLASH",
+                          "GPIO_ADC_CS1",
+                          "GPIO_ADC_RST1",
+                          "GPIO_12_reserved",
+                          "GPIO_13_reserved",
+                          "GPIO_ADC_I2C_RDY",
+                          "GPIO_15_reserved";
+
+        status = "okay";
+        
+        // enable tp
+		//tp-hog {
+		//	gpio-hog;
+		//	gpios = <3 0>;
+		//	output-high;
+		//};
+    };
+    
+    // GPIO_DISP : GPIO expander [Display Adapter Board] NXP PCA9555 -
+    pca9555_GPIO_DISP: gpio@24 {
+        compatible = "nxp,pca9555";
+        reg = <0x24>;
+        #address-cells = <0>;
+
+        pinctrl-names = "default";
+        pinctrl-0 = <&pinctrl_pca9555_dispAdapter>;
+        gpio-controller;
+        #gpio-cells = <2>;
+		
+        interrupt-parent = <&gpio5>;
+        interrupts = <16 IRQ_TYPE_EDGE_FALLING>;
+		
+        // List as gpiochip9 by gpioinfo command.
+        gpio-line-names = "GPIO_DISP_3V_EN",
+                          "GPIO_LID_DT_HALL",
+                          "GPIO_LED_SYNC",
+                          "GPIO_3_reserved",
+                          "GPIO_DISP_REV_PDT7",
+                          "GPIO_DISP_REV_PDT0",
+                          "GPIO_DISP_REV_PDT1",
+                          "GPIO_DISP_REV_PDT5",
+                          "GPIO_DISP_CS",
+                          "GPIO_DISP_UPDN",
+                          "GPIO_DISP_DIR",
+                          "GPIO_DISP_RESET_N",
+                          "GPIO_DISP_STANDBY_N",
+                          "GPIO_LED_EN",
+                          "GPIO_VCC_AL_PG_OD",
+                          "GPIO_VCC_AL_EN";
+
+        status = "okay";
+        
+        // enable display voltage
+		disp_voltage-hog {
+			gpio-hog;
+			gpios = <0 0>;
+			output-high;
+		};
+		
+        // pull up standby pin of our display
+		disp_standby-hog {
+			gpio-hog;
+			gpios = <12 0>;
+			output-high;
+		};
+		
+        // pull up ambilight enable pin
+		disp_led-hog {
+			gpio-hog;
+			gpios = <13 0>;
+			output-high;
+		};
+		
+    };
+    
+	basler_camera@36 {
+		compatible = "basler,basler-camera", "basler-camera";
+		reg = <0x36>;
+		csi_id = <0x00>;
+		status = "okay";
+
+		port {
+			basler_ep_0: endpoint {
+				data-lanes = <1 2>;
+				clock-lanes = <0>;
+				link-frequencies = /bits/ 64 <600000000>;
+				remote-endpoint = <&mipi_csi0_ep>;
+			};
+		};
+	};    
+
+};
+
+&mipi_csi_0 {
+	status = "okay";
+	port@0 {
+		mipi_csi0_ep: endpoint {
+			remote-endpoint = <&basler_ep_0>;
+			data-lanes = <2>;
+			csis-hs-settle = <16>;
+		};
+	};
+};
+
+&cameradev {
+        status = "okay";
+};
+
+&isi_0 {
+	status = "okay";
+	dma-coherent;
+	bsl,dma-invalidate;
+	fsl,chain_buf;
+
+        cap_device {
+        	status = "okay";
+	};
+
+	m2m_device {
+        	status = "okay";
+    	};
+};
+
+
+
