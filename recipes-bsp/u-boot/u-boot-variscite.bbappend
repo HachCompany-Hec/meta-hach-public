@@ -24,15 +24,15 @@ SRC_URI += "\
     file://set-hach-dtb-file-and-config.diff \
     file://add_first_boot_saveenv.diff \
     file://hec.dts \
-    file://hec_rev_2.dtsi \
     file://hec_rev_3.dtsi \
+    file://hec_rev_4.dtsi \
     file://hec-u-boot.dtsi \
 "
 
 # Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
     cp ${WORKDIR}/hec.dts ${S}/arch/arm/dts
-    cp ${WORKDIR}/hec_rev_2.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
+    cp ${WORKDIR}/hec_rev_4.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }

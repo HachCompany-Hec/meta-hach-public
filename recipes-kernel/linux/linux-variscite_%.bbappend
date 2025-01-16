@@ -6,9 +6,8 @@ LOCALVERSION:${MACHINE} = "-${PROJECT}"
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
-ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE ?= "hec_rev_1.dtsi"
-ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE ?= "hec_rev_2.dtsi"
 ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE ?= "hec_rev_3.dtsi"
+ADAPTER_BOARD_REV_4_BASE_DEVICE_TREE ?= "hec_rev_4.dtsi"
 HACH_DTS_FILENAME = "hach_device.dts"
 
 DTS_KERNEL_SRC_LOCATION ?= ""
@@ -19,9 +18,8 @@ SRC_URI += "\
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://0001-RND-2193-imx8mp-var-dart-Move-gpu_reserved-below-1GB.patch \
     file://0002-imx8mp_var_dart-Delete-linux-cma-node.patch \
-    file://${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} \
-    file://${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE} \
+    file://${ADAPTER_BOARD_REV_4_BASE_DEVICE_TREE} \
     file://${HACH_DTS_FILENAME} \
 "
 
@@ -31,9 +29,8 @@ SRC_URI:append:r2103-hw = " \
 "
 
 do_configure:append() {
-    cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/${ADAPTER_BOARD_REV_4_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 

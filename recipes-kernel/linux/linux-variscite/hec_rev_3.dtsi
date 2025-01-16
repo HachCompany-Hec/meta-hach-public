@@ -20,7 +20,6 @@
 
     aliases {
         rtc0 = &pcf8563_rtc;
-        // rtc0 = &pcf2131_rtc;
     };
 
     // Specify the device to use for console output.
@@ -187,18 +186,6 @@
     scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;
     sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
     status = "okay";
-
-    // Note: For the evaluation of this RTC module, it was connected to I2C-C (J21) 
-    //       on the HEC Rev 2 evaluation board. If the PCF8653 is to be replaced with this module,
-    //       should be verified on the new HEC Rev A adapter board.
-
-    //pcf2131_rtc: pcf2131@53{
-    //    compatible = "nxp,pcf2131";
-    //    reg = <0x53>;
-
-    //    // Add interrupt control GPIO here.
-    //    status = "okay";
-    //};
 };
 
 &i2c5 {
