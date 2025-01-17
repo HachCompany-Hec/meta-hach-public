@@ -6,6 +6,8 @@ MACHINEOVERRIDES =. "hach-common:"
 
 DISTROOVERRIDES:append = ":${DISTRO}"
 
+DISTROOVERRIDES:append:qemuall = ":${DISTROQEMU}"
+
 DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g wifi"
 
