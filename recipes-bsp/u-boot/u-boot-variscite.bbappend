@@ -22,6 +22,7 @@ SRC_URI += "\
     file://add_swupdate_test.diff \
     file://remove_pinctrl_node.diff \
     file://set-hach-dtb-file-and-config.diff \
+    file://add_first_boot_saveenv.diff \
     file://hec.dts \
     file://hec_rev_2.dtsi \
     file://hec_rev_3.dtsi \

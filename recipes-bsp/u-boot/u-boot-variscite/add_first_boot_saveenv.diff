@@ -1,0 +1,32 @@
+diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
+index 25f84bd6b6a..c7653c3470c 100644
+--- a/include/configs/imx8mp_var_dart.h
++++ b/include/configs/imx8mp_var_dart.h
+@@ -77,6 +77,7 @@
+ 	"m7_bin=hello_world.bin\0" \
+ 	"use_m7=no\0" \
+ 	"dfu_alt_info=mmc 2=1 raw 0x40 0x1000 mmcpart\0" \
++	"first_boot=1\0" \
+ 	"loadm7bin=" \
+ 				"load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bootdir}/${m7_bin} && " \
+ 				"cp.b ${loadaddr} ${m7_addr} ${filesize}; " \
+@@ -151,6 +152,11 @@
+ 		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
+ 			"setenv ustate 2; saveenv; " \
+ 		"fi;\0" \
++	"first_boot_test=" \
++		"if test -n \"${first_boot}\" -a ${first_boot} = 1; then " \
++			"echo Saving initial u-boot environment to flash...;" \
++			"setenv first_boot; saveenv; " \
++		"fi;\0" \
+ 	"netargs=setenv bootargs ${mcore_clk} console=${console} " \
+ 		"root=/dev/nfs ${cma_size} cma_name=linux,cma " \
+ 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
+@@ -175,6 +181,7 @@
+			"fi; " \
+		"fi;\0" \
+	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
++		"run first_boot_test; " \
+		"run swupdate_test; " \
+		"run ramsize_check; " \
+		"mmc dev ${mmcdev}; " \
