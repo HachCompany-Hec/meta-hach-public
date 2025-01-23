@@ -5,6 +5,7 @@ include conf/distro/fsl-imx-xwayland.conf
 MACHINEOVERRIDES =. "hach-common:"
 
 DISTROOVERRIDES:append = ":${DISTRO}"
+DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
 DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g wifi"
