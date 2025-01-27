@@ -97,19 +97,6 @@
     };
 };
 
-// Disable wireless device and peripheral.
-&iw612_pwrseq{
-    status = "disabled";
-};
-&usdhc1 {
-    status = "disabled";
-};
-
-// Disable bluetooth on UART_B
-&bluetooth_iw61x{
-    status = "disabled";
-};
-
 &eqos {
     mdio {
         ethphy1: ethernet-phy@5 {
