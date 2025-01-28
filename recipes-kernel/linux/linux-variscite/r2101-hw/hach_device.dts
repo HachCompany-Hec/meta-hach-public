@@ -29,14 +29,6 @@
     };
 };
 
-// Wireless device and peripheral.
-&iw612_pwrseq{
-    status = "disabled";
-};
-&usdhc1 {
-    status = "disabled";
-};
-
 // SPI Bus on SOM.
 &ecspi1 {
     status = "disabled";
@@ -68,9 +60,6 @@
 // NOTE: First disable the device node for WBD device followed by peripheral node to avoid out of order kernel boot
 //       warnings.
 //
-&bluetooth_iw61x{
-    status = "disabled";
-};
 &uart3 {
     status = "disabled";
 };

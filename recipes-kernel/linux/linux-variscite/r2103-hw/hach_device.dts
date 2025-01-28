@@ -276,15 +276,6 @@
     status = "disabled";
 };
 
-// UART_B (SOM, Reserved as WBD), UART_3 (SOM), S41, S42, P42, P43
-//
-// NOTE: First disable the device node for WBD device followed by peripheral node to avoid out of order kernel boot
-//       warnings.
-//
-&bluetooth_iw61x{
-    status = "disabled";
-};
-
 // Configure UART_3 (/dev/ttymxc2) as a regular serial port for use as an SC Modbus RTU port.
 &uart3 {
     linux,rs485-enabled-at-boot-time;

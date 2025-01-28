@@ -54,6 +54,19 @@
 
 };
 
+// Disable wireless device and peripheral.
+&iw612_pwrseq{
+    status = "disabled";
+};
+&usdhc1 {
+    status = "disabled";
+};
+
+// Disable bluetooth on UART_B
+&bluetooth_iw61x{
+    status = "disabled";
+};
+
 &pwm1 {
     pinctrl-names = "default";
     pinctrl-0 = <&pinctrl_pwm1>;
@@ -240,6 +253,8 @@
 };
 
 &uart3 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pinctrl_uart3>;
     status = "okay";
 };
 
