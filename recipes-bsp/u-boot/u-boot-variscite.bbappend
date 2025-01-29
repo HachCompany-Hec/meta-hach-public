@@ -30,6 +30,7 @@ SRC_URI += "\
     file://0001-Add-i.MX8MP-LVDS-support-in-uboot.patch \
     file://0002-imx8mp_var_dart-Add-support-for-LVDS.patch \
     file://lvds-channel-b.diff \
+    file://fix_splash_emmc_part.diff \
 "
 
 # Install HACH's generic device trees into the uboot source tree.

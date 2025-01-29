@@ -1,0 +1,26 @@
+diff --git a/board/variscite/common/video.c b/board/variscite/common/video.c
+index 4881b6d9e27..5eec2623d19 100644
+--- a/board/variscite/common/video.c
++++ b/board/variscite/common/video.c
+@@ -43,7 +43,7 @@ int splash_screen_prepare(void)
+	sd_part = emmc_part = env_get_ulong("mmcpart", 10, 0);
+
+	sprintf(sd_devpart, "1:%d", sd_part);
+-	sprintf(emmc_devpart, "0:%d", emmc_part);
++	sprintf(emmc_devpart, "2:%d", emmc_part);
+
+	struct splash_location splash_locations[] = {
+		{
+
+diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
+index 21e21ab3eed..0eb5c477d50 100644
+--- a/include/configs/imx8mp_var_dart.h
++++ b/include/configs/imx8mp_var_dart.h
+@@ -80,6 +80,7 @@
+	"m7_addr=0x7e0000\0" \
+	"m7_bin=hello_world.bin\0" \
+	"use_m7=no\0" \
++	"splashsource=emmc\0" \
+	"dfu_alt_info=mmc 2=1 raw 0x40 0x1000 mmcpart\0" \
+	"first_boot=1\0" \
+	"loadm7bin=" \
