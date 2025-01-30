@@ -321,6 +321,7 @@
     tcn75a@4f {
         compatible = "national,lm75"; // LM75 driver supports TCN75A
         reg = <0x4f>;
+        status = "okay";
     };
 };
 
