@@ -18,6 +18,11 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 ## Add files related to patch/diff.
 #
 SRC_URI += "\
+    file://0001-Add-i.MX8MP-LVDS-support-in-uboot.patch \
+    file://0002-imx8mp_var_dart-Add-support-for-LVDS.patch \
+    file://0003-video-imx8mp_lvds-Add-support-for-LVDS-Channel-1.patch \
+    file://0004-Partially-Revert-Add-i.MX8MP-LVDS-support-in-uboot.patch \
+    file://0005-imx8mp_lvds-Add-DM_FLAG_IGNORE_DEFAULT_CLKS-flag.patch \
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
     file://remove_pinctrl_node.diff \
@@ -27,11 +32,7 @@ SRC_URI += "\
     file://hec_rev_3.dtsi \
     file://hec_rev_4.dtsi \
     file://hec-u-boot.dtsi \
-    file://0001-Add-i.MX8MP-LVDS-support-in-uboot.patch \
-    file://0002-imx8mp_var_dart-Add-support-for-LVDS.patch \
-    file://lvds-channel-b.diff \
     file://fix_splash_emmc_part.diff \
-    file://move_splashimage.diff \
 "
 
 # Install HACH's generic device trees into the uboot source tree.
