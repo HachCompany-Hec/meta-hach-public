@@ -10,7 +10,10 @@ ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE ?= "hec_rev_3.dtsi"
 ADAPTER_BOARD_REV_4_BASE_DEVICE_TREE ?= "hec_rev_4.dtsi"
 HACH_DTS_FILENAME = "hach_device.dts"
 
+# Select boot splash image based on device screen size, defaulting to the smallest
+# just in case so it will still fit.
 BOOT_SPLASH_FILENAME="hach_splash800x480.ppm"
+BOOT_SPLASH_FILENAME:r2103-hw="hach_splash1024x600.ppm"
 
 DTS_KERNEL_SRC_LOCATION ?= ""
 DTS_KERNEL_SRC_LOCATION:mx8-nxp-bsp = "arch/arm64/boot/dts/freescale"
