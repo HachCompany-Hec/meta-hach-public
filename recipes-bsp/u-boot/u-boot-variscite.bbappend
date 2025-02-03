@@ -35,6 +35,10 @@ SRC_URI += "\
     file://fix_splash_emmc_part.diff \
 "
 
+# Patch uboot to use SPWG format rather than JEIDA on r2103, it's display requires that format and u-boot does not use
+# device tree settings for format - it simply hardcodes JEIDA.
+SRC_URI:append:r2103-hw = "file://use-spwg-lvds.diff"
+
 # Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
     cp ${WORKDIR}/hec.dts ${S}/arch/arm/dts

@@ -1,0 +1,12 @@
+diff --git a/drivers/video/nxp/imx/imx8mp_lvds.c b/drivers/video/nxp/imx/imx8mp_lvds.c
+index fb234586418..f6a8fb3c612 100644
+--- a/drivers/video/nxp/imx/imx8mp_lvds.c
++++ b/drivers/video/nxp/imx/imx8mp_lvds.c
+@@ -119,7 +119,7 @@ static int imx8mp_lvds_phy_power_on(struct udevice *dev)
+	val |= BIT(3);
+	media_blk_write(priv, LVDS_CTRL, val);
+
+-	media_blk_write(priv, LDB_CTRL, LDB_CH1_MODE_EN_TO_DI0 | CH1_DATA_WIDTH_24BIT | CH1_BIT_MAPPING_JEIDA);
++	media_blk_write(priv, LDB_CTRL, LDB_CH1_MODE_EN_TO_DI0 | CH1_DATA_WIDTH_24BIT);
+
+	usleep_range(5, 10);

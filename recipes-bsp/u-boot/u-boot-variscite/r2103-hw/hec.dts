@@ -23,6 +23,53 @@
 		      <0x1 0x00000000 0 0xc0000000>;
 	};
 
+    backlight: backlight {
+        compatible = "gpio-backlight";
+        gpios = <&gpio5 5 GPIO_ACTIVE_HIGH>;
+        status = "okay";
+        default-on;
+    };
+
+    panel {
+        bootph-pre-ram;
+        compatible = "simple-panel";
+        backlight = <&backlight>;
+        width-mm = <154>;
+        height-mm = <86>;
+        label = "fema_ek79001h_display";
+        data-mapping = "vesa-24";
+        status = "okay";
+
+        display-timings {
+        native-mode = <&timing0>;
+
+            // U-boot does strange things to calculate the divider from the given frequency here.
+            // The frequency below was chosen based on the math in arch/arm/mach-imx/imx8m/clock_imx8mm.c
+            // to give the same clock divider as linux - 14.
+            timing0: timing0 {
+                bootph-pre-ram;
+                clock-frequency = <75000000>;
+                hactive = <1024>;
+                vactive = <600>;
+                hback-porch = <160>;
+                hfront-porch = <160>;
+                vback-porch = <23>;
+                vfront-porch = <12>;
+                hsync-len = <70>;
+                vsync-len = <10>;
+                hsync-active = <0>;
+                vsync-active = <0>;
+                de-active = <0x01>;
+            };
+        };
+
+        port@0 {
+            panel_in: endpoint {
+                remote-endpoint = <&lvds_out>;
+            };
+        };
+    };
+
 	reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
 		compatible = "regulator-fixed";
 		pinctrl-names = "default";
@@ -197,6 +244,32 @@
 	status = "okay";
 };
 
+&lcdif2 {
+    status = "okay";
+};
+
+&ldb {
+    status = "okay";
+
+    lvds-channel@1 {
+        fsl,data-mapping = "spwg";
+        fsl,data-width = <24>;
+        status = "okay";
+
+        port@1 {
+            reg = <1>;
+
+            lvds_out: endpoint {
+                remote-endpoint = <&panel_in>;
+            };
+        };
+    };
+};
+
+&ldb_phy {
+    status = "okay";
+};
+
 &iomuxc {
 
 	pinctrl_uart2: uart2grp {
@@ -301,4 +374,10 @@
 			MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC				0x16
 		>;
 	};
+
+    pinctrl_pwm1: pwm1grp {
+        fsl,pins = <
+            MX8MP_IOMUXC_SPDIF_EXT_CLK__GPIO5_IO05              0x116
+        >;
+    };
 };
