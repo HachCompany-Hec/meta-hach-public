@@ -1,7 +1,7 @@
 //--------------------------------------------------------------------------------------------------------------------//
 // r2102 - hach_device.dts
 //
-// r2102 device tree REV-2
+// r2102 device tree REV-3
 //
 // The HEC evaluation board device tree is for internal use only and provides implementation examples of SOM interfaces
 // not implemented by the adapter board.
@@ -315,6 +315,13 @@
             ti,gain = <1>;
             ti,datarate = <5>;
         };
+    };
+
+    // TCN75A Temperature sensor
+    tcn75a@4f {
+        compatible = "national,lm75"; // LM75 driver supports TCN75A
+        reg = <0x4f>;
+        status = "okay";
     };
 };
 
