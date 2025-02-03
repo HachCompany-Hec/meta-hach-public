@@ -30,11 +30,21 @@ SRC_URI:append:r2103-hw = " \
     file://Reduce-unnecessary-resets-to-ksz-switch.patch \
 "
 
+# Project r9861 specific.
+SRC_URI:append:r9861-hw = " \
+    file://ZZ_Add_Spectrum_Extra_HW_Device_Tree.patch \
+    file://hach_device_mb7.dts \
+"
+
 do_configure:append() {
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_1_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_2_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
+}
+
+do_configure:append:r9861-hw() {
+    cp ${WORKDIR}/hach_device_mb7.dts ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 
 # Add these TPM kernel module to auto load.

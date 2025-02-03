@@ -16,6 +16,8 @@ R9861_PKGS = " \
     libdmtx \    
     dmtx-utils \
     v4l-utils \
+    \
+    mosquitto-clients \
 "
 
 #R9861_PKGS:append:r9861-sw = ""
