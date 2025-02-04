@@ -214,7 +214,7 @@
 };
 
 &usb_dwc3_0 {
-    dr_mode = "peripheral";
+    dr_mode = "otg";
     hnp-disable;
     srp-disable;
     adp-disable;
@@ -223,6 +223,12 @@
     snps,dis-u1-entry-quirk;
     snps,dis-u2-entry-quirk;
     status = "okay";
+
+    port {
+        usb3_0_drd_sw: endpoint {
+            remote-endpoint = <&usb3_0_dr_sw>;
+        };
+    };
 };
 
 &usb3_phy1 {
@@ -323,6 +329,24 @@
         reg = <0x4f>;
         status = "okay";
     };
+
+    // PTN5150 CC Logic controller for USB-C
+    ptn5150@1d {
+        compatible = "nxp,ptn5150";
+        reg = <0x1d>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_extcon>;
+        int-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+        irq-is-id-quirk; 
+		status ="okay";
+
+		port {
+			usb3_0_dr_sw: endpoint {
+				remote-endpoint = <&usb3_0_drd_sw>;
+			};
+		};      
+    };
+
 };
 
 &i2c5 {
@@ -361,6 +385,12 @@
             MX8MP_IOMUXC_SAI1_TXD5__ENET1_RGMII_TXC             0x00
         >;
     };
+
+	pinctrl_extcon: extcongrp {
+		fsl,pins = <
+			MX8MP_IOMUXC_GPIO1_IO05__GPIO1_IO05				    0x10
+		>;
+	};
 };
 
 &ecspi2 {
