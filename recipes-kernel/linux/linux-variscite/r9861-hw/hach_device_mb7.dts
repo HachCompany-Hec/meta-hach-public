@@ -5,7 +5,7 @@
  * Hach r9861 device tree.
  */
 
-#include "hec_rev_3.dtsi"
+#include "hec_rev_4.dtsi"
 
 / {
     model = "Hach r9861 Spectrophotometer";
@@ -111,10 +111,19 @@
     /delete-node/ads7846@0;  // Defined/imported from ixm8mp-var-som.dtsi
 };
 
+// MIPI-DSI
+&lcdif1 {
+	status = "disabled";
+};
 
 // LVDS
 &lcdif2 {
 	status = "okay";
+};
+
+// HDMI
+&lcdif3 {
+	status = "disabled";
 };
 
 &ldb {
@@ -125,7 +134,9 @@
         fsl,data-mapping = "spwg"; // spwg
         fsl,data-width = <24>;
         status = "okay";
-		    
+        #address-cells = <1>;
+        #size-cells = <0>;
+        
         port@1 {
             reg = <1>;
 
@@ -477,13 +488,55 @@
                           "GPIO_15_reserved";
 
         status = "okay";
-        
+
         // enable tp
 		//tp-hog {
 		//	gpio-hog;
 		//	gpios = <3 0>;
 		//	output-high;
 		//};
+
+		// enable 5V1 voltage converter
+		vcc-hog {
+			gpio-hog;
+			gpios = <8 0>;
+			output-high;
+		};
+
+		// enable 5V3 voltage converter
+		usb-hog {
+			gpio-hog;
+			gpios = <10 0>;
+			output-high;
+		};
+
+		// enable AVCC and AVEE
+		vanalog-hog {
+			gpio-hog;
+			gpios = <11 0>;
+			output-high;
+		};
+
+		// enable 1V8 for ethernet, camera, 24bit adc
+		1v8-hog {
+			gpio-hog;
+			gpios = <12 0>;
+			output-high;
+		};
+
+		// enable lamp voltage converter
+		vlamp-hog {
+			gpio-hog;
+			gpios = <13 0>;
+			output-high;
+		};
+
+		// enable 18v motor voltage
+		vm-hog {
+			gpio-hog;
+			gpios = <14 0>;
+			output-high;
+		};
     };
     
     // GPIO_DISP : GPIO expander [Display Adapter Board] NXP PCA9555 -
@@ -496,10 +549,10 @@
         pinctrl-0 = <&pinctrl_pca9555_dispAdapter>;
         gpio-controller;
         #gpio-cells = <2>;
-		
+
         interrupt-parent = <&gpio5>;
         interrupts = <16 IRQ_TYPE_EDGE_FALLING>;
-		
+
         // List as gpiochip9 by gpioinfo command.
         gpio-line-names = "GPIO_DISP_3V_EN",
                           "GPIO_LID_DT_HALL",
