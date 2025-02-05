@@ -394,18 +394,28 @@
 };
 
 &ecspi2 {
+    // Adapter Board
+    // -------------
+    //  - Infineon TPM @ CS_0 (AB Port Expander - GPIO_P09)
+
+    // r2102 devices
+    // -------------
+    //  - Test purpose @ CS_1 (AB Port Expander - GPIO_P06)
+
     // Replace the base cs-gpio list with one that also includes the spitest cs.
     // There is no way to append properites in device trees so we need the original CS lines here too.
-    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,
-                <&adapter_exp 6 GPIO_ACTIVE_LOW>;   // GPIO port expander pin 6
+    fsl,spi-num-chipselects = <2>;
+    cs-gpios =  <&adapter_exp 9 GPIO_ACTIVE_LOW>,   // ABrd - TPM_CS
+                <&adapter_exp 6 GPIO_ACTIVE_LOW>;   // ABrd - Test_CS
 
-    // User mode SPI device, for testing purposes using the header on the board.
-    spitest: spi@2 {
-        compatible = "linux,spidev";
-        reg = <2>;
-        spi-max-frequency = <20000000>;
-
-        status = "okay";
+    // SPI Flash on HEC evaluation board, for SPI testing purposes.
+    flash: mt25qu128a@1 {  
+        compatible = "micron,mt25qu128a", "jedec,spi-nor";
+        reg = <1>; /* Chip Select 1 */
+        spi-max-frequency = <25000000>;
+        #address-cells = <1>;
+        #size-cells = <1>;
+        m25p,fast-read;
     };
 
 };
