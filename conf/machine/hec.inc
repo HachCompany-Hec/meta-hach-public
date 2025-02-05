@@ -4,7 +4,7 @@
 require conf/machine/include/imx-base.inc
 require conf/machine/include/arm/armv8a/tune-cortexa53.inc
 
-require conf/machine/variscite.inc
+require conf/machine/include/variscite.inc
 
 # NOTE: Since our hardware doesn't use wireless i.MX8MP SoM, We don't need to include wireless Variscite's INC file.
 #require variscite_bcm43xx.inc

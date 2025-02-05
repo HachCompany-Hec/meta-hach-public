@@ -53,6 +53,8 @@ IMAGE_INSTALL += " \
     \
     e2fsprogs-mke2fs \
     e2fsprogs-e2fsck \
+    \
+    u-boot-splash \
 "
 
 # build debugfs archive (not part of rootfs or final image)
