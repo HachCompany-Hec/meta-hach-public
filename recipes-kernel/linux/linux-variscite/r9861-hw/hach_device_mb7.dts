@@ -279,6 +279,13 @@
 
         // wakeup-source;
         status = "okay";
+
+		// enable audio driver
+		audio-hog {
+			gpio-hog;
+			gpios = <8 0>;
+			output-high;
+		};
     };
     
     // GPIO_MESS1 : GPIO expander [Main Board] NXP PCA9555 -
