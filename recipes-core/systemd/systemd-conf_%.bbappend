@@ -1,3 +1,8 @@
+# Addition of 99-qemu-device-default-timeout.conf is needed for QEMU as the 
+# time taken for formatSD ti finish is decently longer for QEMU. The previous
+# default was 1 minute and 30 seconds and the format was not finished in
+# time resulting in cascading dependency failures. 
+
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 SRC_URI:qemuall += "file://99-qemu-device-default-timeout.conf"
