@@ -51,6 +51,20 @@
         #gpio-cells = <2>;
 
         status = "okay";
+
+		v_analog_hog {
+			gpio-hog;
+			gpios = <11 0>;
+			output-high;
+			line-name = "v_analog";
+		};
+
+		v_1v8_hog {
+			gpio-hog;
+			gpios = <12 0>;
+			output-high;
+			line-name = "v_1v8";
+		};
     };
     
 };
