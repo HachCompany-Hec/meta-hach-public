@@ -19,7 +19,7 @@ index 1719d54..3726941 100644
  // Define const string
 -static const char * kEnumListName = "enum_list";
 -static const char * kEnumItemName = "tag";
-+static const char * kEnumListName = "attributes";
++static const char * kEnumListName = "options";
 +static const char * kEnumItemName = "label";
  
  // Return a pointer to a message
