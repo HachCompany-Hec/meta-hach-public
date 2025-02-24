@@ -23,6 +23,7 @@ SRC_URI += "\
     file://Add_HACH_Machine_Custom_Device_tree.patch \
     file://0001-RND-2193-imx8mp-var-dart-Move-gpu_reserved-below-1GB.patch \
     file://0002-imx8mp_var_dart-Delete-linux-cma-node.patch \
+    file://allow_dsa_cpu_port_mirror.patch \
     file://${ADAPTER_BOARD_REV_3_BASE_DEVICE_TREE} \
     file://${ADAPTER_BOARD_REV_4_BASE_DEVICE_TREE} \
     file://${HACH_DTS_FILENAME} \
