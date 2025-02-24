@@ -7,6 +7,7 @@ SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=master;pr
            file://0002-do-not-hardcode-compiler-name.patch \
            file://0003-add-json-to-header-conversion.patch \
            file://0004-libproto-v4-upgrade.patch \
+           file://0005-consistent-field-naming-convention-update.patch \
            "
 
 SRCREV = "0799936266f73d636bb0d27f532527e1b2862c1f"
