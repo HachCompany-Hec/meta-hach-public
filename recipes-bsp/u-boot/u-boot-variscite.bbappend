@@ -17,6 +17,10 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 #
 ## Add files related to patch/diff.
 #
+
+# Add dependency for mkimage tool
+DEPENDS += "u-boot-tools-native"
+
 SRC_URI += "\
     file://0001-Add-i.MX8MP-LVDS-support-in-uboot.patch \
     file://0002-imx8mp_var_dart-Add-support-for-LVDS.patch \
@@ -33,11 +37,15 @@ SRC_URI += "\
     file://hec_rev_4.dtsi \
     file://hec-u-boot.dtsi \
     file://fix_splash_emmc_part.diff \
+    file://boot.cmd \
 "
 
 # Patch uboot to use SPWG format rather than JEIDA on r2103, it's display requires that format and u-boot does not use
 # device tree settings for format - it simply hardcodes JEIDA.
 SRC_URI:append:r2103-hw = "file://use-spwg-lvds.diff"
+
+# Add boot.scr to the list of files to be packaged
+FILES:${PN} += "/boot/boot.scr"
 
 # Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
@@ -45,4 +53,15 @@ do_configure:append() {
     cp ${WORKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec_rev_4.dtsi ${S}/arch/arm/dts
     cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
+}
+
+do_mkimage() {
+    mkimage -A arm -T script -C none -n 'Boot Script' -d ${WORKDIR}/boot.cmd ${WORKDIR}/boot.scr
+}
+
+addtask do_mkimage after do_compile before do_install
+
+do_install:append() {
+    install -d ${D}/boot
+    install -m 0644 ${WORKDIR}/boot.scr ${D}/boot/boot.scr
 }

@@ -366,7 +366,7 @@
     phy-mode = "rgmii-rxid";
     phy-handle = <&ethphy1>;
     phy-supply = <&reg_fec_phy>;
-    status = "disabled";
+    status = "okay";
 };
 
 // Pin Mux
