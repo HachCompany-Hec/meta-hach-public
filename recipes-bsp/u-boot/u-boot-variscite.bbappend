@@ -59,7 +59,7 @@ do_mkimage() {
     mkimage -A arm -T script -C none -n 'Boot Script' -d ${WORKDIR}/boot.cmd ${WORKDIR}/boot.scr
 }
 
-addtask mkimage after do_compile before do_install
+addtask do_mkimage after do_compile before do_install
 
 do_install:append() {
     install -d ${D}/boot
