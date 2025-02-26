@@ -57,6 +57,8 @@ IMAGE_INSTALL += " \
     u-boot-splash \
     u-boot-variscite \
 "
+# QEMU does not use u-boot
+IMAGE_INSTALL:remove:qemuall = " u-boot-variscite"
 
 # build debugfs archive (not part of rootfs or final image)
 IMAGE_GEN_DEBUGFS = "1"
