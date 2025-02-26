@@ -4,7 +4,7 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-SRC_URI:qemuall += "file://99-qemu-device-default-timeout.conf"
+SRC_URI:append:qemuall = " file://99-qemu-device-default-timeout.conf"
 
 FILES:${PN}:append:qemuall = "${sysconfdir}/systemd/system.conf.d/99-qemu-device-default-timeout.conf"
 
