@@ -1,0 +1,41 @@
+//--------------------------------------------------------------------------------------------------------------------//
+// Generic HACH Device tree.
+//
+//! @copyright     Hach Confidential
+//!                Copyright(c) (2025)
+//!                Hach
+//!                All Rights Reserved
+//! This product is protected by copyright and distributed under
+//! Hach Software License, Version 1.0 (See accompanying file LICENSE_1.0.txt)
+//--------------------------------------------------------------------------------------------------------------------//
+
+#include "hec_rev_4.dtsi"
+
+/ {
+    model = "HACH generic device tree.";
+
+    aliases {
+        ethernet0 = &eqos;
+        ethernet1 = &fec;
+    };
+};
+
+&eqos {
+    mdio {
+        ethphy1: ethernet-phy@5 {
+            compatible = "ethernet-phy-ieee802.3-c22";
+            reg = <5>;
+            at803x,eee-disabled;
+            eee-broken-1000t;
+            reset-gpios = <&adapter_exp 0 GPIO_ACTIVE_LOW>;
+            reset-assert-us = <10000>;
+            reset-deassert-us = <20000>;
+            vddio-supply = <&vddio1>;
+
+            vddio1: vddio-regulator {
+                regulator-min-microvolt = <1800000>;
+                regulator-max-microvolt = <1800000>;
+            };
+        };
+    };
+};

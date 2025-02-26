@@ -22,8 +22,8 @@ PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 INIT_MANAGER = "systemd"
 
 # Bitbake command line variables to allow CI to control the build parameters.
-FW_BRANCH ?= "develop"
-FW_COMMIT ?= "${AUTOREV}"
+FW_BRANCH ??= "develop"
+FW_COMMIT ??= "${AUTOREV}"
 
 # Use latest libgpiod version 2.1.% instead of 1.6.4, which is default set by Variscite.
 PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
@@ -40,19 +40,24 @@ PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"
 TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev protobuf-staticdev"
 
 # Include build-time dependencies for Hach software in the SDK
-TOOLCHAIN_HOST_TASK:append = " nativesdk-protobufjson nativesdk-libgl-mesa nativesdk-protobuf-dev nativesdk-protobuf-compiler"
+TOOLCHAIN_HOST_TASK:append = " \
+    nativesdk-protobufjson \
+    nativesdk-libgl-mesa \
+    nativesdk-protobuf-dev \
+    nativesdk-protobuf-compiler \
+"
 
 # Make the logs persistant across reboots. When this is set to "yes" (the default) a tmpfs (ramdisk) is mounted to 
 # /var/log.
 VOLATILE_LOG_DIR = "no"
 
 # Add static user/group ID files for the specific product distro we are building
-USERADD_UID_TABLES:append = " files/${DISTRO}/passwd"
-USERADD_GID_TABLES:append = " files/${DISTRO}/group"
+USERADD_UID_TABLES:append = " files/${DISTRO}/passwd files/${DISTRO}/private_passwd"
+USERADD_GID_TABLES:append = " files/${DISTRO}/group files/${DISTRO}/private_group"
 
-# Build extra mesa drivers in the native recipe, so they end up in the SDK. gallium-llvm builds most newer nvidia/radeon drivers,
-# but call out r600 and virtual GL too. Without these, running QEMU from the SDK with graphics will fall back to limited software
-# rendering.
+# Build extra mesa drivers in the native recipe, so they end up in the SDK. gallium-llvm builds most newer nvidia/radeon
+# drivers, but call out r600 and virtual GL too. Without these, running QEMU from the SDK with graphics will fall back
+# to limited software rendering.
 PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm r600 virgl"
 
 # Disable x11 support in vim - it causes a build fail since gtk is set up for wayland and does not install gdk/gdkx.h

@@ -16,6 +16,8 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 #
 ## Add files related to patch/diff.
+## NOTE: All of the "000[1:5]-ABC.patch" files are defined at Variscite/NXP level base U-Boot recipe. They've not applied
+##       these patches in their base U-Boot recipe. So, we're adding them here for our need.
 #
 
 # Add dependency for mkimage tool
@@ -27,25 +29,21 @@ SRC_URI += "\
     file://0003-video-imx8mp_lvds-Add-support-for-LVDS-Channel-1.patch \
     file://0004-Partially-Revert-Add-i.MX8MP-LVDS-support-in-uboot.patch \
     file://0005-imx8mp_lvds-Add-DM_FLAG_IGNORE_DEFAULT_CLKS-flag.patch \
+    \
     file://set_kernel_fdt_file_uboot_env_settings.diff \
     file://add_swupdate_test.diff \
     file://remove_pinctrl_node.diff \
     file://set-hach-dtb-file-and-config.diff \
     file://add_first_boot_saveenv.diff \
+    \
     file://hec.dts \
     file://hec_rev_3.dtsi \
     file://hec_rev_4.dtsi \
     file://hec-u-boot.dtsi \
     file://fix_splash_emmc_part.diff \
+    \
     file://boot.cmd \
 "
-
-# Patch uboot to use SPWG format rather than JEIDA on r2103, it's display requires that format and u-boot does not use
-# device tree settings for format - it simply hardcodes JEIDA.
-SRC_URI:append:r2103-hw = "file://use-spwg-lvds.diff"
-
-# Add boot.scr to the list of files to be packaged
-FILES:${PN} += "/boot/boot.scr"
 
 # Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
@@ -65,3 +63,8 @@ do_install:append() {
     install -d ${D}/boot
     install -m 0644 ${WORKDIR}/boot.scr ${D}/boot/boot.scr
 }
+
+# Add boot.scr to the list of files to be packaged
+FILES:${PN} += " \
+    /boot/boot.scr \
+"

@@ -1,4 +1,4 @@
-DESCRIPTION = "ONLY OSS tool & packages for Hach's r2102 platform as common package group."
+DESCRIPTION = "ONLY OSS tool & packages for Hach's platform as common package group."
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
@@ -15,8 +15,8 @@ USE_GSTREAMER_TOOLS = " \
 "
 USE_GSTREAMER_TOOLS:qemuall = ""
 
-# Install minimal parts of packagegroup-core-full-cmdline. net-tools for the hostname script blogic.bb needs for its setup script,
-# and sysklogd which ensures kernel messages make it to syslog/journald after boot.
+# Install minimal parts of packagegroup-core-full-cmdline. net-tools for the hostname script blogic.bb needs for its
+# setup script, and sysklogd which ensures kernel messages make it to syslog/journald after boot.
 USE_OE_CMD_LINE_TOOLS = " \
     net-tools \
     sysklogd \
@@ -27,7 +27,9 @@ USE_OE_CMD_LINE_TOOLS = " \
 "
 
 # TPM Support.
-TPM_TOOLS_PKGS = "${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2 libtss2-tcti-device', '', d)}"
+TPM_TOOLS_PKGS = "\
+    ${@bb.utils.contains('MACHINE_FEATURES', 'tpm2', 'packagegroup-security-tpm2 libtss2-tcti-device', '', d)} \
+"
 
 REQUIRED_DISTRO_FEATURES += "virtualization"
 DOCKER_SUPPORT = "\
@@ -49,9 +51,9 @@ MFG_PKGS:append = " \
     python3-pyusb \
 "
 
-# Packages that is useful for Hach's software.
-R2102_PKGS ?= ""
-R2102_PKGS:append = " \
+# Must have packages for HACH's platform solution towards business logic development.
+HACH_PKGS = " \
+    sqlite3 \
     boost \
     protobuf \
     zeromq \
@@ -68,7 +70,9 @@ R2102_PKGS:append = " \
     swupdate-progress \
     swupdate-client \
     umtp \
+    libgpiod \
     libgpiod-tools \
+    libusb1 \
     \
     ${MFG_PKGS} \
 "
@@ -80,5 +84,5 @@ RDEPENDS:${PN} = " \
     ${USE_OE_CMD_LINE_TOOLS} \
     ${TPM_TOOLS_PKGS} \
     ${DOCKER_PKGS} \
-    ${R2102_PKGS} \
+    ${HACH_PKGS} \
 "

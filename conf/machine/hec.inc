@@ -20,7 +20,16 @@ PREFERRED_PROVIDER_u-boot-fw-utils:${MACHINE} ?= "u-boot-fw-utils"
 PREFERRED_PROVIDER_virtual/bootloader:${MACHINE} ?= "u-boot-variscite"
 
 # remove unused wireless firmware brought in by the NXP BSP
-MACHINE_FEATURES:remove = "nxp8801-sdio nxp8987-sdio nxp8997-pcie nxp8997-sdio nxp9098-pcie nxp9098-sdio nxpiw612-sdio nxpiw416-sdio "
+MACHINE_FEATURES:remove = " \
+    nxp8801-sdio \
+    nxp8987-sdio \
+    nxp8997-pcie \
+    nxp8997-sdio \
+    nxp9098-pcie \
+    nxp9098-sdio \
+    nxpiw612-sdio \
+    nxpiw416-sdio \
+"
 
 MACHINE_FIRMWARE:remove = "linux-firmware-ath10k"
 
@@ -118,13 +127,24 @@ MACHINE_FEATURES:append = " tpm2"
 ## Remove global features that HACH doesn't use.
 #
 MACHINE_FEATURES:remove = " bluetooth wifi"
-MACHINE_EXTRA_RDEPENDS:remove = " packagegroup-tools-bluetooth bluealsa wpa-supplicant wireless-regdb-static iw hdparm hostapd"
+MACHINE_EXTRA_RDEPENDS:remove = " \
+    packagegroup-tools-bluetooth \
+    bluealsa wpa-supplicant \
+    wireless-regdb-static \
+    iw \
+    hdparm \
+    hostapd \
+"
 
 #
 # If any machine disables wireless kernel configurations then due to the NXP's implementation under meta-imx dependency
 # it will fail to build recipe. However we do not need these SDK & kernel module since our hardware is non-wireless.
 #
-MACHINE_EXTRA_RRECOMMENDS:remove = " nxp-wlan-sdk kernel-module-nxp-wlan imx-m7-demos"
+MACHINE_EXTRA_RRECOMMENDS:remove = " \
+    nxp-wlan-sdk \
+    kernel-module-nxp-wlan \
+    imx-m7-demos \
+"
 
 # Add Test kernel module for testing the security features and workflow design.
 MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " kernel-module-sandbox"

@@ -13,24 +13,35 @@ QEMU_MACHINE="qemux86-64"
 
 QEMU_BUILD="false"
 
+# Array: TARGETS
+# Description: Contains the list of valid project targets with their descriptions.
+# Each entry is in the format "project_code;description".
 TARGETS=(
-    "r2101;UV Sensor"
-    "r2102;Platform"
-    "r2103;Controller"
-    "r9861;Spectrum"
-    )
+    "r2101;MP410 Sensor"
+    "r2102;HEC Eval Board"
+    "r2103;DC1000 Controller"
+    "r9861;Spectrum Spectrophotometer"
+    "y503;Diamond TOC Analyzer"
+)
 
 # Load proprietary image info from active layer
 if [ -f ./secrets ]; then
     source ./secrets
 fi
 
-# print a terminal color code, given a number
+# Function: color_code
+# Description: Prints a terminal color code, given a number.
+# Parameters:
+#   $1 - The color code number.
+# Returns: None
 color_code(){
     printf "\e[${1};1m"
 }
 
-# Usage guide.
+# Function: usage
+# Description: Displays the usage guide for the export script, including options and examples.
+# Parameters: None
+# Returns: None
 usage() {
     echo -e "${LF}"
     echo -e "Usage: ${CG}source export ${CE}[${CB}options${CE}]"
@@ -54,6 +65,12 @@ usage() {
     return 
 }
 
+# Function: distro_is_valid
+# Description: Checks if the given distribution is valid by searching through the TARGETS array.
+# Parameters:
+#   $1 - The distribution name to check.
+# Returns:
+#   0 if the distribution is valid, 1 otherwise.
 distro_is_valid(){
     for i in "${TARGETS[@]}"; do
         if [[ $i =~ ^${1}\; ]]; then
@@ -65,7 +82,31 @@ distro_is_valid(){
     return 1
 }
 
-# Main function, Prepare the Layer for Yocto build system readiness.
+# Function: add_npd_layer
+# Description: Adds the NPD layer to the bblayers.conf file for the current project.
+#              Removes any other NPD project layers from the bblayers.conf file.
+# Parameters: None
+# Returns: None
+add_npd_layer() {
+    local BBLAYERS_CONF="${BUILDDIR}/conf/bblayers.conf"
+
+    for target in "${TARGETS[@]}"; do
+        local name=$(echo "$target" | cut -d';' -f1)
+
+        if [[ "$name" == "$PROJECT_NAME" ]]; then
+            if ! grep -q "$name" "$BBLAYERS_CONF"; then
+                cat "${BUILDDIR}/../sources/meta-hach-${name}/buildconf/npd_layer.conf" >> "$BBLAYERS_CONF"
+            fi
+        else
+            sed -i "/$name/d" "$BBLAYERS_CONF"
+        fi
+    done
+}
+
+# Function: main
+# Description: Prepare the Layer for Yocto build system readiness.
+# Parameters: None
+# Returns: None
 main(){
     # Check the command line parameters.
     while [ $# -gt 0 ]; do
@@ -153,6 +194,9 @@ main(){
             distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
         fi
     fi
+
+    # Add NPD specific layer.
+    add_npd_layer
 
     echo -e "${CW}DISTRO:${CE}${TB}${TB}${CG}${distroName}${CE}"
     echo -e "${CW}IMAGE:${CE}${TB}${TB}${CG}${LAYER}${CE}${LF}"
