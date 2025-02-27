@@ -2,12 +2,12 @@ DESCRIPTION = "A recipe for building Lightweight Media Transfer Protocol (MTP) r
 LICENSE = "GPLv3"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=d32239bcb673463ab874e80d47fae504"
 
-# Location of source code and artifacts used by this recipe from HACH forked address.
-# https://github.com/viveris/uMTP-Responder.git
-SRC_URI = "git://github.com/HachCompany-HQSeries/uMTP-Responder.git;branch=master;protocol=https \
-           file://umtprd.conf \
-           file://mtp-setup.sh \
-           file://umtprd.service \
+# Location of source code and artifacts used by this recipe from HACH forked address mentioned below.
+SRC_URI = " \
+    git://github.com/HachCompany-HQSeries/uMTP-Responder.git;branch=master;protocol=https \
+    file://umtprd.conf \
+    file://mtp-setup.sh \
+    file://umtprd.service \
 "
 
 # Version - v0.14.1

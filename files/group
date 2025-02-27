@@ -70,5 +70,4 @@ thermal:x:2004:
 iio:x:2005:
 backlight:x:2006:
 eeprom:x:2007:
-power_sensing:x:2008:
 nogroup:x:65534:

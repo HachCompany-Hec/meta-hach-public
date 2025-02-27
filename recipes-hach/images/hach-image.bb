@@ -29,8 +29,8 @@ fakeroot python do_populate_sdk:prepend() {
 
         # Fix or remove broken .la files
         self.remove(os.path.join(self.sdk_output, self.sdk_native_path,
-                         self.d.getVar('libdir_nativesdk').strip('/'),
-                         "*.la"))
+                                 self.d.getVar('libdir_nativesdk').strip('/'),
+                                 "*.la"))
 
         # Link the ld.so.cache file into the hosts filesystem
         link_name = os.path.join(self.sdk_output, self.sdk_native_path,

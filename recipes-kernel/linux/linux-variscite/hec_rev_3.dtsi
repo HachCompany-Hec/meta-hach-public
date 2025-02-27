@@ -263,6 +263,17 @@
     status = "okay";
 };
 
+// SPI Bus on SOM.
+&ecspi1 {
+    status = "disabled";
+
+    // Resistive touch controller, HACH SOM Part doesn't have it.
+    ads7846@0 {
+        status = "disabled";
+    };
+    /delete-node/ ads7846@0;
+};
+
 // SPI
 &ecspi2 {
     pinctrl-names = "default";
