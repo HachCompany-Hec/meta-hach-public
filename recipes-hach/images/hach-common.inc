@@ -41,7 +41,6 @@ IMAGE_INSTALL += " \
     e2fsprogs-mke2fs \
     e2fsprogs-e2fsck \
     \
-    u-boot-splash \
     u-boot-variscite \
 "
 # QEMU does not use u-boot
