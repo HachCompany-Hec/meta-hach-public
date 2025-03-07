@@ -22,6 +22,17 @@
     status = "okay";
 };
 
+// HEC Adapterboard PE
+&adapter_exp {
+    // enable usb voltage
+    usb_iout1-hog {
+	    gpio-hog;
+	    gpios = <0 0>;
+	    output-low;
+	    line-name = "usb_iout1_en";
+    };
+};
+
 &i2c4 {
 	clock-frequency = <100000>;
 	pinctrl-names = "default", "gpio";
@@ -30,7 +41,7 @@
 	scl-gpios = <&gpio5 20 GPIO_ACTIVE_HIGH>;
 	sda-gpios = <&gpio5 21 GPIO_ACTIVE_HIGH>;
 	status = "okay";
-    
+
     // GPIO_DISP : GPIO expander [Display Adapter Board] NXP PCA9555 -
     pca9555_GPIO_DISP: gpio@24 {
         compatible = "nxp,pca9555";
@@ -51,6 +62,13 @@
         #gpio-cells = <2>;
 
         status = "okay";
+
+		vcc_hog {
+			gpio-hog;
+			gpios = <8 0>;
+			output-high;
+			line-name = "vcc";
+		};
 
 		v_analog_hog {
 			gpio-hog;
