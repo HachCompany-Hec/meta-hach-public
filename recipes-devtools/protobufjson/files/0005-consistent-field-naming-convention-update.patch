@@ -1,5 +1,5 @@
 diff --git a/ProtobufJson.cc b/ProtobufJson.cc
-index 1719d54..3726941 100644
+index 1719d54..4470e65 100644
 --- a/ProtobufJson.cc
 +++ b/ProtobufJson.cc
 @@ -97,8 +97,8 @@ struct Options {
@@ -8,7 +8,7 @@ index 1719d54..3726941 100644
         "Usage: %s [--proto_path=PATH...] [--verbose] <message_name> [data] \n"
 -       "\n"
 -       "  There are two names for this tool:\n"
-+       "Version: 1.0\n"
++       "Version: 1.1\n"
 +       "  There are three names for this tool:\n"
         "    JsonToProto will assume the input is JSON and write binary protobuf to stdout.\n"
         "    ProtoToJson will assume the input is Proto and write JSON to stdout.\n"
@@ -69,6 +69,24 @@ index 1719d54..3726941 100644
                key_value[key] = value;
                rtn = true;
              }
+@@ -620,7 +620,7 @@ bool getMessageParamEnumList(std::shared_ptr<Message> message, const std::string
+             T typeValue;
+             std::unordered_map <std::string, T> keyValue;
+             if (getMessageEnumList<T>(*m, kEnumListName, typeValue, keyValue)) {
+-              const std::string enumName = name +  "_" + std::to_string(typeValue);
++              const std::string enumName = name +  "_" + std::to_string(j);
+               std::unordered_map <std::string, T> reversedKeyValue;
+               for (const auto &[key, value] : keyValue) {
+                 reversedKeyValue[key] = value;
+@@ -652,7 +652,7 @@ bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::
+             std::string typeValue;
+             std::unordered_map <std::string, std::string> keyValue;
+             if (getMessageStringEnumList(*m, kEnumListName, typeValue, keyValue)) {
+-              const std::string enumName = name +  "_" + typeValue;
++              const std::string enumName = name +  "_" + std::to_string(j);
+               std::unordered_map <std::string, std::string> reversedKeyValue;
+               for (const auto &[key, value] : keyValue) {
+                 reversedKeyValue[key] = value;
 @@ -738,7 +738,7 @@ bool getMessageParamName(std::shared_ptr<Message> message, const std::string &pa
            for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
              const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
@@ -78,6 +96,51 @@ index 1719d54..3726941 100644
                return true;
              };
            }
+@@ -1054,7 +1054,7 @@ int main(int argc, char** argv){
+         // Interpret as base64 encoded binary protobuf.
+         std::string binaryProto;
+         if (!Base64Unescape(options.data, &binaryProto)) {
+-          std::cout << "Failed to decode base64." << std::endl;
++          std::cerr << "Failed to decode base64." << std::endl;
+           exit(1);
+         }
+         parseSuccessful = message->ParseFromString(binaryProto);
+@@ -1064,7 +1064,7 @@ int main(int argc, char** argv){
+       parseSuccessful = message->ParseFromIstream(&std::cin);
+     }
+     if (!parseSuccessful) {
+-      std::cout << "Failed to parse protobuf message." << std::endl;
++      std::cerr << "Failed to parse protobuf message." << std::endl;
+       exit(1);
+     }
+ 
+@@ -1076,7 +1076,7 @@ int main(int argc, char** argv){
+     printOptions.always_print_enums_as_ints = false;
+     conversionStatus = MessageToJsonString(*message, &jsonOutput, printOptions);
+     if (!conversionStatus.ok()) {
+-      std::cout << conversionStatus << std::endl;
++      std::cerr << conversionStatus << std::endl;
+       exit(1);
+     }
+     std::cout << jsonOutput << std::endl;
+@@ -1101,7 +1101,7 @@ int main(int argc, char** argv){
+       conversionStatus = JsonStringToMessage(buffer.str(), message);
+     }
+     if (!conversionStatus.ok()) {
+-      std::cout << conversionStatus << std::endl;
++      std::cerr << conversionStatus << std::endl;
+       exit(1);
+     }
+     message->SerializeToOstream(&std::cout);
+@@ -1126,7 +1126,7 @@ int main(int argc, char** argv){
+       conversionStatus = JsonStringToMessage(buffer.str(), message);
+     }
+     if (!conversionStatus.ok()) {
+-      std::cout << conversionStatus << std::endl;
++      std::cerr << conversionStatus << std::endl;
+       exit(1);
+     }
+ 
 @@ -1138,7 +1138,7 @@ int main(int argc, char** argv){
      {
          const FieldDescriptor *field = messageDescriptor->field(i);
@@ -143,12 +206,22 @@ index 1719d54..3726941 100644
                std::cout << enumName << std::endl;
  
                std::vector <std::string> key_list;
-@@ -1310,15 +1320,18 @@ int main(int argc, char** argv){
+@@ -1276,7 +1286,8 @@ int main(int argc, char** argv){
+                 && getMessageFieldValue<uint32_t>(*m, "type", type)
+                 && getMessageFieldValue<uint32_t>(*m, "id", id)) {
+                 // Generate the enum body
+-                const std::string enumName = "ENUM_"  + msgNameStr + "_" + convertNameString(name) + "_" + std::to_string(type) + " = " + std::to_string(j) + ",";
++                const std::string enumName = "ENUM_"  + msgNameStr + "_" + convertNameString(name) + "_" + std::to_string(type) 
++                + "_" + std::to_string(id) + " = " + std::to_string(j) + ",";
+                 std::cout << enumName << std::endl;
+                 
+                 // Generate the map body
+@@ -1310,15 +1321,18 @@ int main(int argc, char** argv){
                
                uint32_t code;
                std::string paramName;
 -              if (getMessageFieldValue<decltype(code)>(*m,"code",code) && getMessageParamName(*m,"param_list", paramName)) {
-+              if (getMessageFieldValue<decltype(code)>(*m,"code",code) && getMessageParamName(*m,"params", paramName)) {
++              if (getMessageFieldValue<decltype(code)>(*m,"code",code) && getMessageStringValue(*m,"key",paramName)) {
                  // Generate the enum body
                  const std::string enumName = "ENUM_"  + msgNameStr + "_" + convertNameString(paramName) + " = " + std::to_string(code) + ",";
                  std::cout << enumName << std::endl;
@@ -167,7 +240,7 @@ index 1719d54..3726941 100644
                }
              }
              // Generate the end of enum code list
-@@ -1327,7 +1340,10 @@ int main(int argc, char** argv){
+@@ -1327,7 +1341,10 @@ int main(int argc, char** argv){
              // Generate the enum list
              generateEnumList<uint32_t>(uint32EnumList);
              generateEnumList<int32_t>(int32EnumList);
