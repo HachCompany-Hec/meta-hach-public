@@ -16,7 +16,8 @@ USE_GSTREAMER_TOOLS = " \
 USE_GSTREAMER_TOOLS:qemuall = ""
 
 # Install minimal parts of packagegroup-core-full-cmdline. net-tools for the hostname script blogic.bb needs for its
-# setup script, and sysklogd which ensures kernel messages make it to syslog/journald after boot.
+# setup script, and sysklogd which ensures kernel messages make it to syslog/journald after boot. Also gdb for
+# examining core dumps.
 USE_OE_CMD_LINE_TOOLS = " \
     net-tools \
     sysklogd \
@@ -24,6 +25,7 @@ USE_OE_CMD_LINE_TOOLS = " \
     grep \
     sed \
     coreutils \
+    gdb \
 "
 
 # TPM Support.

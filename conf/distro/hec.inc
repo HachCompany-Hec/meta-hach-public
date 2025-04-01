@@ -33,8 +33,8 @@ PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
 PREFERRED_VERSION_qemu-system-native:qemuall = "8.2.1"
 
 # Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
-# not be desired on a user network.
-PACKAGECONFIG:append:pn-systemd = "no-dns-fallback"
+# not be desired on a user network. Also enable SystemD core dump handling.
+PACKAGECONFIG:append:pn-systemd = " no-dns-fallback coredump"
 
 # Include special dev-only (no runtime) packages in the SDK
 TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev protobuf-staticdev"

@@ -6,6 +6,7 @@ SRC_URI += "\
     file://journald-persist.conf \
     file://var-log-journal.mount \
     file://journald@sd.conf \
+    file://coredump-sd.conf \
 "
 
 do_install:append () {
@@ -16,6 +17,10 @@ do_install:append () {
     install -D -m 0644 ${WORKDIR}/journald-persist.conf ${D}${sysconfdir}/systemd/journald.conf.d/10-journald-persist.conf
     install -D -m 0644 ${WORKDIR}/journald@sd.conf ${D}${sysconfdir}/systemd/journald@sd.conf
     install -D -m 0644 ${WORKDIR}/var-log-journal.mount ${D}${sysconfdir}/systemd/system/var-log-journal.mount
+
+    # save core dumps to sd card. Note that you cannot configure the core dump location, hence the symlink.
+    install -D -m 0644 ${WORKDIR}/coredump-sd.conf ${D}${sysconfdir}/systemd/coredump.conf.d/10-coredump.conf
+    ln -sf /opt/hach/data/misc/coredumps ${D}${localstatedir}/lib/systemd/coredump
 }
 
 # This runs on first boot and sets a kernel argument in the u-boot environment that forces systemd to always use the same 
