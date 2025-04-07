@@ -11,3 +11,11 @@ SRC_URI = "\
 EXTRA_OECMAKE:append = "\
     -Dhsm_type_sastoken:BOOL=ON \
 "
+
+# Remove the provisioning client dep from the generated CMake config file, the upstream provisioning client CMake simply
+# does not work. Clients using the SDK just need to pull in provisioning libraries manually.
+# removing the dep from the actual IoT SDK build time CMake works too, but that would break builds using the SDK.
+do_install:append() {
+    # remove the provisioning client dep from the generated CMake config file
+    sed -i '/# Make sure the targets which have been exported in some other/,/endforeach()/d' ${D}/usr/lib/cmake/azure_iot_sdks/azure_iot_sdksTargets.cmake
+}
