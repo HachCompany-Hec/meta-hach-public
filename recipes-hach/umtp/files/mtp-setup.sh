@@ -69,6 +69,10 @@ echo 120 > configs/c.1/MaxPower
 ln -s functions/ffs.mtp configs/c.1
 #echo "SYMLINK made"
 
+mkdir -p functions/ncm.usb0
+ln -s functions/ncm.usb0 configs/c.1
+#echo "Ethernet gadget added"
+
 mkdir -p ${UMTPRD_FUNCTIONFS_MOUNT_DIR}
 mount -t functionfs mtp ${UMTPRD_FUNCTIONFS_MOUNT_DIR}
 #echo "DIR made and mounted - ${UMTPRD_FUNCTIONFS_MOUNT_DIR} and functionfs"
