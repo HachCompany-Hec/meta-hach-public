@@ -1,0 +1,61 @@
+diff --git a/drivers/regulator/pca9450-regulator.c b/drivers/regulator/pca9450-regulator.c
+index b7c695e70433..db777ccf6a9e 100644
+--- a/drivers/regulator/pca9450-regulator.c
++++ b/drivers/regulator/pca9450-regulator.c
+@@ -1122,6 +1122,32 @@ static int pca9450_i2c_probe(struct i2c_client *i2c)
+ 	return 0;
+ }
+ 
++static void pca9450_i2c_shutdown(struct i2c_client *i2c)
++{
++	enum pca9450_chip_type type = (unsigned int)(uintptr_t)
++				      of_device_get_match_data(&i2c->dev);
++	struct pca9450 *pca9450;
++	int ret;
++
++	pca9450 = i2c_get_clientdata(i2c);
++	if (!pca9450) {
++		dev_err(&i2c->dev, "%s shutdown: invalid device.\n",
++			type == PCA9450_TYPE_PCA9450A ? "pca9450a" : "pca9450bc");
++		return;
++	}
++
++	/* Trigger software reset */
++	dev_info(&i2c->dev, "%s: trigger SWRST Cold Reset.\n",
++		type == PCA9450_TYPE_PCA9450A ? "pca9450a" : "pca9450bc");
++
++	/* fe. i2cset -f -y 0 0x25 0x06 0x14 */
++	ret = regmap_update_bits(pca9450->regmap, PCA9450_REG_SWRST,
++				 SWRST_MASK, SWRST_COLD_RESET);
++	if (ret) {
++		dev_err(&i2c->dev, "Failed to write SWRST register\n");
++	}
++}
++
+ static const struct of_device_id pca9450_of_match[] = {
+ 	{
+ 		.compatible = "nxp,pca9450a",
+@@ -1154,6 +1180,7 @@ static struct i2c_driver pca9450_i2c_driver = {
+ 		.of_match_table = pca9450_of_match,
+ 	},
+ 	.probe = pca9450_i2c_probe,
++	.shutdown = pca9450_i2c_shutdown,
+ };
+ 
+ module_i2c_driver(pca9450_i2c_driver);
+diff --git a/include/linux/regulator/pca9450.h b/include/linux/regulator/pca9450.h
+index a338b705f607..353db5057be1 100644
+--- a/include/linux/regulator/pca9450.h
++++ b/include/linux/regulator/pca9450.h
+@@ -236,4 +236,11 @@ enum {
+ #define I2C_LT_ON_RUN			0x02
+ #define I2C_LT_FORCE_ENABLE		0x03
+ 
++/* PCA9450_REG_SWRST bits */
++#define SWRST_MASK			0xFF
++#define SWRST_REG_RESET			0x05
++#define SWRST_COLD_RESET		0x14
++#define SWRST_WARM_RESET		0x35
++#define SWRST_COLD_FULL_RESET		0x64
++
+ #endif /* __LINUX_REG_PCA9450_H__ */
