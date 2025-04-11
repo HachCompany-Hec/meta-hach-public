@@ -1,48 +1,86 @@
 diff --git a/drivers/regulator/pca9450-regulator.c b/drivers/regulator/pca9450-regulator.c
-index b7c695e70433..db777ccf6a9e 100644
+index b7c695e70433..7e3a1ebaa34c 100644
 --- a/drivers/regulator/pca9450-regulator.c
 +++ b/drivers/regulator/pca9450-regulator.c
-@@ -1122,6 +1122,32 @@ static int pca9450_i2c_probe(struct i2c_client *i2c)
- 	return 0;
- }
+@@ -900,6 +900,60 @@ static const struct pca9450_regulator_desc pca9451a_regulators[] = {
+ 	},
+ };
  
-+static void pca9450_i2c_shutdown(struct i2c_client *i2c)
++static int pca9450_warm_reset(struct pca9450 *pca9450)
 +{
-+	enum pca9450_chip_type type = (unsigned int)(uintptr_t)
-+				      of_device_get_match_data(&i2c->dev);
-+	struct pca9450 *pca9450;
 +	int ret;
 +
-+	pca9450 = i2c_get_clientdata(i2c);
-+	if (!pca9450) {
-+		dev_err(&i2c->dev, "%s shutdown: invalid device.\n",
-+			type == PCA9450_TYPE_PCA9450A ? "pca9450a" : "pca9450bc");
-+		return;
++	/* Trigger software reset (WARM) */
++	dev_info(pca9450->dev, "trigger SWRST Warm Reset.\n");
++
++	/* fe. i2cset -f -y 0 0x25 0x06 0x35 */
++	ret = regmap_update_bits(pca9450->regmap, PCA9450_REG_SWRST,
++				 SWRST_MASK, SWRST_WARM_RESET);
++	if (ret) {
++		dev_err(pca9450->dev, "error writing SWRST register\n");
++		return -EINVAL;
 +	}
 +
-+	/* Trigger software reset */
-+	dev_info(&i2c->dev, "%s: trigger SWRST Cold Reset.\n",
-+		type == PCA9450_TYPE_PCA9450A ? "pca9450a" : "pca9450bc");
++	return NOTIFY_DONE;
++}
++
++static int pca9450_cold_reset(struct pca9450 *pca9450)
++{
++	int ret;
++
++	/* Trigger software reset (COLD) */
++	dev_info(pca9450->dev, "trigger SWRST Cold Reset.\n");
 +
 +	/* fe. i2cset -f -y 0 0x25 0x06 0x14 */
 +	ret = regmap_update_bits(pca9450->regmap, PCA9450_REG_SWRST,
 +				 SWRST_MASK, SWRST_COLD_RESET);
 +	if (ret) {
-+		dev_err(&i2c->dev, "Failed to write SWRST register\n");
++		dev_err(pca9450->dev, "error writing SWRST register\n");
++		return -EINVAL;
 +	}
++
++	return NOTIFY_DONE;
 +}
 +
- static const struct of_device_id pca9450_of_match[] = {
- 	{
- 		.compatible = "nxp,pca9450a",
-@@ -1154,6 +1180,7 @@ static struct i2c_driver pca9450_i2c_driver = {
- 		.of_match_table = pca9450_of_match,
- 	},
- 	.probe = pca9450_i2c_probe,
-+	.shutdown = pca9450_i2c_shutdown,
- };
++static int pca9450_restart(struct pca9450 *pca9450, unsigned long reboot_mode)
++{
++	if (!pca9450) {
++		printk(KERN_ERR "pca9450 restart: invalid device.\n");
++		return -ENOMEM;
++	}
++
++	if (reboot_mode == REBOOT_WARM)
++		return pca9450_warm_reset(pca9450);
++	else
++		return pca9450_cold_reset(pca9450);
++}
++
++static int pca9450_restart_handler(struct sys_off_data *data)
++{
++	return pca9450_restart(data->cb_data, data->mode);
++}
++
+ static irqreturn_t pca9450_irq_handler(int irq, void *data)
+ {
+ 	struct pca9450 *pca9450 = data;
+@@ -1115,6 +1169,17 @@ static int pca9450_i2c_probe(struct i2c_client *i2c)
+ 		return PTR_ERR(pca9450->sd_vsel_gpio);
+ 	}
  
- module_i2c_driver(pca9450_i2c_driver);
++	/* Register a Restart handler to trigger Soft/Warm Reset with SWRST register */
++	ret = devm_register_sys_off_handler(&i2c->dev,
++					    SYS_OFF_MODE_RESTART,
++					    SYS_OFF_PRIO_FIRMWARE,
++					    pca9450_restart_handler,
++					    pca9450);
++	if (ret) {
++		dev_err(&i2c->dev, "error registering restart handler, %d\n", ret);
++		return ret;
++	}
++
+ 	dev_info(&i2c->dev, "%s probed.\n",
+ 		type == PCA9450_TYPE_PCA9450A ? "pca9450a" :
+ 		(type == PCA9450_TYPE_PCA9451A ? "pca9451a" : "pca9450bc"));
 diff --git a/include/linux/regulator/pca9450.h b/include/linux/regulator/pca9450.h
 index a338b705f607..353db5057be1 100644
 --- a/include/linux/regulator/pca9450.h
