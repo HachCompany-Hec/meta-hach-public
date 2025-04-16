@@ -23,6 +23,7 @@ SRC_URI += "\
     file://0003-Add_HACH_Machine_Custom_Device_tree.patch \
     file://0004-Reduce-unnecessary-resets-to-ksz-switch.patch \
     file://0005-allow_dsa_cpu_port_mirror.patch \
+    file://0006-pca9450-swreset.patch \
     \
     file://${REV_3_BASE_DTSI} \
     file://${REV_4_BASE_DTSI} \
