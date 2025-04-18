@@ -6,6 +6,8 @@ FUNCTION_PATH=/dev/ffs-mtp
 UMTPRD_MOUNT_DIR=/tmp/cfg
 UMTPRD_FUNCTIONFS_MOUNT_DIR=/dev/ffs-mtp
 UMTPRD_CONF_PATH=/etc/umtprd/umtprd.conf
+USB_DEV_MAC_FILE=/opt/hach/data/misc/usb_dev_addr
+USB_HOST_MAC_FILE=/opt/hach/data/misc/usb_host_addr
 
 echo "Setting up the MTP gadget:"
 
@@ -68,6 +70,26 @@ echo 120 > configs/c.1/MaxPower
 
 ln -s functions/ffs.mtp configs/c.1
 #echo "SYMLINK made"
+
+mkdir -p functions/ncm.usb0
+
+# set up host/dev MAC addresses. If we have saved them from the initial run,
+# use the saved values. That prevents the network device from jumping around on
+# the host machine.
+if [ -e $USB_DEV_MAC_FILE ]; then
+    cat "$USB_DEV_MAC_FILE" > functions/ncm.usb0/dev_addr
+else
+    cat functions/ncm.usb0/dev_addr > "$USB_DEV_MAC_FILE"
+fi
+
+if [ -e $USB_HOST_MAC_FILE ]; then
+    cat "$USB_HOST_MAC_FILE" > functions/ncm.usb0/host_addr
+else
+    cat functions/ncm.usb0/host_addr > "$USB_HOST_MAC_FILE"
+fi
+
+ln -s functions/ncm.usb0 configs/c.1
+#echo "Ethernet gadget added"
 
 mkdir -p ${UMTPRD_FUNCTIONFS_MOUNT_DIR}
 mount -t functionfs mtp ${UMTPRD_FUNCTIONFS_MOUNT_DIR}
