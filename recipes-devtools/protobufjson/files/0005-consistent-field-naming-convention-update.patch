@@ -1,5 +1,5 @@
 diff --git a/ProtobufJson.cc b/ProtobufJson.cc
-index ce44fbd..b6a76c3 100644
+index 1719d54..2d9247d 100644
 --- a/ProtobufJson.cc
 +++ b/ProtobufJson.cc
 @@ -97,8 +97,8 @@ struct Options {
@@ -29,7 +29,7 @@ index ce44fbd..b6a76c3 100644
  
  // Return a pointer to a message
  std::shared_ptr<Message> * createMessageSharedPtr(const Message &message) {
-@@ -333,19 +336,19 @@ std::shared_ptr<Message> * createMessageSharedPtr(const Message &message) {
+@@ -333,7 +336,7 @@ std::shared_ptr<Message> * createMessageSharedPtr(const Message &message) {
  }
  // Replace some special characters to underscore letter
  std::string replaceSpeicalWithUnscoreChar(const std::string str) {
@@ -37,79 +37,27 @@ index ce44fbd..b6a76c3 100644
 +  return std::regex_replace(str, std::regex("([\\.\\!\\/;@%\\s])"), "_");
  }
  // Function to convert camel case string to snake case string.
--std::string camelToSnake(std::string camelString)
--{
--    std::regex pattern("([a-z\\d])([A-Z])");
--    std::string replacement = "$1_$2";
--    std::string snakeString = std::regex_replace(camelString, pattern, replacement);
--    return snakeString;
--}
-+std::string camelToSnake(std::string camelString)  
-+{  
-+    std::regex pattern("([a-z\\d])([A-Z])");  
-+    std::string replacement = "$1_$2";  
-+    std::string snakeString = std::regex_replace(camelString, pattern, replacement);  
-+    return snakeString;  
-+}  
- // Convert to upper case snaked string
--std::string convertNameString(const std::string name)
--{
-+std::string convertNameString(const std::string name)  
-+{  
-     // Replace some special characters to underscore letter
-     const std::string str_1 = replaceSpeicalWithUnscoreChar(name);
-     std::string str_2 = camelToSnake(str_1);
-@@ -356,17 +359,17 @@ template <typename T>
- bool getDataTypeName (std::string &value_type_name) {
-     if(std::is_same_v<T, int64_t>)
-       value_type_name = "int64_t";
--    else if(std::is_same_v<T, uint64_t>)
-+    else if(std::is_same_v<T, uint64_t>) 
-       value_type_name = "uint64_t";
--    else if(std::is_same_v<T, int32_t>)
-+    else if(std::is_same_v<T, int32_t>) 
-       value_type_name = "int32_t";
--    else if(std::is_same_v<T, uint32_t>)
-+    else if(std::is_same_v<T, uint32_t>) 
-       value_type_name = "uint32_t";
--    else if(std::is_same_v<T, float>)
--      value_type_name = "float";
--    else if(std::is_same_v<T, double>)
--      value_type_name = "double";
--    else if(std::is_same_v<T, std::string>)
-+    else if(std::is_same_v<T, float>) 
-+      value_type_name = "float"; 
-+    else if(std::is_same_v<T, double>) 
-+      value_type_name = "double"; 
-+    else if(std::is_same_v<T, std::string>) 
-       value_type_name = "std::string";
-     else { // Not supported enum type
-       return false;
+ std::string camelToSnake(std::string camelString)  
 @@ -376,24 +379,35 @@ bool getDataTypeName (std::string &value_type_name) {
  template <typename T>
  bool getValueTypeName (std::string &value_type_name) {
      if(std::is_same_v<T, int64_t>)
 -      value_type_name = "int64_value";
--    else if(std::is_same_v<T, uint64_t>)
--      value_type_name = "uint64_value";
--    else if(std::is_same_v<T, int32_t>)
--      value_type_name = "int32_value";
--    else if(std::is_same_v<T, uint32_t>)
--      value_type_name = "uint32_value";
--    else if(std::is_same_v<T, float>)
--      value_type_name = "float_value";
--    else if(std::is_same_v<T, double>)
--      value_type_name = "double_value";
 +      value_type_name = "int64Value";
-+    else if(std::is_same_v<T, uint64_t>) 
+     else if(std::is_same_v<T, uint64_t>) 
+-      value_type_name = "uint64_value";
 +      value_type_name = "uint64Value";
-+    else if(std::is_same_v<T, int32_t>) 
+     else if(std::is_same_v<T, int32_t>) 
+-      value_type_name = "int32_value";
 +      value_type_name = "int32Value";
-+    else if(std::is_same_v<T, uint32_t>) 
+     else if(std::is_same_v<T, uint32_t>) 
+-      value_type_name = "uint32_value";
 +      value_type_name = "uint32Value";
-+    else if(std::is_same_v<T, float>) 
+     else if(std::is_same_v<T, float>) 
+-      value_type_name = "float_value"; 
 +      value_type_name = "floatValue"; 
-+    else if(std::is_same_v<T, double>) 
+     else if(std::is_same_v<T, double>) 
+-      value_type_name = "double_value";       
 +      value_type_name = "doubleValue"; 
      else if(std::is_same_v<T, std::string>)
 -      value_type_name = "string_value";
@@ -133,10 +81,27 @@ index ce44fbd..b6a76c3 100644
  template <typename T>
  bool getMessageFieldValue(std::shared_ptr<Message> m, const std::string &field_name, T &value, bool oneof_field = false) {
      const Descriptor *desc       = m->GetDescriptor();
-@@ -530,6 +544,108 @@ bool getMessageParamStringValue(std::shared_ptr<Message> m, const std::string &f
+@@ -473,6 +487,7 @@ bool getMessageFieldValue(std::shared_ptr<Message> m, const std::string &field_n
+   }
+   return rtn;
+ } 
++
+ bool getMessageStringValue(std::shared_ptr<Message> m, const std::string &field_name, std::string &value, bool oneof_field = false)
+  {
+       const Descriptor *desc       = m->GetDescriptor();
+@@ -504,6 +519,7 @@ bool getMessageStringValue(std::shared_ptr<Message> m, const std::string &field_
+       }
        return false;
-  }
+ } 
++
+ // Read the paramater string value
+ bool getMessageParamStringValue(std::shared_ptr<Message> m, const std::string &field_name, std::string &value)
+ {
+@@ -530,6 +546,109 @@ bool getMessageParamStringValue(std::shared_ptr<Message> m, const std::string &f
+       return false;
+  } 
  
++ // Return the number value from a oneof prime type value field
 +template <typename T>
 +bool getMessageOneofValue(std::shared_ptr<Message> message, const std::string &field_name, T &value)
 +{
@@ -242,7 +207,7 @@ index ce44fbd..b6a76c3 100644
  template <typename T>
  bool getMessageEnumList(std::shared_ptr<Message> message, const std::string &enum_list_name, T &type_value, std::unordered_map<std::string, T> &key_value) {
    bool rtn = false;
-@@ -537,14 +653,41 @@ bool getMessageEnumList(std::shared_ptr<Message> message, const std::string &enu
+@@ -537,14 +656,41 @@ bool getMessageEnumList(std::shared_ptr<Message> message, const std::string &enu
    const Reflection *refl = message->GetReflection();
  
    // Get the type value first
@@ -286,11 +251,11 @@ index ce44fbd..b6a76c3 100644
        {
          // Iterate the repeated fields
          for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
-@@ -552,16 +695,37 @@ bool getMessageEnumList(std::shared_ptr<Message> message, const std::string &enu
+@@ -552,16 +698,37 @@ bool getMessageEnumList(std::shared_ptr<Message> message, const std::string &enu
            std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
  
            // Get the key name
--          if (std::string key; getMessageStringValue(*m, kEnumItemName, key)) {
+-          if (std::string key; getMessageStringValue(*m, kEnumItemName, key)) {           
 -            // Get the T value
 -            if (T value; getMessageFieldValue<T>(*m,"",value,true)) {
 +          if (std::string key; getMessageStringValue(*m, kSelectionsListItemLabelName, key)) {
@@ -328,7 +293,7 @@ index ce44fbd..b6a76c3 100644
    }
    return rtn;
  }
-@@ -571,29 +735,18 @@ bool getMessageStringEnumList(std::shared_ptr<Message> message, const std::strin
+@@ -571,29 +738,18 @@ bool getMessageStringEnumList(std::shared_ptr<Message> message, const std::strin
    const Reflection *refl = message->GetReflection();
  
    // Get the string value first
@@ -363,8 +328,8 @@ index ce44fbd..b6a76c3 100644
        }
      }
    }
-@@ -619,8 +772,8 @@ bool getMessageParamEnumList(std::shared_ptr<Message> message, const std::string
- 
+@@ -619,8 +775,8 @@ bool getMessageParamEnumList(std::shared_ptr<Message> message, const std::string
+             
              T typeValue;
              std::unordered_map <std::string, T> keyValue;
 -            if (getMessageEnumList<T>(*m, kEnumListName, typeValue, keyValue)) {
@@ -374,22 +339,8 @@ index ce44fbd..b6a76c3 100644
                std::unordered_map <std::string, T> reversedKeyValue;
                for (const auto &[key, value] : keyValue) {
                  reversedKeyValue[key] = value;
-@@ -632,11 +785,11 @@ bool getMessageParamEnumList(std::shared_ptr<Message> message, const std::string
-       }
-       return false;
- }
--// Return the string parameter enum list
-+// Return the string parameter enum list 
- bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::string &param_name, const std::string &name,std::map<std::string, std::unordered_map<std::string, std::string>> &enum_list)
- {
-       const Descriptor *desc       = message->GetDescriptor();
--      const Reflection *refl       = message->GetReflection();
-+      const Reflection *refl       = message->GetReflection();   
-       int fieldCount= desc->field_count();
- 
-       for(int i=0;i<fieldCount;i++)
-@@ -651,8 +804,8 @@ bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::
- 
+@@ -651,8 +807,8 @@ bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::
+             
              std::string typeValue;
              std::unordered_map <std::string, std::string> keyValue;
 -            if (getMessageStringEnumList(*m, kEnumListName, typeValue, keyValue)) {
@@ -399,7 +350,7 @@ index ce44fbd..b6a76c3 100644
                std::unordered_map <std::string, std::string> reversedKeyValue;
                for (const auto &[key, value] : keyValue) {
                  reversedKeyValue[key] = value;
-@@ -666,67 +819,43 @@ bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::
+@@ -666,60 +822,36 @@ bool getMessageParamStringEnumList(std::shared_ptr<Message> message, const std::
  }
  // Return the number value enum list
  template <typename T>
@@ -407,9 +358,9 @@ index ce44fbd..b6a76c3 100644
 +bool getMessageValueEnumList(std::shared_ptr<Message> message, const std::string &name,std::map<std::string, std::unordered_map<std::string, T>> &enum_list)
  {
 -      const Descriptor *desc       = message->GetDescriptor();
--      const Reflection *refl       = message->GetReflection();
+-      const Reflection *refl       = message->GetReflection();   
 -      int fieldCount= desc->field_count();
--
+-      
 -      for(int i=0;i<fieldCount;i++)
 -      {
 -        const FieldDescriptor *field = desc->field(i);
@@ -417,7 +368,7 @@ index ce44fbd..b6a76c3 100644
 -        {
 -          const Message &mfield = refl->GetMessage(*message, field);
 -          std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
--
+-            
 -          T typeValue;
 -          std::unordered_map <std::string, T> keyValue;
 -          if (getMessageEnumList<T>(*m, kEnumListName, typeValue, keyValue)) {
@@ -446,9 +397,9 @@ index ce44fbd..b6a76c3 100644
 +bool getMessageValueStringEnumList(std::shared_ptr<Message> message, const std::string &name,std::map<std::string, std::unordered_map<std::string, std::string>> &enum_list)
  {
 -      const Descriptor *desc       = message->GetDescriptor();
--      const Reflection *refl       = message->GetReflection();
+-      const Reflection *refl       = message->GetReflection();   
 -      int fieldCount= desc->field_count();
--
+-      
 -      for(int i=0;i<fieldCount;i++)
 -      {
 -        const FieldDescriptor *field = desc->field(i);
@@ -456,7 +407,7 @@ index ce44fbd..b6a76c3 100644
 -        {
 -          const Message &mfield = refl->GetMessage(*message, field);
 -          std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
- 
+-            
 -          std::string typeValue;
 -          std::unordered_map <std::string, std::string> keyValue;
 -          if (getMessageStringEnumList(*m, kEnumListName, typeValue, keyValue)) {
@@ -467,6 +418,7 @@ index ce44fbd..b6a76c3 100644
 -            enum_list[replaceSpeicalWithUnscoreChar(name)] = reversedKeyValue;
 -          }
 -        }
++
 +    std::string typeValue;
 +    std::unordered_map <std::string, std::string> keyValue;
 +    if (getMessageStringEnumList(message, kSelectionsName, typeValue, keyValue)) {
@@ -483,15 +435,7 @@ index ce44fbd..b6a76c3 100644
  }
  
  // Read the parameter name
- bool getMessageParamName(std::shared_ptr<Message> message, const std::string &param_name, std::string &name)
- {
-       const Descriptor *desc       = message->GetDescriptor();
--      const Reflection *refl       = message->GetReflection();
-+      const Reflection *refl       = message->GetReflection();   
-       int fieldCount= desc->field_count();
-       //fprintf(stderr, "The count of the data message: %i and the name: %s\n",fieldCount, desc->name().c_str());
-       for(int i=0;i<fieldCount;i++)
-@@ -738,20 +867,20 @@ bool getMessageParamName(std::shared_ptr<Message> message, const std::string &pa
+@@ -738,7 +870,7 @@ bool getMessageParamName(std::shared_ptr<Message> message, const std::string &pa
            for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
              const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
              std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
@@ -500,32 +444,7 @@ index ce44fbd..b6a76c3 100644
                return true;
              };
            }
-         }
-       }
-       return false;
--}
-+} 
- // Read the parameter name list
- bool getMessageParamNameList(std::shared_ptr<Message> message, const std::string &param_name, std::vector<std::string> &name_list)
- {
-       const Descriptor *desc       = message->GetDescriptor();
--      const Reflection *refl       = message->GetReflection();
--      bool rtn = false;
-+      const Reflection *refl       = message->GetReflection();  
-+      bool rtn = false; 
-       int fieldCount= desc->field_count();
-       //fprintf(stderr, "The count of the data message: %i and the name: %s\n",fieldCount, desc->name().c_str());
-       for(int i=0;i<fieldCount;i++)
-@@ -772,7 +901,7 @@ bool getMessageParamNameList(std::shared_ptr<Message> message, const std::string
-         }
-       }
-       return rtn;
--}
-+} 
- // Generate the number enum list
- template <typename T>
- void generateEnumList(const std::map<std::string, std::unordered_map<std::string, T>> &enum_list) {
-@@ -784,10 +913,10 @@ void generateEnumList(const std::map<std::string, std::unordered_map<std::string
+@@ -784,10 +916,10 @@ void generateEnumList(const std::map<std::string, std::unordered_map<std::string
          std::stringstream mapStream;
  
          // Create the map header
@@ -538,7 +457,7 @@ index ce44fbd..b6a76c3 100644
          const std::string uint32_header = "enum class Enum" + enum_name + ": uint32_t {";
          std::cout << uint32_header << std::endl;
          uint i= 0;
-@@ -809,7 +938,7 @@ void generateEnumList(const std::map<std::string, std::unordered_map<std::string
+@@ -809,7 +941,7 @@ void generateEnumList(const std::map<std::string, std::unordered_map<std::string
        }
        else {
          // Generate the enum header
@@ -547,16 +466,7 @@ index ce44fbd..b6a76c3 100644
          const std::string enum_header = "enum class Enum" + enum_name + ": " + value_type_name + " {";
          std::cout << enum_header << std::endl;
  
-@@ -819,7 +948,7 @@ void generateEnumList(const std::map<std::string, std::unordered_map<std::string
-           std::cout << enumName << std::endl;
-         }
-         // Generate the end of enum list
--        std::cout << "};" << std::endl << std::endl;
-+        std::cout << "};" << std::endl << std::endl;       
-       }
-     }
-   }
-@@ -833,10 +962,10 @@ void generateStringEnumList(const std::map<std::string, std::unordered_map<std::
+@@ -833,10 +965,10 @@ void generateStringEnumList(const std::map<std::string, std::unordered_map<std::
      std::stringstream mapStream;
  
      // Create the map header
@@ -569,7 +479,7 @@ index ce44fbd..b6a76c3 100644
      const std::string uint32_header = "enum class Enum" + enum_name + ": uint32_t {";
      std::cout << uint32_header << std::endl;
        uint i= 0;
-@@ -857,14 +986,57 @@ void generateStringEnumList(const std::map<std::string, std::unordered_map<std::
+@@ -857,6 +989,49 @@ void generateStringEnumList(const std::map<std::string, std::unordered_map<std::
        std::cout << mapStream.str() << std::endl << std::endl;
      }
  }
@@ -617,20 +527,9 @@ index ce44fbd..b6a76c3 100644
 +}
 +
  /**
-- *
-+ * 
+  * 
   */
- void genertaeFileHeader() {
-   const auto header =   R"(//--------------------------------------------------------------------------------------------------------------------//
--//!
-+//! 
- //  Generated header file from JSON. DO NOT EDIT!
--//!
-+//! 
- //--------------------------------------------------------------------------------------------------------------------//
- 
- #pragma once
-@@ -1008,21 +1180,34 @@ int main(int argc, char** argv){
+@@ -1008,21 +1183,34 @@ int main(int argc, char** argv){
      // Exact match has higher priority than partial matches.
      // This is necessary for correct behavior when one proto's full name is an
      // exact subset of another.
@@ -667,7 +566,7 @@ index ce44fbd..b6a76c3 100644
    if (matches.size() > 1) {
      std::cerr << "Found multiple messages matching " << options.messageName << std::endl;
      for (std::string& match: matches) {
-@@ -1030,7 +1215,7 @@ int main(int argc, char** argv){
+@@ -1030,7 +1218,7 @@ int main(int argc, char** argv){
      }
      return 1;
    }
@@ -676,7 +575,7 @@ index ce44fbd..b6a76c3 100644
    // Construct a message from the given descriptor. This name must exclude the
    // package.
    const Descriptor* messageDescriptor = messageDescriptors[matches[0]];
-@@ -1054,7 +1239,7 @@ int main(int argc, char** argv){
+@@ -1054,7 +1242,7 @@ int main(int argc, char** argv){
          // Interpret as base64 encoded binary protobuf.
          std::string binaryProto;
          if (!Base64Unescape(options.data, &binaryProto)) {
@@ -685,7 +584,7 @@ index ce44fbd..b6a76c3 100644
            exit(1);
          }
          parseSuccessful = message->ParseFromString(binaryProto);
-@@ -1064,7 +1249,7 @@ int main(int argc, char** argv){
+@@ -1064,7 +1252,7 @@ int main(int argc, char** argv){
        parseSuccessful = message->ParseFromIstream(&std::cin);
      }
      if (!parseSuccessful) {
@@ -694,7 +593,7 @@ index ce44fbd..b6a76c3 100644
        exit(1);
      }
  
-@@ -1076,11 +1261,11 @@ int main(int argc, char** argv){
+@@ -1076,7 +1264,7 @@ int main(int argc, char** argv){
      printOptions.always_print_enums_as_ints = false;
      conversionStatus = MessageToJsonString(*message, &jsonOutput, printOptions);
      if (!conversionStatus.ok()) {
@@ -703,12 +602,7 @@ index ce44fbd..b6a76c3 100644
        exit(1);
      }
      std::cout << jsonOutput << std::endl;
--  }
-+  } 
-   else if (options.convertType == EnumConvertType::JSON_TO_PROTO) {
-     //  Converting JSON to protobuf
-     if (options.data) {
-@@ -1101,12 +1286,12 @@ int main(int argc, char** argv){
+@@ -1101,7 +1289,7 @@ int main(int argc, char** argv){
        conversionStatus = JsonStringToMessage(buffer.str(), message);
      }
      if (!conversionStatus.ok()) {
@@ -717,13 +611,7 @@ index ce44fbd..b6a76c3 100644
        exit(1);
      }
      message->SerializeToOstream(&std::cout);
-   } else if (options.convertType == EnumConvertType::JSON_TO_HEADER) {
--
-+  
-     //  Converting JSON to protobuf
-     if (options.data) {
-       if (options.data[0] == '@') {
-@@ -1126,27 +1311,33 @@ int main(int argc, char** argv){
+@@ -1126,7 +1314,7 @@ int main(int argc, char** argv){
        conversionStatus = JsonStringToMessage(buffer.str(), message);
      }
      if (!conversionStatus.ok()) {
@@ -732,12 +620,7 @@ index ce44fbd..b6a76c3 100644
        exit(1);
      }
  
-     const Reflection *refl = message->GetReflection();
-     int fieldCount= messageDescriptor->field_count();
--
-+ 
-     //fprintf(stderr, "The fullname of the message is %s \n", messageDescriptor->full_name().c_str());
-     for(int i=0;i<fieldCount;i++)
+@@ -1138,15 +1326,21 @@ int main(int argc, char** argv){
      {
          const FieldDescriptor *field = messageDescriptor->field(i);
  
@@ -761,7 +644,7 @@ index ce44fbd..b6a76c3 100644
            }
            // Generate the enum header
            const std::string enumHeader = "enum class Enum" + structNameStr + ": uint32_t {";
-@@ -1157,25 +1348,30 @@ int main(int argc, char** argv){
+@@ -1157,14 +1351,19 @@ int main(int argc, char** argv){
  
            std::map<std::string, std::unordered_map<std::string, uint32_t>> uint32EnumList;
            std::map<std::string, std::unordered_map<std::string, int32_t>> int32EnumList;
@@ -783,11 +666,7 @@ index ce44fbd..b6a76c3 100644
              << structNameStr << " = {" << std::endl;
  
              //std::cerr << refl->FieldSize(*message, field) << std::endl;
-             for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
--
-+           
-               const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
- 
+@@ -1175,7 +1374,7 @@ int main(int argc, char** argv){
                std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
  
                std::string value;
@@ -796,7 +675,7 @@ index ce44fbd..b6a76c3 100644
                  // Generate the enum body
                  const std::string enumName = "ENUM_"  + msgNameStr + "_" + convertNameString(value) + " = " + std::to_string(j) + ",";
                  std::cout << enumName << std::endl;
-@@ -1183,13 +1379,19 @@ int main(int argc, char** argv){
+@@ -1183,11 +1382,17 @@ int main(int argc, char** argv){
                  // Generate the map body
                  mapStream << "{" << j << ",\"" << value << "\"}," << std::endl;
  
@@ -816,12 +695,9 @@ index ce44fbd..b6a76c3 100644
 +                getMessageValueEnumList<double>(*m,value,doubleEnumList);
 +                getMessageValueStringEnumList(*m,value,stringEnumList);
                }
--            }
-+            } 
+             } 
              // Generate the end of enum list
-             std::cout << "};" << std::endl << std::endl;
- 
-@@ -1197,44 +1399,51 @@ int main(int argc, char** argv){
+@@ -1197,19 +1402,25 @@ int main(int argc, char** argv){
              mapStream << "};";
              std::cout << mapStream.str() << std::endl << std::endl;
  
@@ -842,17 +718,14 @@ index ce44fbd..b6a76c3 100644
              // Store the map data
              std::stringstream mapStream;
  
--
-+        
+         
              // Generate the map header
 -            mapStream << "static std::vector<std::vector<const char*> > kVector"
 +            mapStream << "static const std::vector<std::vector<const char*> > kVector"
              << structNameStr << " = {" << std::endl;
  
              //std::cerr << refl->FieldSize(*message, field) << std::endl;
-             for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
--
-+           
+@@ -1218,16 +1429,17 @@ int main(int argc, char** argv){
                const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
  
                std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
@@ -865,8 +738,7 @@ index ce44fbd..b6a76c3 100644
                std::cout << enumName << std::endl;
  
                std::vector <std::string> key_list;
--
-+                
+                 
                // Generate the vector body
                mapStream << "{{";
 -              if (getMessageParamNameList(*m, "measurementData", key_list)) {
@@ -874,51 +746,31 @@ index ce44fbd..b6a76c3 100644
                  for (auto & key : key_list) {
                      mapStream << "\"" << key << "\",";
                  }
-                 mapStream.seekp(-1, std::ios_base::end);
-               }
-               mapStream << "}}," << std::endl;
--
-+               
-             }
-             // Generate the end of enum list
-             std::cout << "};" << std::endl << std::endl;
-@@ -1243,8 +1452,8 @@ int main(int argc, char** argv){
-             mapStream << "};";
+@@ -1244,7 +1456,7 @@ int main(int argc, char** argv){
              std::cout << mapStream.str() << std::endl << std::endl;
  
--          }
+           }          
 -          else if (std::string(options.messageName) == "EventList") {
-+          }          
 +          else if (std::string(options.messageName) == "EventsProfile") {
              // Store the map data
              std::stringstream mapStream;
  
-@@ -1256,14 +1465,14 @@ int main(int argc, char** argv){
-             mapStream <<"const char* name;" << std::endl;
-             mapStream <<"std::vector<const char*> params;" << std::endl;
+@@ -1258,7 +1470,7 @@ int main(int argc, char** argv){
              mapStream << "};" << std::endl << std::endl;
--
-+        
+         
              // Generate the map header
 -            mapStream << "static std::map<uint32_t, struct " << dataNameStr << "> kMap"
 +            mapStream << "static const std::map<uint32_t, struct " << dataNameStr << "> kMap"
              << structNameStr << " = {" << std::endl;
  
              //std::cerr << refl->FieldSize(*message, field) << std::endl;
-             for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
--
-+           
-               const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
- 
-               std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
-@@ -1271,17 +1480,25 @@ int main(int argc, char** argv){
+@@ -1271,12 +1483,20 @@ int main(int argc, char** argv){
                std::string name;
                uint32_t type;
                uint32_t id;
 +              std::string label;
                std::vector <std::string> key_list;
--              if (getMessageStringValue(*m,"name",name)
-+              if (getMessageStringValue(*m,"name",name) 
+               if (getMessageStringValue(*m,"name",name) 
                  && getMessageFieldValue<uint32_t>(*m, "type", type)
                  && getMessageFieldValue<uint32_t>(*m, "id", id)) {
                  // Generate the enum body
@@ -932,41 +784,20 @@ index ce44fbd..b6a76c3 100644
 +                    + "_" + std::to_string(id) + " = " + std::to_string(j) + ",";
 +                }
                  std::cout << enumName << std::endl;
--
-+                
+                 
                  // Generate the map body
--                mapStream << "{" << j << ", {" << type << "," << id
--                << ",\"" << name << "\",{";
-+                mapStream << "{" << j << ", {" << type << "," << id 
-+                << ",\"" << name << "\",{"; 
-                 if (getMessageParamNameList(*m, "params", key_list)) {
-                   for (auto & key : key_list) {
-                     mapStream << "\"" << key << "\",";
-@@ -1289,7 +1506,7 @@ int main(int argc, char** argv){
-                   mapStream.seekp(-1, std::ios_base::end);
-                 }
-                 mapStream << "}}}," << std::endl;
--              }
-+              } 
-             }
-             // Generate the end of enum list
-             std::cout << "};" << std::endl << std::endl;
-@@ -1299,26 +1516,28 @@ int main(int argc, char** argv){
+@@ -1299,8 +1519,7 @@ int main(int argc, char** argv){
              std::cout << mapStream.str() << std::endl << std::endl;
  
            }
--          else if (const std::string protoMsgName = std::string(options.messageName);
+-          else if (const std::string protoMsgName = std::string(options.messageName); 
 -          ( protoMsgName== "ActionList") || (protoMsgName == "NotificationList")) {
 +          else if (protoMsgName== "ActionsProfile" || protoMsgName == "NotificationsProfile"){
  
              for (int j =0; j < refl->FieldSize(*message, field); j++ ) {
--
-+           
-               const Message &mfield = refl->GetRepeatedMessage(*message, field, j);
- 
-               std::shared_ptr<Message> *m = createMessageSharedPtr(mfield);
--
-+              
+            
+@@ -1310,15 +1529,18 @@ int main(int argc, char** argv){
+               
                uint32_t code;
                std::string paramName;
 -              if (getMessageFieldValue<decltype(code)>(*m,"code",code) && getMessageParamName(*m,"param_list", paramName)) {
@@ -989,7 +820,7 @@ index ce44fbd..b6a76c3 100644
                }
              }
              // Generate the end of enum code list
-@@ -1327,14 +1546,17 @@ int main(int argc, char** argv){
+@@ -1327,7 +1549,10 @@ int main(int argc, char** argv){
              // Generate the enum list
              generateEnumList<uint32_t>(uint32EnumList);
              generateEnumList<int32_t>(int32EnumList);
@@ -1000,11 +831,3 @@ index ce44fbd..b6a76c3 100644
              generateStringEnumList(stringEnumList);
            }
            // End of namespace
-           std::cout << "} // namespace cdiProfile" << std::endl;
-         }
-     }
--
-+    
-     //message->SerializeToOstream(&std::cout);
- 
-   }
