@@ -3,4 +3,4 @@
 #           This will list entire world timezones and universal time zone name that is a standard name irrespectrive of
 #           operating systems and underline time management systems.
 #       ex. $ timedatectl list-timezones
-DEFAULT_TIMEZONE = "America/Denver"
+DEFAULT_TIMEZONE = "Europe/Berlin"
