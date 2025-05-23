@@ -148,3 +148,6 @@ MACHINE_EXTRA_RRECOMMENDS:remove = " \
 
 # Add Test kernel module for testing the security features and workflow design.
 MACHINE_ESSENTIAL_EXTRA_RRECOMMENDS:append = " kernel-module-sandbox"
+
+# set default SDK path
+SDKPATH = "/opt/hachdev/sdk/hec/${PROJECT}/target"
