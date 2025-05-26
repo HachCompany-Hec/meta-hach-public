@@ -8,7 +8,7 @@ DISTROOVERRIDES:append = ":${DISTRO}"
 DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g wifi"
+DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
