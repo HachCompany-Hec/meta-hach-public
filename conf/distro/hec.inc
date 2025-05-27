@@ -79,3 +79,5 @@ IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
 FORTRAN:forcevariable = ",fortran"
 RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
 HOSTTOOLS += "gfortran"
+
+SDKPATHINSTALL = "${SDKPATH}"
