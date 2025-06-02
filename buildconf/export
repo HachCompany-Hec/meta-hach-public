@@ -13,6 +13,9 @@ QEMU_MACHINE="qemux86-64"
 
 QEMU_BUILD="false"
 
+SYNC_REPO="false"
+SYNC_DETACH="false"
+
 # Array: TARGETS
 # Description: Contains the list of valid project targets with their descriptions.
 # Each entry is in the format "project_code;description".
@@ -58,6 +61,8 @@ usage() {
     echo -e "${TB}-p [premirror URL] \t\tdefault: \"${CW}${PREMIRROR_URL}${CE}\""
     echo -e "${TB}-q \t\t\t\tbuild for qemu (ie. \"host build\") instead of real hardware"
     echo -e "${TB}-o \t\t\t\tbuild the open source public layer only"
+    echo -e "${TB}-s \t\t\t\trepo init/sync Yocto metadata for project"
+    echo -e "${TB}-d \t\t\t\trepo sync with detach HEAD (-d) option"
 
     echo -e "${LF}"
     echo -e "Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
@@ -133,6 +138,8 @@ main(){
                 ;;
             -q) QEMU_BUILD="true" ;;
             -o) LAYER="public" ;;
+            -s) SYNC_REPO="true" ;;
+            -d) SYNC_REPO="true" ; SYNC_DETACH="true" ;;
              *) usage
                  return 1
         esac
@@ -166,6 +173,22 @@ main(){
     BUILDDIR="${WDIR}/build-target"
     if [[ "$QEMU_BUILD" == "true" ]]; then
         BUILDDIR="${WDIR}/build-host"
+    fi
+
+    if [[ "$SYNC_REPO" == "true" ]]; then
+        echo -e "${CW}Syncing Yocto metadata using repo manifest at ${MANIFEST_URL[$PROJECT_NAME]}...${CE}"
+        if [ ! -d .repo ]; then
+            echo -e "${CRBFL}ERROR: Yocto metadata repo not initialized, please run \"repo init\" manually first.${CE}"
+            return 1
+        fi
+        repo init -b develop ${MANIFEST_URL[$PROJECT_NAME]}
+        if [[ "$SYNC_DETACH" == "true" ]]; then
+            echo -e "${CW}Syncing Yocto metadata with detach HEAD option...${CE}"
+            repo sync --detach
+        else
+            repo sync
+        fi
+        echo -e "${CG}Yocto metadata synced.${CE}"
     fi
 
     FIRST_TIME=0
