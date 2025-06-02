@@ -181,7 +181,7 @@ main(){
             echo -e "${CRBFL}ERROR: Yocto metadata repo not initialized, please run \"repo init\" manually first.${CE}"
             return 1
         fi
-        repo init -b develop ${MANIFEST_URL[$PROJECT_NAME]}
+        repo init --submodules -b develop ${MANIFEST_URL[$PROJECT_NAME]}
         if [[ "$SYNC_DETACH" == "true" ]]; then
             echo -e "${CW}Syncing Yocto metadata with detach HEAD option...${CE}"
             repo sync --detach
