@@ -116,13 +116,16 @@ index 9596722..6491af9 100644
  {
  	struct config cfg = {};
 diff --git a/mmc.c b/mmc.c
-index bc8f74e..dbd90ba 100644
+index bc8f74e..a63c4ad 100644
 --- a/mmc.c
 +++ b/mmc.c
-@@ -272,6 +272,27 @@ static struct Command commands[] = {
+@@ -272,6 +272,39 @@ static struct Command commands[] = {
  	  "4. The MMC will perform a soft reset, if your system cannot handle that do not use the boot operation from mmc-utils.\n",
  	  NULL
  	},
++
++	/* Transcend */
++	/* Transcend CLI command definitions */
 +	{ do_SMART_buffer_dump, -1,/* Get SMART buffer */
 +		"smtbuffer", "<device>\n",
 +		NULL
@@ -144,10 +147,19 @@ index bc8f74e..dbd90ba 100644
 + 		NULL
 +	},
 +
++	/* ATP */
++	/* ATPHS CLI command definition */
++	{ do_ATPHS, -3,
++	 "atphs read", "<dump ctrl> <dev_type> <pe_cycles> <device>\n"
++	 "Usage: mmc atphs read <-d> <dev_type> <pe_cycles> <device>\n"
++	 "-d\tdump data block",
++	 NULL
++	},
++
  	{ 0, 0, 0, 0 }
  };
  
-@@ -372,7 +393,7 @@ static int check_ambiguity(struct Command *cmd, char **argv){
+@@ -372,7 +405,7 @@ static int check_ambiguity(struct Command *cmd, char **argv){
  				continue;
  			for(s2 = cp->cmds[i], s1 = argv[i+1];
  				*s1 == *s2 && *s1; s1++, s2++ ) ;
@@ -157,29 +169,24 @@ index bc8f74e..dbd90ba 100644
  		}
  		if(match){
 diff --git a/mmc.h b/mmc.h
-index 6f1bf3e..010e3f3 100644
+index 6f1bf3e..6f1af8d 100644
 --- a/mmc.h
 +++ b/mmc.h
-@@ -49,6 +49,15 @@
- #define MMC_GEN_CMD		56   /* adtc  [31:1] stuff bits.
- 					      [0]: RD/WR1 R1 */
+@@ -250,3 +250,36 @@
  
+ #define MMC_RSP_R1	(MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
+ #define MMC_RSP_R1B	(MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE|MMC_RSP_BUSY)
++
++
++/* Transcend */
 +#define MMC_SET_BLOCKLEN 16 /* ac [31:0] block len R1 */
-+#define MMC_LOCK_UNLOCK 42 /* adtc R1b */		
-+#define MMC_CMD42_SET_LOCK 0x5 /* SET_PWD & LOCK */				
++#define MMC_LOCK_UNLOCK 42 /* adtc R1b */
++#define MMC_CMD42_SET_LOCK 0x5 /* SET_PWD & LOCK */
 +#define MMC_CMD42_ERASE 0x8 /* ERASE */
 +#define MAX_PWD_LENGTH 32 /* max PWDS_LEN: old+new */
 +#define MMC_BLOCK_SIZE 512 /* data blk size for cmd42 */
 +#define MMC_R1_ERROR (1 << 19) /* R1 bit19 */
 +#define MMC_R1_LOCK_ULOCK_FAIL (1 << 24) /* R1 bit24 */
-+
- #define R1_OUT_OF_RANGE         (1 << 31)       /* er, c */
- #define R1_ADDRESS_ERROR        (1 << 30)       /* erx, c */
- #define R1_BLOCK_LEN_ERROR      (1 << 29)       /* er, c */
-@@ -250,3 +259,18 @@
- 
- #define MMC_RSP_R1	(MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE)
- #define MMC_RSP_R1B	(MMC_RSP_PRESENT|MMC_RSP_CRC|MMC_RSP_OPCODE|MMC_RSP_BUSY)
 +
 +/* SD SMART */
 +#define MMC_RSP_R2 (MMC_RSP_PRESENT|MMC_RSP_136|MMC_RSP_CRC)
@@ -189,26 +196,33 @@ index 6f1bf3e..010e3f3 100644
 +#define TYPE_SMART (0x01)
 +#define TYPE_HEALTH (0x02)
 +
-+
 +#define	TS_VID "TS-RDF5A"
 +#define CID_LEN 30
 +#define SD_CID_BLOCK_SIZE 16 /* block size of smart data*/
 +#define RDF5CMD56 { 0xD1, 0x00, 0x38, 0x11, 0x00, 0x05, 0xf9, 0x00, 0x02, 0x00, 0x48, 0x00, 0x00, 0x00, 0x00, 0x00}
 +#define RDF5CMD10 { 0xD1, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x6a, 0x00, 0x00, 0x00, 0x00, 0x00}
-\ No newline at end of file
++
++
++/* ATP */
++/* mmc.c global variable definition for ATP S.M.A.R.T. command */
++#define OPC_CMD56 56 /* adtc, R1 */
++#define SD_BLOCK_SIZE 512 /* Data block size for CMD56 */
++#define MMC_RSP_R2 (MMC_RSP_PRESENT|MMC_RSP_136|MMC_RSP_CRC)
++#define MMC_CMD_BCR (3 << 5)
 diff --git a/mmc_cmds.c b/mmc_cmds.c
-index ae7b876..661fe5f 100644
+index ae7b876..12db144 100644
 --- a/mmc_cmds.c
 +++ b/mmc_cmds.c
-@@ -29,6 +29,7 @@
+@@ -29,6 +29,8 @@
  #include <stdint.h>
  #include <assert.h>
  #include <linux/fs.h> /* for BLKGETSIZE */
 +#include <scsi/sg.h>
++#include <math.h>
  
  #include "mmc.h"
  #include "mmc_cmds.h"
-@@ -39,25 +40,48 @@
+@@ -39,25 +41,48 @@
  #endif
  
  #ifndef offsetof
@@ -266,7 +280,7 @@ index ae7b876..661fe5f 100644
  int read_extcsd(int fd, __u8 *ext_csd)
  {
  	int ret = 0;
-@@ -84,7 +108,7 @@ static void fill_switch_cmd(struct mmc_ioc_cmd *cmd, __u8 index, __u8 value)
+@@ -84,7 +109,7 @@ static void fill_switch_cmd(struct mmc_ioc_cmd *cmd, __u8 index, __u8 value)
  	cmd->opcode = MMC_SWITCH;
  	cmd->write_flag = 1;
  	cmd->arg = (MMC_SWITCH_MODE_WRITE_BYTE << 24) | (index << 16) |
@@ -275,7 +289,7 @@ index ae7b876..661fe5f 100644
  	cmd->flags = MMC_RSP_SPI_R1B | MMC_RSP_R1B | MMC_CMD_AC;
  }
  
-@@ -117,7 +141,7 @@ int send_status(int fd, __u32 *response)
+@@ -117,7 +142,7 @@ int send_status(int fd, __u32 *response)
  
  	ret = ioctl(fd, MMC_IOC_CMD, &idata);
  	if (ret)
@@ -284,7 +298,7 @@ index ae7b876..661fe5f 100644
  
  	*response = idata.response[0];
  
-@@ -130,9 +154,10 @@ static __u32 get_size_in_blks(int fd)
+@@ -130,9 +155,10 @@ static __u32 get_size_in_blks(int fd)
  	int size;
  
  	res = ioctl(fd, BLKGETSIZE, &size);
@@ -297,7 +311,7 @@ index ae7b876..661fe5f 100644
  		perror("");
  		return -1;
  	}
-@@ -171,8 +196,8 @@ static int send_write_protect_type(int fd, __u32 blk_addr, __u64 *group_bits)
+@@ -171,8 +197,8 @@ static int send_write_protect_type(int fd, __u32 blk_addr, __u64 *group_bits)
  	memset(&idata, 0, sizeof(idata));
  	idata.write_flag = 0;
  	idata.opcode = MMC_SEND_WRITE_PROT_TYPE;
@@ -308,7 +322,7 @@ index ae7b876..661fe5f 100644
  	idata.arg = blk_addr;
  	idata.flags = MMC_RSP_SPI_R1 | MMC_RSP_R1 | MMC_CMD_ADTC;
  	mmc_ioc_cmd_set_data(idata, buf);
-@@ -192,9 +217,11 @@ static void print_writeprotect_boot_status(__u8 *ext_csd)
+@@ -192,9 +218,11 @@ static void print_writeprotect_boot_status(__u8 *ext_csd)
  	__u8 ext_csd_rev = ext_csd[EXT_CSD_REV];
  
  	/* A43: reserved [174:0] */
@@ -322,7 +336,7 @@ index ae7b876..661fe5f 100644
  
  		reg = ext_csd[EXT_CSD_BOOT_WP];
  		printf("Boot Area Write protection [BOOT_WP]: 0x%02x\n", reg);
-@@ -236,18 +263,18 @@ static int get_wp_group_size_in_blks(__u8 *ext_csd, __u32 *size)
+@@ -236,18 +264,18 @@ static int get_wp_group_size_in_blks(__u8 *ext_csd, __u32 *size)
  		return 1;
  
  	*size = ext_csd[EXT_CSD_HC_ERASE_GRP_SIZE] *
@@ -344,7 +358,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc writeprotect boot get </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -255,13 +282,15 @@ int do_writeprotect_boot_get(int nargs, char **argv)
+@@ -255,13 +283,15 @@ int do_writeprotect_boot_get(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -362,7 +376,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -283,40 +312,46 @@ int do_writeprotect_boot_set(int nargs, char **argv)
+@@ -283,40 +313,46 @@ int do_writeprotect_boot_set(int nargs, char **argv)
  	int partition = -1;
  
  #ifdef DANGEROUS_COMMANDS_ENABLED
@@ -418,7 +432,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -328,32 +363,38 @@ int do_writeprotect_boot_set(int nargs, char **argv)
+@@ -328,32 +364,38 @@ int do_writeprotect_boot_set(int nargs, char **argv)
  	 * sure the selection bit for permanent protection still points to the
  	 * former or we'll accidentally permanently protect the latter.
  	 */
@@ -466,7 +480,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -365,19 +406,17 @@ static char *prot_desc[] = {
+@@ -365,19 +407,17 @@ static char *prot_desc[] = {
  	"No",
  	"Temporary",
  	"Power-on",
@@ -490,7 +504,7 @@ index ae7b876..661fe5f 100644
  int do_writeprotect_user_get(int nargs, char **argv)
  {
  	__u8 ext_csd[512];
-@@ -395,7 +434,8 @@ int do_writeprotect_user_get(int nargs, char **argv)
+@@ -395,7 +435,8 @@ int do_writeprotect_user_get(int nargs, char **argv)
  	__u32 last_prot = -1;
  	int remain;
  
@@ -500,7 +514,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc writeprotect user get </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -403,12 +443,14 @@ int do_writeprotect_user_get(int nargs, char **argv)
+@@ -403,12 +444,14 @@ int do_writeprotect_user_get(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -517,7 +531,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -417,26 +459,30 @@ int do_writeprotect_user_get(int nargs, char **argv)
+@@ -417,26 +460,30 @@ int do_writeprotect_user_get(int nargs, char **argv)
  	if (ret)
  		exit(1);
  	printf("Write Protect Group size in blocks/bytes: %d/%d\n",
@@ -556,7 +570,7 @@ index ae7b876..661fe5f 100644
  					last_wpblk = wpblk;
  				}
  				last_prot = prot;
-@@ -466,46 +512,61 @@ int do_writeprotect_user_set(int nargs, char **argv)
+@@ -466,46 +513,61 @@ int do_writeprotect_user_set(int nargs, char **argv)
  		goto usage;
  	device = argv[4];
  	fd = open(device, O_RDWR);
@@ -630,7 +644,7 @@ index ae7b876..661fe5f 100644
  		case WPTYPE_TEMP:
  			break;
  		case WPTYPE_PWRON:
-@@ -515,27 +576,33 @@ int do_writeprotect_user_set(int nargs, char **argv)
+@@ -515,27 +577,33 @@ int do_writeprotect_user_set(int nargs, char **argv)
  			user_wp |= USER_WP_US_PERM_WP_EN;
  			break;
  		}
@@ -673,7 +687,7 @@ index ae7b876..661fe5f 100644
  			fprintf(stderr, "Error restoring EXT_CSD\n");
  			exit(1);
  		}
-@@ -544,7 +611,7 @@ int do_writeprotect_user_set(int nargs, char **argv)
+@@ -544,7 +612,7 @@ int do_writeprotect_user_set(int nargs, char **argv)
  
  usage:
  	fprintf(stderr,
@@ -682,7 +696,7 @@ index ae7b876..661fe5f 100644
  	exit(1);
  }
  
-@@ -554,7 +621,8 @@ int do_disable_512B_emulation(int nargs, char **argv)
+@@ -554,7 +622,8 @@ int do_disable_512B_emulation(int nargs, char **argv)
  	int fd, ret;
  	char *device;
  
@@ -692,7 +706,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc disable 512B emulation </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -562,13 +630,15 @@ int do_disable_512B_emulation(int nargs, char **argv)
+@@ -562,13 +631,15 @@ int do_disable_512B_emulation(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -710,7 +724,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -578,18 +648,24 @@ int do_disable_512B_emulation(int nargs, char **argv)
+@@ -578,18 +649,24 @@ int do_disable_512B_emulation(int nargs, char **argv)
  	data_sector_size = ext_csd[EXT_CSD_DATA_SECTOR_SIZE];
  
  	if (native_sector_size && !data_sector_size &&
@@ -739,7 +753,7 @@ index ae7b876..661fe5f 100644
  		printf("MMC does not support disabling 512B emulation mode.\n");
  	}
  
-@@ -605,7 +681,8 @@ int do_write_boot_en(int nargs, char **argv)
+@@ -605,7 +682,8 @@ int do_write_boot_en(int nargs, char **argv)
  	char *device;
  	int boot_area, send_ack;
  
@@ -749,7 +763,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc bootpart enable <partition_number> <send_ack> </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -620,20 +697,23 @@ int do_write_boot_en(int nargs, char **argv)
+@@ -620,20 +698,23 @@ int do_write_boot_en(int nargs, char **argv)
  	device = argv[3];
  
  	fd = open(device, O_RDWR);
@@ -776,7 +790,7 @@ index ae7b876..661fe5f 100644
  	case EXT_CSD_PART_CONFIG_ACC_NONE:
  		value &= ~(7 << 3);
  		break;
-@@ -659,10 +739,11 @@ int do_write_boot_en(int nargs, char **argv)
+@@ -659,10 +740,11 @@ int do_write_boot_en(int nargs, char **argv)
  		value &= ~EXT_CSD_PART_CONFIG_ACC_ACK;
  
  	ret = write_extcsd_value(fd, EXT_CSD_PART_CONFIG, value, 0);
@@ -791,7 +805,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  	close(fd);
-@@ -676,7 +757,8 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
+@@ -676,7 +758,8 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
  	int fd, ret;
  	char *device;
  
@@ -801,7 +815,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc: bootbus set <boot_mode> <reset_boot_bus_conditions> <boot_bus_width> <device>\n");
  		exit(1);
  	}
-@@ -687,7 +769,8 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
+@@ -687,7 +770,8 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
  		value |= 0x8;
  	else if (strcmp(argv[1], "dual") == 0)
  		value |= 0x10;
@@ -811,7 +825,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "illegal <boot_mode> specified\n");
  		exit(1);
  	}
-@@ -696,9 +779,10 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
+@@ -696,9 +780,10 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
  		value |= 0;
  	else if (strcmp(argv[2], "retain") == 0)
  		value |= 0x4;
@@ -824,7 +838,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -708,31 +792,35 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
+@@ -708,31 +793,35 @@ int do_boot_bus_conditions_set(int nargs, char **argv)
  		value |= 0x1;
  	else if (strcmp(argv[3], "x8") == 0)
  		value |= 0x2;
@@ -868,7 +882,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  	close(fd);
-@@ -745,7 +833,8 @@ int do_hwreset(int value, int nargs, char **argv)
+@@ -745,7 +834,8 @@ int do_hwreset(int value, int nargs, char **argv)
  	int fd, ret;
  	char *device;
  
@@ -878,7 +892,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc hwreset enable </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -753,37 +842,42 @@ int do_hwreset(int value, int nargs, char **argv)
+@@ -753,37 +843,42 @@ int do_hwreset(int value, int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -932,7 +946,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -808,7 +902,8 @@ int do_write_bkops_en(int nargs, char **argv)
+@@ -808,7 +903,8 @@ int do_write_bkops_en(int nargs, char **argv)
  	char *device;
  	char *en_type;
  
@@ -942,7 +956,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc bkops_en <auto|manual> </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -817,33 +912,42 @@ int do_write_bkops_en(int nargs, char **argv)
+@@ -817,33 +913,42 @@ int do_write_bkops_en(int nargs, char **argv)
  	device = argv[2];
  
  	fd = open(device, O_RDWR);
@@ -993,7 +1007,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -859,7 +963,8 @@ int do_status_get(int nargs, char **argv)
+@@ -859,7 +964,8 @@ int do_status_get(int nargs, char **argv)
  	const char *str;
  	__u8 state;
  
@@ -1003,7 +1017,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc status get </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -867,13 +972,15 @@ int do_status_get(int nargs, char **argv)
+@@ -867,13 +973,15 @@ int do_status_get(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -1021,7 +1035,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read response to SEND_STATUS from %s\n", device);
  		exit(1);
  	}
-@@ -914,7 +1021,8 @@ int do_status_get(int nargs, char **argv)
+@@ -914,7 +1022,8 @@ int do_status_get(int nargs, char **argv)
  		printf("ERROR: ERASE_RESET\n");
  
  	state = (response >> 9) & 0xF;
@@ -1031,7 +1045,7 @@ index ae7b876..661fe5f 100644
  	case 0:
  		str = "IDLE";
  		break;
-@@ -959,7 +1067,7 @@ int do_status_get(int nargs, char **argv)
+@@ -959,7 +1068,7 @@ int do_status_get(int nargs, char **argv)
  	if (response & R1_SWITCH_ERROR)
  		printf("ERROR: SWITCH_ERROR\n");
  	if (response & R1_EXCEPTION_EVENT)
@@ -1040,7 +1054,7 @@ index ae7b876..661fe5f 100644
  	if (response & R1_APP_CMD)
  		printf("STATUS: APP_CMD\n");
  out_free:
-@@ -970,9 +1078,9 @@ out_free:
+@@ -970,9 +1079,9 @@ out_free:
  unsigned int get_sector_count(__u8 *ext_csd)
  {
  	return (ext_csd[EXT_CSD_SEC_COUNT_3] << 24) |
@@ -1053,7 +1067,7 @@ index ae7b876..661fe5f 100644
  }
  
  int is_blockaddresed(__u8 *ext_csd)
-@@ -993,56 +1101,65 @@ unsigned int get_hc_erase_grp_size(__u8 *ext_csd)
+@@ -993,56 +1102,65 @@ unsigned int get_hc_erase_grp_size(__u8 *ext_csd)
  	return ext_csd[224];
  }
  
@@ -1137,7 +1151,7 @@ index ae7b876..661fe5f 100644
  {
  	__u8 ext_csd[512];
  	__u32 regl;
-@@ -1053,7 +1170,8 @@ int check_enhanced_area_total_limit(const char * const device, int fd)
+@@ -1053,7 +1171,8 @@ int check_enhanced_area_total_limit(const char * const device, int fd)
  	int ret;
  
  	ret = read_extcsd(fd, ext_csd);
@@ -1147,7 +1161,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -1061,74 +1179,81 @@ int check_enhanced_area_total_limit(const char * const device, int fd)
+@@ -1061,74 +1180,81 @@ int check_enhanced_area_total_limit(const char * const device, int fd)
  	erase_sz = get_hc_erase_grp_size(ext_csd);
  
  	regl = (ext_csd[EXT_CSD_GP_SIZE_MULT_4_2] << 16) |
@@ -1253,7 +1267,7 @@ index ae7b876..661fe5f 100644
  		return 1;
  	}
  
-@@ -1147,14 +1272,18 @@ int do_create_gp_partition(int nargs, char **argv)
+@@ -1147,14 +1273,18 @@ int do_create_gp_partition(int nargs, char **argv)
  	unsigned int length_kib, gp_size_mult;
  	unsigned long align;
  
@@ -1275,7 +1289,7 @@ index ae7b876..661fe5f 100644
  		dry_run = 2;
  	}
  
-@@ -1164,67 +1293,76 @@ int do_create_gp_partition(int nargs, char **argv)
+@@ -1164,67 +1294,76 @@ int do_create_gp_partition(int nargs, char **argv)
  	ext_attr = strtol(argv[5], NULL, 10);
  	device = argv[6];
  
@@ -1366,7 +1380,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -1235,9 +1373,10 @@ int do_create_gp_partition(int nargs, char **argv)
+@@ -1235,9 +1374,10 @@ int do_create_gp_partition(int nargs, char **argv)
  		value &= ~(1 << partition);
  
  	ret = write_extcsd_value(fd, EXT_CSD_PARTITIONS_ATTRIBUTE, value, 0);
@@ -1379,7 +1393,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -1249,9 +1388,10 @@ int do_create_gp_partition(int nargs, char **argv)
+@@ -1249,9 +1389,10 @@ int do_create_gp_partition(int nargs, char **argv)
  		value &= (0xF << (4 * ((partition % 2))));
  
  	ret = write_extcsd_value(fd, address, value, 0);
@@ -1392,7 +1406,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -1275,14 +1415,18 @@ int do_enh_area_set(int nargs, char **argv)
+@@ -1275,14 +1416,18 @@ int do_enh_area_set(int nargs, char **argv)
  	unsigned int start_kib, length_kib, enh_start_addr, enh_size_mult;
  	unsigned long align;
  
@@ -1414,7 +1428,7 @@ index ae7b876..661fe5f 100644
  		dry_run = 2;
  	}
  
-@@ -1291,13 +1435,15 @@ int do_enh_area_set(int nargs, char **argv)
+@@ -1291,13 +1436,15 @@ int do_enh_area_set(int nargs, char **argv)
  	device = argv[4];
  
  	fd = open(device, O_RDWR);
@@ -1432,7 +1446,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -1318,7 +1464,7 @@ int do_enh_area_set(int nargs, char **argv)
+@@ -1318,7 +1465,7 @@ int do_enh_area_set(int nargs, char **argv)
  
  	align = 512l * get_hc_wp_grp_size(ext_csd) * get_hc_erase_grp_size(ext_csd);
  
@@ -1441,7 +1455,7 @@ index ae7b876..661fe5f 100644
  
  	enh_start_addr = start_kib * (1024 / (is_blockaddresed(ext_csd) ? 512 : 1));
  	enh_start_addr /= align;
-@@ -1326,77 +1472,93 @@ int do_enh_area_set(int nargs, char **argv)
+@@ -1326,77 +1473,93 @@ int do_enh_area_set(int nargs, char **argv)
  
  	/* set EXT_CSD_ERASE_GROUP_DEF bit 0 */
  	ret = write_extcsd_value(fd, EXT_CSD_ERASE_GROUP_DEF, 0x1, 0);
@@ -1562,7 +1576,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -1422,14 +1584,18 @@ int do_write_reliability_set(int nargs, char **argv)
+@@ -1422,14 +1585,18 @@ int do_write_reliability_set(int nargs, char **argv)
  	int partition;
  	char *device;
  
@@ -1585,7 +1599,7 @@ index ae7b876..661fe5f 100644
  		dry_run = 2;
  	}
  
-@@ -1437,13 +1603,15 @@ int do_write_reliability_set(int nargs, char **argv)
+@@ -1437,13 +1604,15 @@ int do_write_reliability_set(int nargs, char **argv)
  	device = argv[3];
  
  	fd = open(device, O_RDWR);
@@ -1603,7 +1617,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Could not read EXT_CSD from %s\n", device);
  		exit(1);
  	}
-@@ -1456,22 +1624,24 @@ int do_write_reliability_set(int nargs, char **argv)
+@@ -1456,22 +1625,24 @@ int do_write_reliability_set(int nargs, char **argv)
  	}
  
  	/* assert HS_CTRL_REL */
@@ -1633,7 +1647,7 @@ index ae7b876..661fe5f 100644
  
  	if (set_partitioning_setting_completed(dry_run, device, fd))
  		exit(1);
-@@ -1487,7 +1657,8 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1487,7 +1658,8 @@ int do_read_extcsd(int nargs, char **argv)
  	char *device;
  	const char *str;
  
@@ -1643,7 +1657,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc extcsd read </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -1495,20 +1666,23 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1495,20 +1667,23 @@ int do_read_extcsd(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -1670,7 +1684,7 @@ index ae7b876..661fe5f 100644
  	case 8:
  		str = "5.1";
  		break;
-@@ -1554,7 +1728,8 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1554,7 +1729,8 @@ int do_read_extcsd(int nargs, char **argv)
  
  	reg = ext_csd[EXT_CSD_HPI_FEATURE];
  	printf("HPI Features [HPI_FEATURE: 0x%02x]: ", reg);
@@ -1680,7 +1694,7 @@ index ae7b876..661fe5f 100644
  		if (reg & EXT_CSD_HPI_IMPL)
  			printf("implementation based on CMD12\n");
  		else
-@@ -1562,59 +1737,71 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1562,59 +1738,71 @@ int do_read_extcsd(int nargs, char **argv)
  	}
  
  	printf("Background operations support [BKOPS_SUPPORT: 0x%02x]\n",
@@ -1775,7 +1789,7 @@ index ae7b876..661fe5f 100644
  		}
  		printf("Minimum Performance for 8bit at 52MHz in DDR mode:\n");
  		printf(" [MIN_PERF_DDR_W_8_52: 0x%02x]\n", ext_csd[235]);
-@@ -1622,13 +1809,14 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1622,13 +1810,14 @@ int do_read_extcsd(int nargs, char **argv)
  		/* A441: reserved [233] */
  		printf("TRIM Multiplier [TRIM_MULT: 0x%02x]\n", ext_csd[232]);
  		printf("Secure Feature support [SEC_FEATURE_SUPPORT: 0x%02x]\n",
@@ -1794,7 +1808,7 @@ index ae7b876..661fe5f 100644
  	}
  	reg = ext_csd[EXT_CSD_BOOT_INFO];
  	printf("Boot Information [BOOT_INFO: 0x%02x]\n", reg);
-@@ -1645,17 +1833,17 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1645,17 +1834,17 @@ int do_read_extcsd(int nargs, char **argv)
  
  	reg = get_hc_erase_grp_size(ext_csd);
  	printf("High-capacity erase unit size [HC_ERASE_GRP_SIZE: 0x%02x]\n",
@@ -1816,7 +1830,7 @@ index ae7b876..661fe5f 100644
  	printf(" i.e. %lu KiB\n", 512l * get_hc_erase_grp_size(ext_csd) * reg);
  
  	printf("Sleep current (VCC) [S_C_VCC: 0x%02x]\n", ext_csd[220]);
-@@ -1664,7 +1852,7 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1664,7 +1853,7 @@ int do_read_extcsd(int nargs, char **argv)
  	printf("Sleep/awake timeout [S_A_TIMEOUT: 0x%02x]\n", ext_csd[217]);
  	/* A441/A43: reserved [216] */
  
@@ -1825,7 +1839,7 @@ index ae7b876..661fe5f 100644
  	printf("Sector Count [SEC_COUNT: 0x%08x]\n", sectors);
  	if (is_blockaddresed(ext_csd))
  		printf(" Device is block-addressed\n");
-@@ -1688,11 +1876,14 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1688,11 +1877,14 @@ int do_read_extcsd(int nargs, char **argv)
  	printf(" [PWR_CL_52_195: 0x%02x]\n", ext_csd[200]);
  
  	/* A43: reserved [199:198] */
@@ -1843,7 +1857,7 @@ index ae7b876..661fe5f 100644
  	}
  
  	/* A441/A43: reserved	[197] [195] [193] [190] [188]
-@@ -1700,19 +1891,27 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1700,19 +1892,27 @@ int do_read_extcsd(int nargs, char **argv)
  
  	if (ext_csd_rev >= 6)
  		printf("I/O Driver Strength [DRIVER_STRENGTH: 0x%02x]\n",
@@ -1880,7 +1894,7 @@ index ae7b876..661fe5f 100644
  
  	printf("CSD structure version [CSD_STRUCTURE: 0x%02x]\n", ext_csd[194]);
  	/* ext_csd_rev = ext_csd[EXT_CSD_REV] (already done!!!) */
-@@ -1720,16 +1919,17 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1720,16 +1920,17 @@ int do_read_extcsd(int nargs, char **argv)
  	printf("Command set revision [CMD_SET_REV: 0x%02x]\n", ext_csd[189]);
  	printf("Power class [POWER_CLASS: 0x%02x]\n", ext_csd[187]);
  	printf("High-speed interface timing [HS_TIMING: 0x%02x]\n",
@@ -1902,7 +1916,7 @@ index ae7b876..661fe5f 100644
  	case 0x0:
  		printf(" Not boot enable\n");
  		break;
-@@ -1743,7 +1943,8 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1743,7 +1944,8 @@ int do_read_extcsd(int nargs, char **argv)
  		printf(" User Area Enabled for boot\n");
  		break;
  	}
@@ -1912,7 +1926,7 @@ index ae7b876..661fe5f 100644
  	case 0x0:
  		printf(" No access to boot partition\n");
  		break;
-@@ -1758,62 +1959,70 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1758,62 +1960,70 @@ int do_read_extcsd(int nargs, char **argv)
  		break;
  	default:
  		printf(" Access to General Purpose partition %d\n",
@@ -2003,7 +2017,7 @@ index ae7b876..661fe5f 100644
  		if (reg & EXT_CSD_PARTITIONING_EN)
  			printf(" Device support partitioning feature\n");
  		else
-@@ -1824,8 +2033,8 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1824,8 +2034,8 @@ int do_read_extcsd(int nargs, char **argv)
  			printf(" Device cannot have enhanced tech.\n");
  
  		regl = (ext_csd[EXT_CSD_MAX_ENH_SIZE_MULT_2] << 16) |
@@ -2014,7 +2028,7 @@ index ae7b876..661fe5f 100644
  
  		printf("Max Enhanced Area Size [MAX_ENH_SIZE_MULT]: 0x%06x\n",
  			   regl);
-@@ -1834,131 +2043,144 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1834,131 +2044,144 @@ int do_read_extcsd(int nargs, char **argv)
  		printf(" i.e. %lu KiB\n", 512l * regl * wp_sz * erase_sz);
  
  		printf("Partitions attribute [PARTITIONS_ATTRIBUTE]: 0x%02x\n",
@@ -2224,7 +2238,7 @@ index ae7b876..661fe5f 100644
  		}
  		/* Bit [3:0]: Supported Secure Removal Type */
  		printf(" Supported Secure Removal Type:\n");
-@@ -1966,23 +2188,24 @@ int do_read_extcsd(int nargs, char **argv)
+@@ -1966,23 +2189,24 @@ int do_read_extcsd(int nargs, char **argv)
  			printf("  information removed by an erase of the physical memory\n");
  		if (reg & 0x02)
  			printf("  information removed by an overwriting the addressed locations"
@@ -2256,7 +2270,7 @@ index ae7b876..661fe5f 100644
  	}
  out_free:
  	return ret;
-@@ -1994,26 +2217,29 @@ int do_write_extcsd(int nargs, char **argv)
+@@ -1994,26 +2218,29 @@ int do_write_extcsd(int nargs, char **argv)
  	int offset, value;
  	char *device;
  
@@ -2292,7 +2306,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -2026,7 +2252,8 @@ int do_sanitize(int nargs, char **argv)
+@@ -2026,7 +2253,8 @@ int do_sanitize(int nargs, char **argv)
  	char *device;
  	unsigned int timeout = 0;
  
@@ -2302,7 +2316,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc sanitize </path/to/mmcblkX> [timeout_in_ms]\n");
  		exit(1);
  	}
-@@ -2037,56 +2264,61 @@ int do_sanitize(int nargs, char **argv)
+@@ -2037,56 +2265,61 @@ int do_sanitize(int nargs, char **argv)
  	device = argv[1];
  
  	fd = open(device, O_RDWR);
@@ -2391,7 +2405,7 @@ index ae7b876..661fe5f 100644
  	u_int32_t write_counter;
  	u_int16_t addr;
  	u_int16_t block_count;
-@@ -2095,8 +2327,8 @@ struct rpmb_frame {
+@@ -2095,8 +2328,8 @@ struct rpmb_frame {
  };
  
  static inline void set_single_cmd(struct mmc_ioc_cmd *ioc, __u32 opcode,
@@ -2402,7 +2416,7 @@ index ae7b876..661fe5f 100644
  {
  	ioc->opcode = opcode;
  	ioc->write_flag = write_flag;
-@@ -2133,18 +2365,21 @@ static int do_rpmb_op(int fd,
+@@ -2133,18 +2366,21 @@ static int do_rpmb_op(int fd,
  
  	/* prepare arguments for MMC_IOC_MULTI_CMD ioctl */
  	mioc = (struct mmc_ioc_multi_cmd *)
@@ -2429,7 +2443,7 @@ index ae7b876..661fe5f 100644
  			err = -EINVAL;
  			goto out;
  		}
-@@ -2169,7 +2404,8 @@ static int do_rpmb_op(int fd,
+@@ -2169,7 +2405,8 @@ static int do_rpmb_op(int fd,
  
  		break;
  	case MMC_RPMB_READ_CNT:
@@ -2439,7 +2453,7 @@ index ae7b876..661fe5f 100644
  			err = -EINVAL;
  			goto out;
  		}
-@@ -2205,25 +2441,29 @@ int do_rpmb_write_key(int nargs, char **argv)
+@@ -2205,25 +2442,29 @@ int do_rpmb_write_key(int nargs, char **argv)
  {
  	int ret, dev_fd, key_fd;
  	struct rpmb_frame frame_in = {
@@ -2475,7 +2489,7 @@ index ae7b876..661fe5f 100644
  			perror("can't open key file");
  			exit(1);
  		}
-@@ -2231,10 +2471,13 @@ int do_rpmb_write_key(int nargs, char **argv)
+@@ -2231,10 +2472,13 @@ int do_rpmb_write_key(int nargs, char **argv)
  
  	/* Read the auth key */
  	ret = DO_IO(read, key_fd, frame_in.key_mac, sizeof(frame_in.key_mac));
@@ -2491,7 +2505,7 @@ index ae7b876..661fe5f 100644
  		printf("Auth key must be %lu bytes length, but we read only %d, exit\n",
  			   (unsigned long)sizeof(frame_in.key_mac),
  			   ret);
-@@ -2243,13 +2486,15 @@ int do_rpmb_write_key(int nargs, char **argv)
+@@ -2243,13 +2487,15 @@ int do_rpmb_write_key(int nargs, char **argv)
  
  	/* Execute RPMB op */
  	ret = do_rpmb_op(dev_fd, &frame_in, &frame_out, 1);
@@ -2509,7 +2523,7 @@ index ae7b876..661fe5f 100644
  		printf("RPMB operation failed, retcode 0x%04x\n",
  			   be16toh(frame_out.result));
  		exit(1);
-@@ -2266,18 +2511,20 @@ int rpmb_read_counter(int dev_fd, unsigned int *cnt)
+@@ -2266,18 +2512,20 @@ int rpmb_read_counter(int dev_fd, unsigned int *cnt)
  {
  	int ret;
  	struct rpmb_frame frame_in = {
@@ -2534,7 +2548,7 @@ index ae7b876..661fe5f 100644
  		*cnt = 0;
  		return be16toh(frame_out.result);
  	}
-@@ -2292,13 +2539,15 @@ int do_rpmb_read_counter(int nargs, char **argv)
+@@ -2292,13 +2540,15 @@ int do_rpmb_read_counter(int nargs, char **argv)
  	int ret, dev_fd;
  	unsigned int cnt;
  
@@ -2552,7 +2566,7 @@ index ae7b876..661fe5f 100644
  		perror("device open");
  		exit(1);
  	}
-@@ -2306,7 +2555,8 @@ int do_rpmb_read_counter(int nargs, char **argv)
+@@ -2306,7 +2556,8 @@ int do_rpmb_read_counter(int nargs, char **argv)
  	ret = rpmb_read_counter(dev_fd, &cnt);
  
  	/* Check RPMB response */
@@ -2562,7 +2576,7 @@ index ae7b876..661fe5f 100644
  		printf("RPMB operation failed, retcode 0x%04x\n", ret);
  		exit(1);
  	}
-@@ -2329,16 +2579,19 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2329,16 +2580,19 @@ int do_rpmb_read_block(int nargs, char **argv)
  	unsigned int blocks_cnt;
  	unsigned char key[32];
  	struct rpmb_frame frame_in = {
@@ -2586,7 +2600,7 @@ index ae7b876..661fe5f 100644
  		perror("device open");
  		exit(1);
  	}
-@@ -2346,7 +2599,8 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2346,7 +2600,8 @@ int do_rpmb_read_block(int nargs, char **argv)
  	/* Get block address */
  	errno = 0;
  	addr = strtol(argv[2], NULL, 0);
@@ -2596,7 +2610,7 @@ index ae7b876..661fe5f 100644
  		perror("incorrect address");
  		exit(1);
  	}
-@@ -2355,18 +2609,21 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2355,18 +2610,21 @@ int do_rpmb_read_block(int nargs, char **argv)
  	/* Get blocks count */
  	errno = 0;
  	blocks_cnt = strtol(argv[3], NULL, 0);
@@ -2621,7 +2635,7 @@ index ae7b876..661fe5f 100644
  		printf("can't allocate memory for RPMB outer frames\n");
  		exit(1);
  	}
-@@ -2374,32 +2631,40 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2374,32 +2632,40 @@ int do_rpmb_read_block(int nargs, char **argv)
  	/* Write 256b data */
  	if (0 == strcmp(argv[4], "-"))
  		data_fd = STDOUT_FILENO;
@@ -2669,7 +2683,7 @@ index ae7b876..661fe5f 100644
  			printf("Data must be %lu bytes length, but we read only %d, exit\n",
  				   (unsigned long)sizeof(key),
  				   ret);
-@@ -2409,26 +2674,30 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2409,26 +2675,30 @@ int do_rpmb_read_block(int nargs, char **argv)
  
  	/* Execute RPMB op */
  	ret = do_rpmb_op(dev_fd, &frame_in, frame_out_p, blocks_cnt);
@@ -2704,7 +2718,7 @@ index ae7b876..661fe5f 100644
  			frame_out = &frame_out_p[i];
  			hmac_sha256_update(&ctx, frame_out->data,
  							   sizeof(*frame_out) -
-@@ -2441,20 +2710,25 @@ int do_rpmb_read_block(int nargs, char **argv)
+@@ -2441,20 +2711,25 @@ int do_rpmb_read_block(int nargs, char **argv)
  		assert(frame_out);
  
  		/* Compare calculated MAC and MAC from last frame */
@@ -2734,7 +2748,7 @@ index ae7b876..661fe5f 100644
  			printf("Data must be %lu bytes length, but we wrote only %d, exit\n",
  				   (unsigned long)sizeof(frame_out->data),
  				   ret);
-@@ -2479,24 +2753,27 @@ int do_rpmb_write_block(int nargs, char **argv)
+@@ -2479,24 +2754,27 @@ int do_rpmb_write_block(int nargs, char **argv)
  	uint16_t addr;
  	unsigned int cnt;
  	struct rpmb_frame frame_in = {
@@ -2768,7 +2782,7 @@ index ae7b876..661fe5f 100644
  		printf("RPMB read counter operation failed, retcode 0x%04x\n", ret);
  		exit(1);
  	}
-@@ -2505,7 +2782,8 @@ int do_rpmb_write_block(int nargs, char **argv)
+@@ -2505,7 +2783,8 @@ int do_rpmb_write_block(int nargs, char **argv)
  	/* Get block address */
  	errno = 0;
  	addr = strtol(argv[2], NULL, 0);
@@ -2778,7 +2792,7 @@ index ae7b876..661fe5f 100644
  		perror("incorrect address");
  		exit(1);
  	}
-@@ -2514,19 +2792,24 @@ int do_rpmb_write_block(int nargs, char **argv)
+@@ -2514,19 +2793,24 @@ int do_rpmb_write_block(int nargs, char **argv)
  	/* Read 256b data */
  	if (0 == strcmp(argv[3], "-"))
  		data_fd = STDIN_FILENO;
@@ -2807,7 +2821,7 @@ index ae7b876..661fe5f 100644
  		printf("Data must be %lu bytes length, but we read only %d, exit\n",
  			   (unsigned long)sizeof(frame_in.data),
  			   ret);
-@@ -2536,19 +2819,24 @@ int do_rpmb_write_block(int nargs, char **argv)
+@@ -2536,19 +2820,24 @@ int do_rpmb_write_block(int nargs, char **argv)
  	/* Read the auth key */
  	if (0 == strcmp(argv[4], "-"))
  		key_fd = STDIN_FILENO;
@@ -2836,7 +2850,7 @@ index ae7b876..661fe5f 100644
  		printf("Auth key must be %lu bytes length, but we read only %d, exit\n",
  			   (unsigned long)sizeof(key),
  			   ret);
-@@ -2563,13 +2851,15 @@ int do_rpmb_write_block(int nargs, char **argv)
+@@ -2563,13 +2852,15 @@ int do_rpmb_write_block(int nargs, char **argv)
  
  	/* Execute RPMB op */
  	ret = do_rpmb_op(dev_fd, &frame_in, &frame_out, 1);
@@ -2854,7 +2868,7 @@ index ae7b876..661fe5f 100644
  		printf("RPMB operation failed, retcode 0x%04x\n",
  			   be16toh(frame_out.result));
  		exit(1);
-@@ -2590,47 +2880,54 @@ int do_cache_ctrl(int value, int nargs, char **argv)
+@@ -2590,47 +2881,54 @@ int do_cache_ctrl(int value, int nargs, char **argv)
  	int fd, ret;
  	char *device;
  
@@ -2925,7 +2939,7 @@ index ae7b876..661fe5f 100644
  		exit(1);
  	}
  
-@@ -2654,24 +2951,26 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
+@@ -2654,24 +2952,26 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
  	struct mmc_ioc_multi_cmd *multi_cmd;
  	__u8 ext_csd[512];
  
@@ -2963,7 +2977,7 @@ index ae7b876..661fe5f 100644
  		perror("Failed to allocate memory");
  		return -ENOMEM;
  	}
-@@ -2692,7 +2991,7 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
+@@ -2692,7 +2992,7 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
  	/* Send Erase Command */
  	multi_cmd->cmds[2].opcode = MMC_ERASE;
  	multi_cmd->cmds[2].arg = argin;
@@ -2972,7 +2986,7 @@ index ae7b876..661fe5f 100644
  	multi_cmd->cmds[2].flags = MMC_RSP_SPI_R1B | MMC_RSP_R1B | MMC_CMD_AC;
  	multi_cmd->cmds[2].write_flag = 1;
  
-@@ -2702,12 +3001,14 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
+@@ -2702,12 +3002,14 @@ static int erase(int dev_fd, __u32 argin, __u32 start, __u32 end)
  		perror("Erase multi-cmd ioctl");
  
  	/* Does not work for SPI cards */
@@ -2989,7 +3003,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Erase response: 0x%08x\n",
  				multi_cmd->cmds[2].response[0]);
  		ret = -EIO;
-@@ -2724,7 +3025,8 @@ int do_erase(int nargs, char **argv)
+@@ -2724,7 +3026,8 @@ int do_erase(int nargs, char **argv)
  	__u8 ext_csd[512], checkup_mask = 0;
  	__u32 arg, start, end;
  
@@ -2999,7 +3013,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: erase <type> <start addr> <end addr> </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -2739,60 +3041,77 @@ int do_erase(int nargs, char **argv)
+@@ -2739,60 +3042,77 @@ int do_erase(int nargs, char **argv)
  	else
  		end = strtol(argv[3], NULL, 10);
  
@@ -3093,7 +3107,7 @@ index ae7b876..661fe5f 100644
  	}
  	printf("Executing %s from 0x%08x to 0x%08x\n", print_str, start, end);
  
-@@ -2804,14 +3123,14 @@ out:
+@@ -2804,14 +3124,14 @@ out:
  }
  
  static void set_ffu_single_cmd(struct mmc_ioc_multi_cmd *multi_cmd,
@@ -3112,7 +3126,7 @@ index ae7b876..661fe5f 100644
  	multi_cmd->cmds[1].flags = MMC_RSP_SPI_R1 | MMC_RSP_R1 | MMC_CMD_AC;
  
  	/*
-@@ -2820,14 +3139,14 @@ static void set_ffu_single_cmd(struct mmc_ioc_multi_cmd *multi_cmd,
+@@ -2820,14 +3140,14 @@ static void set_ffu_single_cmd(struct mmc_ioc_multi_cmd *multi_cmd,
  	 * blksz well.
  	 */
  	set_single_cmd(&multi_cmd->cmds[2], MMC_WRITE_MULTIPLE_BLOCK, 1,
@@ -3129,7 +3143,7 @@ index ae7b876..661fe5f 100644
  	unsigned int sect_size;
  	__u8 ext_csd[512];
  	__u8 *buf = NULL;
-@@ -2835,47 +3154,56 @@ int do_ffu(int nargs, char **argv)
+@@ -2835,47 +3155,56 @@ int do_ffu(int nargs, char **argv)
  	char *device;
  	struct mmc_ioc_multi_cmd *multi_cmd = NULL;
  	unsigned int default_chunk = MMC_IOC_MAX_BYTES;
@@ -3196,7 +3210,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Wrong firmware size");
  		goto out;
  	}
-@@ -2883,22 +3211,26 @@ int do_ffu(int nargs, char **argv)
+@@ -2883,22 +3212,26 @@ int do_ffu(int nargs, char **argv)
  	/* allocate maximum required */
  	buf = malloc(fw_size);
  	multi_cmd = calloc(1, sizeof(struct mmc_ioc_multi_cmd) +
@@ -3228,7 +3242,7 @@ index ae7b876..661fe5f 100644
  			fprintf(stderr, "Invalid chunk size");
  			goto out;
  		}
-@@ -2910,15 +3242,16 @@ int do_ffu(int nargs, char **argv)
+@@ -2910,15 +3243,16 @@ int do_ffu(int nargs, char **argv)
  
  	/* put device into ffu mode */
  	fill_switch_cmd(&multi_cmd->cmds[0], EXT_CSD_MODE_CONFIG,
@@ -3248,7 +3262,7 @@ index ae7b876..661fe5f 100644
  		perror("Could not read the firmware file: ");
  		ret = -ENOSPC;
  		goto out;
-@@ -2927,9 +3260,9 @@ int do_ffu(int nargs, char **argv)
+@@ -2927,9 +3261,9 @@ int do_ffu(int nargs, char **argv)
  do_retry:
  	bytes_left = fw_size;
  	off = 0;
@@ -3261,7 +3275,7 @@ index ae7b876..661fe5f 100644
  
  		/* prepare multi_cmd for FFU based on cmd to be used */
  		set_ffu_single_cmd(multi_cmd, ext_csd, chunk_size, buf, off);
-@@ -2937,7 +3270,8 @@ do_retry:
+@@ -2937,7 +3271,8 @@ do_retry:
  		/* send ioctl with multi-cmd */
  		ret = ioctl(dev_fd, MMC_IOC_MULTI_CMD, multi_cmd);
  
@@ -3271,7 +3285,7 @@ index ae7b876..661fe5f 100644
  			perror("Multi-cmd ioctl");
  			/*
  			 * In case multi-cmd ioctl failed before exiting from
-@@ -2955,23 +3289,27 @@ do_retry:
+@@ -2955,23 +3290,27 @@ do_retry:
  	 * By spec - check if mode operation codes are supported in ffu features,
  	 * if not then skip checking number of sectors programmed after install
  	 */
@@ -3304,7 +3318,7 @@ index ae7b876..661fe5f 100644
  			fprintf(stderr, "Programming failed. Retrying... (%d)\n", retry);
  			goto do_retry;
  		}
-@@ -2979,11 +3317,13 @@ do_retry:
+@@ -2979,11 +3318,13 @@ do_retry:
  		goto out;
  	}
  
@@ -3320,7 +3334,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "FW size and number of sectors written mismatch. Status return %d\n", ret);
  		goto out;
  	}
-@@ -2994,12 +3334,13 @@ do_retry:
+@@ -2994,12 +3335,13 @@ do_retry:
  
  	/* set ext_csd to install mode */
  	fill_switch_cmd(&multi_cmd->cmds[1], EXT_CSD_MODE_OPERATION_CODES,
@@ -3336,7 +3350,7 @@ index ae7b876..661fe5f 100644
  		perror("Multi-cmd ioctl failed setting install mode");
  		/* In case multi-cmd ioctl failed before exiting from ffu mode */
  		ioctl(dev_fd, MMC_IOC_CMD, &multi_cmd->cmds[3]);
-@@ -3007,17 +3348,21 @@ do_retry:
+@@ -3007,17 +3349,21 @@ do_retry:
  	}
  
  	ret = read_extcsd(dev_fd, ext_csd);
@@ -3361,7 +3375,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "FFU finished successfully\n");
  	}
  
-@@ -3039,22 +3384,26 @@ int do_general_cmd_read(int nargs, char **argv)
+@@ -3039,22 +3385,26 @@ int do_general_cmd_read(int nargs, char **argv)
  	int ret = -EINVAL, i;
  	struct mmc_ioc_cmd idata;
  
@@ -3392,7 +3406,7 @@ index ae7b876..661fe5f 100644
  			fprintf(stderr, "Wrong ARG, it should be Hex number and bit0 must be 1\n");
  			goto out;
  		}
-@@ -3070,13 +3419,15 @@ int do_general_cmd_read(int nargs, char **argv)
+@@ -3070,13 +3420,15 @@ int do_general_cmd_read(int nargs, char **argv)
  	mmc_ioc_cmd_set_data(idata, buf);
  
  	ret = ioctl(dev_fd, MMC_IOC_CMD, &idata);
@@ -3410,7 +3424,7 @@ index ae7b876..661fe5f 100644
  		printf("%2x ", buf[i]);
  		if ((i + 1) % 16 == 0)
  			printf("\n");
-@@ -3092,7 +3443,8 @@ static void issue_cmd0(char *device, __u32 arg)
+@@ -3092,7 +3444,8 @@ static void issue_cmd0(char *device, __u32 arg)
  	int fd;
  
  	fd = open(device, O_RDWR);
@@ -3420,7 +3434,7 @@ index ae7b876..661fe5f 100644
  		perror("open");
  		exit(1);
  	}
-@@ -3111,7 +3463,8 @@ int do_softreset(int nargs, char **argv)
+@@ -3111,7 +3464,8 @@ int do_softreset(int nargs, char **argv)
  {
  	char *device;
  
@@ -3430,7 +3444,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc softreset </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -3126,7 +3479,8 @@ int do_preidle(int nargs, char **argv)
+@@ -3126,7 +3480,8 @@ int do_preidle(int nargs, char **argv)
  {
  	char *device;
  
@@ -3440,7 +3454,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc preidle </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -3146,7 +3500,8 @@ int do_alt_boot_op(int nargs, char **argv)
+@@ -3146,7 +3501,8 @@ int do_alt_boot_op(int nargs, char **argv)
  	__u8 *boot_buf;
  	unsigned int boot_blocks, ext_csd_boot_size;
  
@@ -3450,7 +3464,7 @@ index ae7b876..661fe5f 100644
  		fprintf(stderr, "Usage: mmc boot_op <boot_data_file> </path/to/mmcblkX>\n");
  		exit(1);
  	}
-@@ -3154,35 +3509,41 @@ int do_alt_boot_op(int nargs, char **argv)
+@@ -3154,35 +3510,41 @@ int do_alt_boot_op(int nargs, char **argv)
  	device = argv[2];
  
  	fd = open(device, O_RDWR);
@@ -3498,7 +3512,7 @@ index ae7b876..661fe5f 100644
  		perror("open boot data file");
  		ret = 1;
  		goto boot_data_close;
-@@ -3190,8 +3551,9 @@ int do_alt_boot_op(int nargs, char **argv)
+@@ -3190,8 +3552,9 @@ int do_alt_boot_op(int nargs, char **argv)
  
  	boot_buf = calloc(1, sizeof(__u8) * boot_blocks * 512);
  	mioc = calloc(1, sizeof(struct mmc_ioc_multi_cmd) +
@@ -3510,7 +3524,7 @@ index ae7b876..661fe5f 100644
  		perror("Failed to allocate memory");
  		ret = -ENOMEM;
  		goto alloced_error;
-@@ -3214,13 +3576,15 @@ int do_alt_boot_op(int nargs, char **argv)
+@@ -3214,13 +3577,15 @@ int do_alt_boot_op(int nargs, char **argv)
  	mmc_ioc_cmd_set_data(mioc->cmds[1], boot_buf);
  
  	ret = ioctl(fd, MMC_IOC_MULTI_CMD, mioc);
@@ -3528,10 +3542,13 @@ index ae7b876..661fe5f 100644
  		perror("Write error\n");
  		goto alloced_error;
  	}
-@@ -3239,3 +3603,748 @@ dev_fd_close:
+@@ -3239,3 +3604,906 @@ dev_fd_close:
  		exit(1);
  	return 0;
  }
++
++
++/* Transcend */
 +int do_SMART_buffer_dump(int nargs, char **argv) /* Show SMART 512-byte buffer by using CMD56 */
 +{
 +	int argCmd56 = 0x110005F9;
@@ -4277,18 +4294,175 @@ index ae7b876..661fe5f 100644
 +	ret = ioctl(fd, MMC_IOC_CMD, &idata);
 +	return ret;
 +}
++/* Transcend end */
++
++
++/* ATP */
++/* ====================== ATPHS functions BEGIN========================= */
++#define UC (unsigned char)
++#define CMD56_ATP_ARG 0x11000001 // WARNING!!! The correct argument value can be found in the “SMART command guide”
++#define BAO 00 // WARNING!!! The correct offset address value can be found in the “SMART command guide”
++
++int do_ATPHS(int nargs, char** argv)
++{
++	int cmd56_arg = CMD56_ATP_ARG; //ATP CMD56 argument
++	char data_in[SD_BLOCK_SIZE];
++	int fd, ret, RemLife;
++	char* device;
++	static char SpeedClass[5] = {0, 2, 4, 6, 10};
++	static char UHSSpeed[4][9] = {"<10MB/s", ">10MB/s", "Reserved", ">30MB/s"};
++	unsigned long Conversion;
++	if (!((nargs == 4) || (nargs == 5)))
++	{
++		printf("Usage: mmc atphs read <-d> <dev_type> <pe_cycles> <device>\n");
++		exit(1);
++	}
++	device = argv[nargs - 1];
++	fd = open(device, O_RDWR);
++	if (fd < 0)
++	{
++		perror("open");
++		exit(1);
++	}
++
++	//execute CMD56 and get one 512-byte data block
++	ret = CMD56_data_rd(fd, cmd56_arg, data_in);
++	if (ret)
++	{
++		fprintf(stderr, "CMD56 CALL FAILED, %s\n", device);
++		exit(1);
++	}
++	if (!strcmp("-d", argv[1]))
++		dump_whole_block(data_in); //data block dumping
++	switch (atoi(argv[nargs - 3]))
++	{
++	case 2: //SM2702 controller
++		printf("Bus Width: %d\n", UC data_in[BAO] >> 2);
++		printf("Speed Class: %d\n", SpeedClass[UC data_in[BAO + 2]]);
++		printf("UHS Speed Grade: %d\n", UC data_in[BAO + 3]);
++		Conversion = (UC data_in[BAO + 4] << 24) + (UC data_in[BAO + 5] << 16) + (UC data_in[BAO + 6] << 8) + (UC
++			data_in[BAO + 7]);
++		printf("Protect. Area Size: %lu\n", Conversion);
++		printf("Spare Block Count: %d\n", UC data_in[BAO + 8]);
++		printf("Later Bad Blok Count: %d\n", UC data_in[BAO + 10]);
++		Conversion = (UC data_in[BAO + 12] << 24) + (UC data_in[BAO + 13] << 16) + (UC data_in[BAO + 14] << 8) + (UC
++			data_in[BAO + 15]);
++		printf("Sudden Power OFF Reset count: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 16] << 24) + (UC data_in[BAO + 17] << 16) + (UC data_in[BAO + 18] << 8) + (UC
++			data_in[BAO + 19]);
++		printf("Min. Erase Count: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 20] << 24) + (UC data_in[BAO + 21] << 16) + (UC data_in[BAO + 22] << 8) + (UC
++			data_in[BAO + 23]);
++		printf("Max. Erase Count: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 24] << 24) + (UC data_in[BAO + 25] << 16) + (UC data_in[BAO + 26] << 8) + (UC
++			data_in[BAO + 27]);
++		printf("Total Erase Count: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 28] << 24) + (UC data_in[BAO + 29] << 16) + (UC data_in[BAO + 30] << 8) + (UC
++			data_in[BAO + 31]);
++		printf("Avg. Erase Count: %lu\n", Conversion);
++		if (atoi(argv[nargs - 2]) == 0)
++		{
++			printf("pe_cycles argument cannot be 0");
++			exit(1);
++		}
++		RemLife = round(100 * (1 - Conversion / atoi(argv[nargs - 2])));
++		printf("Remaining Life: %d\n", RemLife);
++		break;
++	case 7: ////SM2707 controller
++		printf("Speed Class: %d\n", SpeedClass[UC data_in[BAO + 2]]);
++		printf("UHS Speed Grade: %s\n", UHSSpeed[UC data_in[BAO + 3]]);
++		Conversion = (UC data_in[BAO + 8] << 8) + (UC data_in[BAO + 9]);
++		printf("Original Bad Block Count: %lu\n", Conversion);
++		printf("Run-time Bad Block Count: %d\n", UC data_in[BAO + 10]);
++		printf("Spare Block Count: %d\n", UC data_in[BAO + 11]);
++		Conversion = (UC data_in[BAO + 16] << 24) + (UC data_in[BAO + 17] << 16) + (UC data_in[BAO + 18] << 8) + (UC
++			data_in[BAO + 19]);
++		printf("Min. Erase Count MLC_TLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 20] << 24) + (UC data_in[BAO + 21] << 16) + (UC data_in[BAO + 22] << 8) + (UC
++			data_in[BAO + 23]);
++		printf("Max. Erase Count MLC_TLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 24] << 24) + (UC data_in[BAO + 25] << 16) + (UC data_in[BAO + 26] << 8) + (UC
++			data_in[BAO + 27]);
++		printf("Total Erase Count MLC_TLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 28] << 24) + (UC data_in[BAO + 29] << 16) + (UC data_in[BAO + 30] << 8) + (UC
++			data_in[BAO + 31]);
++		printf("Avg. Erase Count MLC_TLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 32] << 24) + (UC data_in[BAO + 33] << 16) + (UC data_in[BAO + 34] << 8) + (UC
++			data_in[BAO + 35]);
++		printf("Min. Erase Count SLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 36] << 24) + (UC data_in[BAO + 37] << 16) + (UC data_in[BAO + 38] << 8) + (UC
++			data_in[BAO + 39]);
++		printf("Max. Erase Count SLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 40] << 24) + (UC data_in[BAO + 41] << 16) + (UC data_in[BAO + 42] << 8) + (UC
++			data_in[BAO + 43]);
++		printf("Total Erase Count SLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 44] << 24) + (UC data_in[BAO + 45] << 16) + (UC data_in[BAO + 46] << 8) + (UC
++			data_in[BAO + 47]);
++		printf("Avg. Erase Count SLC: %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 48] << 24) + (UC data_in[BAO + 49] << 16) + (UC data_in[BAO + 50] << 8) + (UC
++			data_in[BAO + 51]);
++		printf("Raw Capacity (MB): %lu\n", Conversion);
++		Conversion = (UC data_in[BAO + 52] << 8) + (UC data_in[BAO + 53]);
++		printf("NAND P_E Cycles: %lu\n", (100 * Conversion));
++		printf("Card Life: %d\n", UC data_in[BAO + 54]);
++		Conversion = (UC data_in[BAO + 60] << 24) + (UC data_in[BAO + 61] << 16) + (UC data_in[BAO + 62] << 8) + (UC
++			data_in[BAO + 63]);
++		printf("Power ON_OFF Count: %lu\n", Conversion);
++		break;
++	}
++	return ret;
++}
++
++//CMD56 implementation
++int CMD56_data_rd(int fd, int cmd56_arg, char* lba_block_data)
++{
++	int ret = 0;
++	struct mmc_ioc_cmd idata;
++	memset(&idata, 0, sizeof(idata));
++	memset(lba_block_data, 0, sizeof(__u8) * 512);
++	idata.write_flag = 0;
++	idata.opcode = OPC_CMD56;
++	idata.arg = cmd56_arg;
++	idata.flags = MMC_RSP_SPI_R1 | MMC_RSP_R1 | MMC_CMD_ADTC;
++	idata.blksz = SD_BLOCK_SIZE;
++	idata.blocks = 1;
++	mmc_ioc_cmd_set_data(idata, lba_block_data);
++	ret = ioctl(fd, MMC_IOC_CMD, &idata);
++	if (ret)
++		perror("ioctl");
++	return ret;
++}
++
++void dump_whole_block(char* lba_block_data)
++{
++	int count = 0;
++	printf("CMD56 data block dumping:");
++	while (count < SD_BLOCK_SIZE)
++	{
++		if (count % 16 == 0)
++			printf("\n%03d: ", count);
++		printf("%02x ", (unsigned char)lba_block_data[count]);
++		//printf("Add: %d / Data:%02x\n", count, (unsigned char) lba_block_data[count]);
++		count++;
++	}
++	printf("\n");
++	return;
++}
++/* ====================== ATP ATPHS functions END ====================== */
 diff --git a/mmc_cmds.h b/mmc_cmds.h
-index 5f2bef1..da73917 100644
+index 5f2bef1..8903934 100644
 --- a/mmc_cmds.h
 +++ b/mmc_cmds.h
-@@ -50,3 +50,46 @@ int do_general_cmd_read(int nargs, char **argv);
+@@ -50,3 +50,55 @@ int do_general_cmd_read(int nargs, char **argv);
  int do_softreset(int nargs, char **argv);
  int do_preidle(int nargs, char **argv);
  int do_alt_boot_op(int nargs, char **argv);
++
++
++/* Transcend */
 +/*SD Card Erase*/
 +int do_sd_erase(int nargs, char **argv);
 +int set_block_len(int fd, int blk_len);
-+
 +
 +/* CID */
 +typedef struct cid_info {
@@ -4328,4 +4502,10 @@ index 5f2bef1..da73917 100644
 +char *grabString(char* data, int start_pos, int length);
 +char *grabHex(char* data, int start_pos, int length);
 +double hexArrToDec(char *data, int start_pos, int length);
-\ No newline at end of file
++
++
++/* ATP */
++/* ATPHS wrapper definitions */
++int do_ATPHS(int nargs, char **argv); /* Function 1 */
++int CMD56_data_rd(int fd, int cmd56_arg, char *lba_block_data); /* Function 2 */
++void dump_whole_block(char *lba_block_data); /* Function 3 */
