@@ -72,4 +72,5 @@ iio:x:2005:
 backlight:x:2006:
 eeprom:x:2007:
 mtp:x:2008:
+usb:x:2009:
 nogroup:x:65534:
