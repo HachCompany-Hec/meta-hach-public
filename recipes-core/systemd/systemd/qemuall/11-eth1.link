@@ -4,5 +4,9 @@
 [Match]
 MACAddress=52:54:00:12:36:02
 
+# Don't match any device with the same MAC, only PCI devices. The if_cdi bridge we create will have the same MAC and
+# does not need to get renamed.
+Path=pci-*
+
 [Link]
 Name=if_cdi_hw
