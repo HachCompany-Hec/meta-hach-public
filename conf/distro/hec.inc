@@ -8,7 +8,7 @@ DISTROOVERRIDES:append = ":${DISTRO}"
 DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g wifi"
+DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
@@ -69,6 +69,10 @@ IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE
 IMAGE_BUILDINFO_VARS:append = " MACHINE_FEATURES DISTRO_FEATURES COMMON_FEATURES IMAGE_FEATURES"
 IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
 
+# Use the custom SDK path for the HEC build system.
+# 'SDKPATH = "/opt/hachdev/sdk/hec/${PROJECT}/target"' i.e. defined at 'sources/meta-hach-public/conf/machine/hec.inc'
+SDKPATHINSTALL = "${SDKPATH}"
+
 # Layer "meta-python-ai" support
 #
 #   - "scipy" & "scikit-learn" support needed for Data-model execution, Data science team at HACH use these 2 python
@@ -79,5 +83,3 @@ IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
 FORTRAN:forcevariable = ",fortran"
 RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
 HOSTTOOLS += "gfortran"
-
-SDKPATHINSTALL = "${SDKPATH}"
