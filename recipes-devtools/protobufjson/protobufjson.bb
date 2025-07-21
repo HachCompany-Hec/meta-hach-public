@@ -6,14 +6,9 @@ inherit pkgconfig
 DEPENDS += "protobuf"
 
 SRC_URI = "\
-    git://github.com/HachCompany-Common/ProtobufJson.git;branch=master;protocol=https \
-    file://0001-use-system-protobuf.patch \
-    file://0002-do-not-hardcode-compiler-name.patch \
-    file://0003-add-json-to-header-conversion.patch \
-    file://0004-libproto-v4-upgrade.patch \
-    file://0005-consistent-field-naming-convention-update.patch \
-"
-SRCREV = "0799936266f73d636bb0d27f532527e1b2862c1f"
+    git://github.com/HachCompany-Common/ProtobufJson.git;branch=develop;protocol=https"
+
+# SRCREV_protobufjson ?= "${AUTOREV}"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
