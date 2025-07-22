@@ -13,13 +13,9 @@ DEPENDS += "protobuf"
 FW_BRANCH:protobufjson ??= "${FW_BRANCH}"
 FW_COMMIT:protobufjson ??= "${FW_COMMIT}"
 
-SRC_URI = "\
-    git://github.com/HachCompany-Common/ProtobufJson.git;branch=${FW_BRANCH:${BPN}};protocol=https"
+SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${FW_BRANCH:${BPN}};protocol=https"
 
-# Use Yocto runtime variable to set the commit hash for the business logic firmware. It is set to AUTOREV at Distro
-# level as default, but we do change it to a specific commit hash for a release, hence the use of the runtime variable
-# here.
-SRCREV_protobufjson = "${FW_COMMIT:${BPN}}"
+SRCREV = "${FW_COMMIT:${BPN}}"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
