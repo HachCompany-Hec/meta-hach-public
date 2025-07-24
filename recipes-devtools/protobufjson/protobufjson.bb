@@ -15,7 +15,7 @@ FW_COMMIT:protobufjson ??= "${FW_COMMIT}"
 
 SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${FW_BRANCH:${BPN}};protocol=https"
 
-SRCREV = "${FW_COMMIT:${BPN}}"
+SRCREV = "63deec94a7c3f69b7d274730c665fd11f421fecb"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
