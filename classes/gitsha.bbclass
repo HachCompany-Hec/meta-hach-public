@@ -5,7 +5,7 @@
 #
 
 # Add a task which logs the git commit hash of the project's source code.
-addtask fetchlog after do_unpack before do_patch
+addtask do_fetchlog after do_unpack before do_patch
 python do_fetchlog() {
     proj = d.getVar('PN')
     source_dir = d.getVar('S')
@@ -38,6 +38,7 @@ do_install:append() {
     install -d ${D}${sysconfdir}/gitsha
     cat ${WORKDIR}/GIT_SHA > ${D}${sysconfdir}/gitsha/${PN}
     echo >> ${D}${sysconfdir}/gitsha/${PN}
+    #bbplain "Installed git SHA $(cat ${WORKDIR}/GIT_SHA)"
 }
 
 # Save the git SHA on the file system in /etc/gitsha/<recipe_name>
