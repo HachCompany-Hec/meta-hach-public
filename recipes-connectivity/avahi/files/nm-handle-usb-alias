@@ -1,9 +1,0 @@
-#!/bin/bash
-
-# restart the usb0 alias service if that interface goes up
-interface="$1"
-state="$2"
-
-if [[ "$interface" == "usb0" && "$state" == "up" ]]; then
-    systemctl restart avahi-alias@hach-usb-device
-fi
