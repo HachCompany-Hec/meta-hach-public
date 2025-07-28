@@ -5,15 +5,17 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=ed4d61e1545ca34d30c2b7ce47e4bd87"
 inherit pkgconfig
 DEPENDS += "protobuf"
 
-SRC_URI = "\
-    git://github.com/HachCompany-Common/ProtobufJson.git;branch=master;protocol=https \
-    file://0001-use-system-protobuf.patch \
-    file://0002-do-not-hardcode-compiler-name.patch \
-    file://0003-add-json-to-header-conversion.patch \
-    file://0004-libproto-v4-upgrade.patch \
-    file://0005-consistent-field-naming-convention-update.patch \
-"
-SRCREV = "0799936266f73d636bb0d27f532527e1b2862c1f"
+# Use global blogic branch/commit if a package-specific branch or commit are not specified
+#
+# NOTE: We cannot use variables in the variable name (eg. 'FW_BRANCH:${BPN} = ...'), due to the order yocto does
+#       variable replacement
+#
+FW_BRANCH:protobufjson ??= "${FW_BRANCH}"
+FW_COMMIT:protobufjson ??= "${FW_COMMIT}"
+
+SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${FW_BRANCH:${BPN}};protocol=https"
+
+SRCREV = "63deec94a7c3f69b7d274730c665fd11f421fecb"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
