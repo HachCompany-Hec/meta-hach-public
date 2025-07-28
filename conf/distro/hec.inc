@@ -65,9 +65,12 @@ PACKAGECONFIG:remove:pn-vim = " x11 "
 
 # Include a /etc/buildinfo file on the rootfs with build info (eg. image name). Additional variables can be added below.
 INHERIT += "image-buildinfo"
-IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH" 
+IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH"
 IMAGE_BUILDINFO_VARS:append = " MACHINE_FEATURES DISTRO_FEATURES COMMON_FEATURES IMAGE_FEATURES"
 IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
+
+# Show FW_BRANCH and FW_COMMIT to bitbake stdout on console (TODO: remove this once we have a better way to show this)
+BUILDCFG_VARS:prepend = " FW_BRANCH FW_COMMIT "
 
 # Layer "meta-python-ai" support
 #
