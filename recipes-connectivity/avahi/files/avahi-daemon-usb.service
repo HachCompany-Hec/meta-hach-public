@@ -1,0 +1,12 @@
+[Unit]
+Description=Avahi mDNS/DNS-SD Stack for just usb0
+After=systemd-resolved.service connman.service
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/avahi-daemon -s -f /etc/avahi/avahi-daemon-usb.conf
+NotifyAccess=main
+TemporaryFileSystem=/run/avahi-daemon
+
+[Install]
+WantedBy=multi-user.target
