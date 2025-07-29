@@ -5,6 +5,10 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=ed4d61e1545ca34d30c2b7ce47e4bd87"
 inherit pkgconfig
 DEPENDS += "protobuf"
 
+# Include the gitsha class to log the git commit hash of the project's source code, '/etc/gitsha/<recipe_name>' file be
+# created with the commit hash.
+inherit gitsha
+
 # Use global blogic branch/commit if a package-specific branch or commit are not specified
 #
 # NOTE: We cannot use variables in the variable name (eg. 'FW_BRANCH:${BPN} = ...'), due to the order yocto does
