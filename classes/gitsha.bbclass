@@ -25,8 +25,7 @@ python do_fetchlog() {
         branch_name = result_branch.stdout.strip()
 
         # Log the project's git hash and branch to console
-        bb.note("GIT_SHA[%s]=%s" % (proj, commit_hash))
-        bb.note("GIT_BRANCH[%s]=%s" % (proj, branch_name))
+        bb.plain("GIT_INFO[%s] = %s:%s" % (proj, branch_name, commit_hash))
     except Exception as e:
         bb.warn("Unable to determine git commit SHA or branch for %s: %s" % (proj, str(e)))
 
