@@ -21,10 +21,6 @@ PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 
 INIT_MANAGER = "systemd"
 
-# Bitbake command line variables to allow CI to control the build parameters.
-FW_BRANCH ??= "develop"
-FW_COMMIT ??= "${AUTOREV}"
-
 # Use latest libgpiod version 2.1.% instead of 1.6.4, which is default set by Variscite.
 PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
 PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
@@ -83,3 +79,20 @@ SDKPATHINSTALL = "${SDKPATH}"
 FORTRAN:forcevariable = ",fortran"
 RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
 HOSTTOOLS += "gfortran"
+
+# Bitbake command line variables to allow CI to control the build parameters.
+BLOGIC_BRANCH ??= "develop"
+BLOGIC_COMMIT ??= "${AUTOREV}"
+
+# Protobuf to Json converter, used by blogic to convert protobuf messages to JSON.
+PROTOBUF_JSON_BRANCH ??= "develop"
+PROTOBUF_JSON_COMMIT ??= "${AUTOREV}"
+
+# Show FW_BRANCH and FW_COMMIT to bitbake stdout on console (TODO: remove this once we have a better way to show this)
+BUILDCFG_VARS:append = " \
+    BLOGIC_BRANCH \
+    BLOGIC_COMMIT \
+    \
+    PROTOBUF_JSON_BRANCH \
+    PROTOBUF_JSON_COMMIT \
+"
