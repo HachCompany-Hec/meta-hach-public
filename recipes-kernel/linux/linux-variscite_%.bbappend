@@ -6,9 +6,12 @@ LOCALVERSION:${MACHINE} = "-${PROJECT}"
 KBUILD_DEFCONFIG:mx8-nxp-bsp = ""
 unset KBUILD_DEFCONFIG
 
+BASE_DTSI ?= "hec_rev_A.dtsi"
+HACH_DTS_FILENAME = "hach_device.dts"
+
+# TODO: To be obsolete Rev 3 & 4...
 REV_3_BASE_DTSI ?= "hec_rev_3.dtsi"
 REV_4_BASE_DTSI ?= "hec_rev_4.dtsi"
-HACH_DTS_FILENAME = "hach_device.dts"
 
 BOOT_SPLASH_FILENAME ?= "hach_splash800x480.ppm"
 
@@ -25,17 +28,22 @@ SRC_URI += "\
     file://0005-allow_dsa_cpu_port_mirror.patch \
     file://0006-pca9450-swreset.patch \
     \
-    file://${REV_3_BASE_DTSI} \
-    file://${REV_4_BASE_DTSI} \
+    file://${BASE_DTSI} \
     file://${HACH_DTS_FILENAME} \
     file://${BOOT_SPLASH_FILENAME} \
+    \
+    file://${REV_3_BASE_DTSI} \
+    file://${REV_4_BASE_DTSI} \
 "
 
 do_configure:append() {
-    cp ${WORKDIR}/${REV_3_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/${REV_4_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/${BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${BOOT_SPLASH_FILENAME} ${S}/drivers/video/logo/logo_variscite_clut224.ppm
+
+    # TODO: To be obsolete & remove...
+    cp ${WORKDIR}/${REV_3_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${WORKDIR}/${REV_4_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 
 # Add these TPM kernel module to auto load.
