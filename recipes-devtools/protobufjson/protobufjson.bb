@@ -9,17 +9,8 @@ DEPENDS += "protobuf"
 # created with the commit hash.
 inherit gitsha
 
-# Use global blogic branch/commit if a package-specific branch or commit are not specified
-#
-# NOTE: We cannot use variables in the variable name (eg. 'FW_BRANCH:${BPN} = ...'), due to the order yocto does
-#       variable replacement
-#
-FW_BRANCH:protobufjson ??= "${FW_BRANCH}"
-FW_COMMIT:protobufjson ??= "${FW_COMMIT}"
-
-SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${FW_BRANCH:${BPN}};protocol=https"
-
-SRCREV = "63deec94a7c3f69b7d274730c665fd11f421fecb"
+SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${PROTOBUF_JSON_BRANCH};protocol=https"
+SRCREV = "${PROTOBUF_JSON_COMMIT}"
 
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
