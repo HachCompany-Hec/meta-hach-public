@@ -8,7 +8,7 @@ DISTROOVERRIDES:append = ":${DISTRO}"
 DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
 DISTRO_FEATURES:append = " tpm virtualization"
-DISTRO_FEATURES:remove = " 3g wifi"
+DISTRO_FEATURES:remove = " 3g"
 
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
@@ -20,10 +20,6 @@ IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"
 PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 
 INIT_MANAGER = "systemd"
-
-# Bitbake command line variables to allow CI to control the build parameters.
-FW_BRANCH ??= "develop"
-FW_COMMIT ??= "${AUTOREV}"
 
 # Use latest libgpiod version 2.1.% instead of 1.6.4, which is default set by Variscite.
 PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
@@ -65,12 +61,13 @@ PACKAGECONFIG:remove:pn-vim = " x11 "
 
 # Include a /etc/buildinfo file on the rootfs with build info (eg. image name). Additional variables can be added below.
 INHERIT += "image-buildinfo"
-IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH"
+IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH" 
 IMAGE_BUILDINFO_VARS:append = " MACHINE_FEATURES DISTRO_FEATURES COMMON_FEATURES IMAGE_FEATURES"
 IMAGE_BUILDINFO_VARS:append = " TUNE_FEATURES TARGET_FPU"
 
-# Show FW_BRANCH and FW_COMMIT to bitbake stdout on console (TODO: remove this once we have a better way to show this)
-BUILDCFG_VARS:prepend = " FW_BRANCH FW_COMMIT "
+# Use the custom SDK path for the HEC build system.
+# 'SDKPATH = "/opt/hachdev/sdk/hec/${PROJECT}/target"' i.e. defined at 'sources/meta-hach-public/conf/machine/hec.inc'
+SDKPATHINSTALL = "${SDKPATH}"
 
 # Layer "meta-python-ai" support
 #
@@ -83,4 +80,19 @@ FORTRAN:forcevariable = ",fortran"
 RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
 HOSTTOOLS += "gfortran"
 
-SDKPATHINSTALL = "${SDKPATH}"
+# Bitbake command line variables to allow CI to control the build parameters.
+BLOGIC_BRANCH ??= "develop"
+BLOGIC_COMMIT ??= "${AUTOREV}"
+
+# Protobuf to Json converter, used by blogic to convert protobuf messages to JSON.
+PROTOBUF_JSON_BRANCH ??= "develop"
+PROTOBUF_JSON_COMMIT ??= "${AUTOREV}"
+
+# Show FW_BRANCH and FW_COMMIT to bitbake stdout on console (TODO: remove this once we have a better way to show this)
+BUILDCFG_VARS:append = " \
+    BLOGIC_BRANCH \
+    BLOGIC_COMMIT \
+    \
+    PROTOBUF_JSON_BRANCH \
+    PROTOBUF_JSON_COMMIT \
+"
