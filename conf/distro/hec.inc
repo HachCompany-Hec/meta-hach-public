@@ -33,7 +33,7 @@ PREFERRED_VERSION_qemu-system-native:qemuall = "8.2.1"
 PACKAGECONFIG:append:pn-systemd = " no-dns-fallback coredump"
 
 # Include special dev-only (no runtime) packages in the SDK
-TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev protobuf-staticdev azure-iot-sdk-c-staticdev"
+TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev protobuf-staticdev azure-iot-sdk-c-staticdev magic_enum-dev"
 
 # Include build-time dependencies for Hach software in the SDK
 TOOLCHAIN_HOST_TASK:append = " \
