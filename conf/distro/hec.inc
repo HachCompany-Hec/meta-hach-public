@@ -41,6 +41,7 @@ TOOLCHAIN_HOST_TASK:append = " \
     nativesdk-libgl-mesa \
     nativesdk-protobuf-dev \
     nativesdk-protobuf-compiler \
+    nativesdk-magic_enum-dev \
 "
 
 # Make the logs persistant across reboots. When this is set to "yes" (the default) a tmpfs (ramdisk) is mounted to 
