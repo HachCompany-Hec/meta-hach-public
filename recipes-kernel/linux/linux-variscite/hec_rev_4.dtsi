@@ -264,6 +264,18 @@
     vmmc-supply = <&reg_usdhc2_vmmc>;
     vqmmc-supply = <&reg_usdhc2_vqmmc>;
     bus-width = <4>;
+
+    // Purpose: Disables support for MMC (MultiMediaCard) mode.
+    // Effect: The controller will not attempt to initialize or communicate with MMC devices. This is useful if the
+    //         hardware is only intended to support SD cards and not MMCs.
+    no-mmc;
+
+    // Purpose: Disables support for SDIO (Secure Digital Input Output) mode.
+    // Effect: The controller will not attempt to initialize or communicate with SDIO devices (e.g., Wi-Fi modules or
+    //         other peripherals that use SDIO interface). This is useful when only standard SD cards are expected.
+    no-sdio;
+
+    disable-wp;
     status = "okay";
 };
 
