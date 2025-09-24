@@ -1,0 +1,12 @@
+[Unit]
+Before=systemd-journal-flush.service
+After=formatsd.service opt-hach-data.mount
+Requires=formatsd.service
+
+[Install]
+RequiredBy=systemd-journal-flush.service
+
+[Mount]
+What=/opt/hach/data/logs
+Where=/var/log/journal
+Options=noauto,bind
