@@ -56,6 +56,9 @@ PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm r600 virgl"
 # Disable x11 support in vim - it causes a build fail since gtk is set up for wayland and does not install gdk/gdkx.h
 PACKAGECONFIG:remove:pn-vim = " x11 "
 
+# Enable readline support in sqlite - this is needed for better terminal support (eg. keyboard arrow keys)
+PACKAGECONFIG:append:pn-sqlite3 = " readline"
+
 # Include a /etc/buildinfo file on the rootfs with build info (eg. image name). Additional variables can be added below.
 INHERIT += "image-buildinfo"
 IMAGE_BUILDINFO_VARS:append = " DATETIME DISTRO_NAME IMAGE_BASENAME MACHINE TUNE_PKGARCH" 
