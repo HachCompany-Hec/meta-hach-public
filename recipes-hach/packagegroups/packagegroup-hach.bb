@@ -26,6 +26,8 @@ USE_OE_CMD_LINE_TOOLS = " \
     sed \
     coreutils \
     gdb \
+    \
+    procps \
 "
 
 # TPM Support.
