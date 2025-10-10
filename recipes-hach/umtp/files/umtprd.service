@@ -1,5 +1,7 @@
 [Unit]
 Description=USB MTP responder
+Requires=formatsd.service
+After=formatsd.service
 
 [Service]
 Type=simple

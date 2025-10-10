@@ -4,6 +4,7 @@ SRC_URI += "\
     file://10-eth0.link \
     file://11-eth1.link \
     \
+    file://var-log-journal.mount \
     file://journald-default-ns.conf \
     file://journald-sd-ns.conf \
     \
@@ -17,6 +18,7 @@ do_install:append () {
     install -D -m 0644 ${WORKDIR}/journald-default-ns.conf \
         ${D}${sysconfdir}/systemd/journald.conf.d/10-journald-default-ns.conf
     install -D -m 0644 ${WORKDIR}/journald-sd-ns.conf ${D}${sysconfdir}/systemd/journald@sd.conf
+    install -D -m 0644 ${WORKDIR}/var-log-journal.mount ${D}${sysconfdir}/systemd/system/var-log-journal.mount
 
     # Save core dumps to sd card. Note that you cannot configure the core dump location, hence the symlink.
     install -D -m 0644 ${WORKDIR}/coredump-sd.conf ${D}${sysconfdir}/systemd/coredump.conf.d/10-coredump.conf
