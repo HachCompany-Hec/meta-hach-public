@@ -1,5 +1,0 @@
-[Match]
-Path=platform-30bf0000.ethernet
-
-[Link]
-Name=if_pri

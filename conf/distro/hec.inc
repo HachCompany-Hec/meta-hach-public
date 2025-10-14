@@ -44,10 +44,6 @@ TOOLCHAIN_HOST_TASK:append = " \
     nativesdk-magic_enum-dev \
 "
 
-# Make the logs persistant across reboots. When this is set to "yes" (the default) a tmpfs (ramdisk) is mounted to
-# /var/log.
-VOLATILE_LOG_DIR = "no"
-
 # Add static user/group ID files for the specific product distro we are building
 USERADD_UID_TABLES:append = " files/${DISTRO}/passwd files/${DISTRO}/private_passwd"
 USERADD_GID_TABLES:append = " files/${DISTRO}/group files/${DISTRO}/private_group"
@@ -100,3 +96,6 @@ BUILDCFG_VARS:append = " \
     PROTOBUF_JSON_BRANCH \
     PROTOBUF_JSON_COMMIT \
 "
+
+# Don't use syslogd, since we are using systemd-journald
+VIRTUAL-RUNTIME_syslog = ""
