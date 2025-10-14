@@ -1,5 +1,0 @@
-[Match]
-Path=platform-30be0000.ethernet
-
-[Link]
-Name=if_cdi_hw
