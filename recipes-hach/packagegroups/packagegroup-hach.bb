@@ -26,6 +26,7 @@ USE_OE_CMD_LINE_TOOLS = " \
     gdb \
     \
     procps \
+    sysklogd \
 "
 
 # TPM Support.
