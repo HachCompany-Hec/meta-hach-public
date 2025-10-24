@@ -96,6 +96,3 @@ BUILDCFG_VARS:append = " \
     PROTOBUF_JSON_BRANCH \
     PROTOBUF_JSON_COMMIT \
 "
-
-# Don't use syslogd, since we are using systemd-journald
-VIRTUAL-RUNTIME_syslog = ""
