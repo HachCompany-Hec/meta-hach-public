@@ -25,10 +25,6 @@ pipeline {
         booleanParam(name: 'BUILD_R2103', defaultValue: false, description: 'Build for R2103')
     }
     environment {
-        MACHINE_R2101            = 'r2101'
-        R2101_DOWNSTREAM_PROJECT = 'r2101-image'
-        R2101_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/niji/blogic_fw.git'
-
         MACHINE_R2102            = 'r2102'
         R2102_DOWNSTREAM_PROJECT = 'r2102-image'
         R2102_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
@@ -37,16 +33,13 @@ pipeline {
         R2103_DOWNSTREAM_PROJECT = 'r2103-image'
         R2103_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
 
+        MACHINE_R2502            = 'r2502'
+        R2502_DOWNSTREAM_PROJECT = 'r2502-image'
+        R2502_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/siclops/blogic_fw.git'
+
         MANIFEST_SCM_URL         = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
     }
     stages {
-        stage('Trigger - R2101') {
-            steps {
-                script {
-                    triggerDownstreamBuild('R2101', env.R2101_DOWNSTREAM_PROJECT, env.R2101_DOWNSTREAM_SCM_URL)
-                }
-            }
-        }
         stage('Trigger - R2102') {
             steps {
                 script {
@@ -58,6 +51,13 @@ pipeline {
             steps {
                 script {
                     triggerDownstreamBuild('R2103', env.R2103_DOWNSTREAM_PROJECT, env.R2103_DOWNSTREAM_SCM_URL)
+                }
+            }
+        }
+        stage('Trigger - R2502') {
+            steps {
+                script {
+                    triggerDownstreamBuild('R2502', env.R2502_DOWNSTREAM_PROJECT, env.R2502_DOWNSTREAM_SCM_URL)
                 }
             }
         }
