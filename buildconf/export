@@ -25,6 +25,7 @@ TARGETS=(
     "r2103;DC1000 Controller"
     "r9861;Spectrum Spectrophotometer"
     "y503;Diamond TOC Analyzer"
+    "r2502;Siclops Silica and Phosphate analyzer"
 )
 
 # Load proprietary image info from active layer
