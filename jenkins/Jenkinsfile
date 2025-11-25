@@ -20,54 +20,57 @@ pipeline {
     agent any
 
     parameters {
-        booleanParam(name: 'BUILD_R2101', defaultValue: false, description: 'Build for R2101')
         booleanParam(name: 'BUILD_R2102', defaultValue: true, description: 'Build for R2102')
         booleanParam(name: 'BUILD_R2103', defaultValue: false, description: 'Build for R2103')
+        booleanParam(name: 'BUILD_R2502', defaultValue: false, description: 'Build for R2502')
     }
     environment {
+        BASE_STASH_URL           = 'ssh://git@stash.waterqualitytools.com:7999'
+
         MACHINE_R2102            = 'r2102'
         R2102_DOWNSTREAM_PROJECT = 'r2102-image'
-        R2102_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/hec/blogic_fw.git'
+        R2102_DOWNSTREAM_SCM_URL = '${BASE_STASH_URL}/hec/blogic_fw.git'
+        R2102_DOWNSTREAM_MANIFEST_URL = '${BASE_STASH_URL}/hec/yocto_manifest.git'
 
         MACHINE_R2103            = 'r2103'
         R2103_DOWNSTREAM_PROJECT = 'r2103-image'
-        R2103_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/rialto/blogic_fw.git'
+        R2103_DOWNSTREAM_SCM_URL = '${BASE_STASH_URL}/rialto/blogic_fw.git'
+        R2103_DOWNSTREAM_MANIFEST_URL = '${BASE_STASH_URL}/rialto/yocto_manifest.git'
 
         MACHINE_R2502            = 'r2502'
         R2502_DOWNSTREAM_PROJECT = 'r2502-image'
-        R2502_DOWNSTREAM_SCM_URL = 'ssh://git@stash.waterqualitytools.com:7999/siclops/blogic_fw.git'
-
-        MANIFEST_SCM_URL         = 'ssh://git@stash.waterqualitytools.com:7999/hec/yocto_manifest_var-imx8mp.git'
+        R2502_DOWNSTREAM_SCM_URL = '${BASE_STASH_URL}/siclops/blogic_fw.git'
+        R2502_DOWNSTREAM_MANIFEST_URL = '${BASE_STASH_URL}/siclops/yocto_manifest.git'
     }
     stages {
         stage('Trigger - R2102') {
             steps {
                 script {
-                    triggerDownstreamBuild('R2102', env.R2102_DOWNSTREAM_PROJECT, env.R2102_DOWNSTREAM_SCM_URL)
+                    triggerDownstreamBuild('R2102', env.R2102_DOWNSTREAM_PROJECT, env.R2102_DOWNSTREAM_SCM_URL, env.R2102_DOWNSTREAM_MANIFEST_URL)
                 }
             }
         }
         stage('Trigger - R2103') {
             steps {
                 script {
-                    triggerDownstreamBuild('R2103', env.R2103_DOWNSTREAM_PROJECT, env.R2103_DOWNSTREAM_SCM_URL)
+                    triggerDownstreamBuild('R2103', env.R2103_DOWNSTREAM_PROJECT, env.R2103_DOWNSTREAM_SCM_URL, env.R2103_DOWNSTREAM_MANIFEST_URL)
                 }
             }
         }
         stage('Trigger - R2502') {
             steps {
                 script {
-                    triggerDownstreamBuild('R2502', env.R2502_DOWNSTREAM_PROJECT, env.R2502_DOWNSTREAM_SCM_URL)
+                    triggerDownstreamBuild('R2502', env.R2502_DOWNSTREAM_PROJECT, env.R2502_DOWNSTREAM_SCM_URL, env.R2502_DOWNSTREAM_MANIFEST_URL)
                 }
             }
         }
     }
 }
 
-def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl) {
+def triggerDownstreamBuild(machine, downstreamProject, downstreamScmUrl, manifestScmUrl) {
     if (params["BUILD_${machine.toUpperCase()}"]) {
         def blogicBranchExists = checkBranchExists(downstreamScmUrl, env.BRANCH_NAME)
-        def manifestBranchExists = checkBranchExists(env.MANIFEST_SCM_URL, env.BRANCH_NAME)
+        def manifestBranchExists = checkBranchExists(manifestScmUrl, env.BRANCH_NAME)
         def branchName = env.BRANCH_NAME
         if (blogicBranchExists && manifestBranchExists) {
             // Only trigger the downstream project if repo's meta-hach-public, yocto_manifest_var-imx8mp, and blogic_fw
