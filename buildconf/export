@@ -20,7 +20,6 @@ SYNC_DETACH="false"
 # Description: Contains the list of valid project targets with their descriptions.
 # Each entry is in the format "project_code;description".
 TARGETS=(
-    "r2101;MP410 Sensor"
     "r2102;HEC Eval Board"
     "r2103;DC1000 Controller"
     "r9861;Spectrum Spectrophotometer"
@@ -66,7 +65,7 @@ usage() {
     echo -e "${TB}-d \t\t\t\trepo sync with detach HEAD (-d) option"
 
     echo -e "${LF}"
-    echo -e "Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2101${CE}\""
+    echo -e "Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2102${CE}\""
     echo -e "${LF}"
     return 
 }
