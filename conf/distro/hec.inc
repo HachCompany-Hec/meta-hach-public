@@ -96,3 +96,6 @@ BUILDCFG_VARS:append = " \
     PROTOBUF_JSON_BRANCH \
     PROTOBUF_JSON_COMMIT \
 "
+
+# default base URL for blogic repos
+BASE_URL ?= "git@stash.waterqualitytools.com:7999"
