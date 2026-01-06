@@ -1,0 +1,30 @@
+From e6ab4bb606c71ad7655a17b1fc9acedc366a0974 Mon Sep 17 00:00:00 2001
+From: Cyrano Kretschmer <cyrano.kretschmer@hach.com>
+Date: Wed, 5 Nov 2025 15:09:29 +0100
+Subject: [PATCH] Removed background clearing to prevent white flickering when displaying a fullscreen image
+
+Upstream-Status: Inappropriate
+Signed-off-by: Cyrano Kretschmer <cyrano.kretschmer@hach.com>
+---
+ psplash.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/psplash.c b/psplash.c
+index ee1af6b..ae6158e 100644
+--- a/psplash.c
++++ b/psplash.c
+@@ -297,8 +297,9 @@ main (int argc, char** argv)
+ #endif
+ 
+   /* Clear the background with #ecece1 */
+-  psplash_fb_draw_rect (fb, 0, 0, fb->width, fb->height,
+-                        PSPLASH_BACKGROUND_COLOR);
++  // Don't clear the background since we are using a fullscreen image. This prevents white flickering.
++  // psplash_fb_draw_rect (fb, 0, 0, fb->width, fb->height,
++  //                      PSPLASH_BACKGROUND_COLOR);
+ 
+   /* Draw the Poky logo  */
+   psplash_fb_draw_image (fb, 
+-- 
+2.34.1
+

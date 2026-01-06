@@ -36,6 +36,10 @@ SRC_URI += "\
     file://${REV_4_BASE_DTSI} \
 "
 
+SRC_URI:append:r9861-hw = " \
+    file://0110-st1232-add-procfs-fwversion.patch \
+"
+
 do_configure:append() {
     cp ${WORKDIR}/${BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
     cp ${WORKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
