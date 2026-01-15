@@ -37,6 +37,7 @@ TOOLCHAIN_TARGET_TASK:append = " cppzmq-dev valijson-dev protobuf-staticdev azur
 
 # Include build-time dependencies for Hach software in the SDK
 TOOLCHAIN_HOST_TASK:append = " \
+    nativesdk-make \
     nativesdk-protobufjson \
     nativesdk-libgl-mesa \
     nativesdk-protobuf-dev \
@@ -96,6 +97,3 @@ BUILDCFG_VARS:append = " \
     PROTOBUF_JSON_BRANCH \
     PROTOBUF_JSON_COMMIT \
 "
-
-# default base URL for blogic repos
-BASE_URL ?= "git@stash.waterqualitytools.com:7999"
