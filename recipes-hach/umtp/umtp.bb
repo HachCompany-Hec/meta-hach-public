@@ -20,6 +20,9 @@ inherit systemd
 SYSTEMD_SERVICE:${PN} = "umtprd.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
+# disable service on qemu images to avoid errors due to missing kernel modules
+SYSTEMD_AUTO_ENABLE:${PN}:qemuall = "disable"
+
 # Source directory where the code will be placed.
 S = "${WORKDIR}/git"
 
