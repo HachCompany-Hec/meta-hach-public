@@ -7,6 +7,9 @@ SPLASH_IMAGES = "file://psplash-hach.png;outsuffix=default"
 # this.
 SYSTEMD_SERVICE:${PN}:remove = "psplash-basic.service"
 
+# diable psplash on qemu images
+SYSTEMD_AUTO_ENABLE:${PN}:qemuall = "disable"
+
 do_install:append() {
     rm ${D}/${systemd_unitdir}/system/psplash-basic.service
 }
