@@ -206,6 +206,17 @@ main(){
         cp ../sources/meta-hach-${LAYER}/buildconf/*.conf conf/
         sed -e "s,^PROJECT =.*,PROJECT = '$PROJECT_NAME'," -i conf/local.conf
         local distroName=$(cat conf/local.conf | grep "PROJECT =" | awk '{print $3}' | tr -d \'\")
+        
+        # use correct cortex-m toolchain URL for non-x86_64 build machines
+        if [[ "$(uname -m)" != "x86_64" ]]; then
+            cat >> conf/local.conf <<EOF
+
+# Use the correct toolchain for non-x86_64 build machines. There's no way to specify the checksum from local.conf, so 
+# we'll just disable it
+TOOLCHAIN_TARBALL:pn-cortexm-toolchain-cross-armv7e-m = "arm-gnu-toolchain-12.3.rel1-\${BUILD_ARCH}-arm-none-eabi.tar.xz"
+BB_STRICT_CHECKSUM:pn-cortexm-toolchain-cross-armv7e-m  = "0"
+EOF
+        fi
     else
         # This block checks and make sure that we have correct PROJECT name in local.conf. User may switch PROJECT
         # type to build new image from previously set PROJECT.
