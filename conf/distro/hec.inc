@@ -4,7 +4,13 @@ include conf/distro/fsl-imx-xwayland.conf
 
 MACHINEOVERRIDES =. "hach-common:"
 
+# the freescale layer removes the default DISTROOVERRIDES, so we need to add it back here
 DISTROOVERRIDES:append = ":${DISTRO}"
+
+# This qemuall override was used to force qemu overrides (a MACHINEOVERRIDE) to take priority over the distro override.
+# By default, yocto gives priority to the distro override. Now that we have split the NPD-specific recipes and bbappends
+# into their own layers, the distro overrides are no longer needed and we might be able to revert this and use the
+# standard :qemuall override.
 DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
 DISTRO_FEATURES:append = " tpm virtualization"
