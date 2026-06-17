@@ -48,6 +48,7 @@ do_configure:append() {
 
 do_mkimage() {
     mkimage -A arm -T script -C none -n 'Boot Script' -d ${WORKDIR}/boot.cmd ${WORKDIR}/boot.scr
+    dd if=/dev/zero of=u-boot-env-zero.bin bs=4096 count=4
 }
 
 addtask do_mkimage after do_compile before do_install
