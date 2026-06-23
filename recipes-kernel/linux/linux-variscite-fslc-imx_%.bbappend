@@ -27,6 +27,7 @@ SRC_URI += "\
     file://0004-Reduce-unnecessary-resets-to-ksz-switch.patch \
     file://0005-allow_dsa_cpu_port_mirror.patch \
     file://0006-pca9450-swreset.patch \
+    file://0007-rtnetlink-guard-NULL-dev_name-and-bus-name-in-rtnl_fill_ifinfo.patch \
     \
     file://${BASE_DTSI} \
     file://${HACH_DTS_FILENAME} \

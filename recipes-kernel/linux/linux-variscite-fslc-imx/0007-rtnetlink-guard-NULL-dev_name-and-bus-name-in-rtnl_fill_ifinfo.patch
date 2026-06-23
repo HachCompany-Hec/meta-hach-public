@@ -1,0 +1,38 @@
+From: Hach <hec@hach.com>
+Date: Mon, 23 Jun 2026 22:00:00 +0000
+Subject: [PATCH] net: rtnetlink: guard NULL dev_name and bus->name in rtnl_fill_ifinfo
+
+When a USB CDC ethernet device is connected, rtnl_fill_ifinfo may be
+called while the parent device's kobject name (kobj->name) is not yet
+set or is being torn down. dev_name() returns kobj->name directly
+without a NULL check, and nla_put_string() passes it to strlen()
+without a NULL check, causing a NULL pointer dereference kernel panic:
+
+  pc : __pi_strlen+0x14/0x150
+  lr : rtnl_fill_ifinfo+0xf30/0x1278
+  x0 : 0000000000000000  <- NULL passed to strlen
+
+Similarly guard bus->name which may be NULL for unusual bus types.
+
+Signed-off-by: Hach <hec@hach.com>
+---
+ net/core/rtnetlink.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+--- a/net/core/rtnetlink.c
++++ b/net/core/rtnetlink.c
+@@ -1938,12 +1938,13 @@
+ 	if (rtnl_fill_prop_list(skb, dev))
+ 		goto nla_put_failure;
+ 
+-	if (dev->dev.parent &&
++	if (dev->dev.parent && dev_name(dev->dev.parent) &&
+ 	    nla_put_string(skb, IFLA_PARENT_DEV_NAME,
+ 			   dev_name(dev->dev.parent)))
+ 		goto nla_put_failure;
+ 
+ 	if (dev->dev.parent && dev->dev.parent->bus &&
++	    dev->dev.parent->bus->name &&
+ 	    nla_put_string(skb, IFLA_PARENT_DEV_BUS_NAME,
+ 			   dev->dev.parent->bus->name))
+ 		goto nla_put_failure;
