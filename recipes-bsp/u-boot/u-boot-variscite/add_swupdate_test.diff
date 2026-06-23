@@ -1,8 +1,6 @@
-diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index d5f0254c7e..81de9f73ae 100644
 --- a/include/configs/imx8mp_var_dart.h
 +++ b/include/configs/imx8mp_var_dart.h
-@@ -145,6 +145,10 @@
+@@ -158,6 +158,10 @@
  				"echo WARN: Cannot load the DT; " \
  			"fi; " \
  		"fi;\0" \
@@ -10,14 +8,14 @@ index d5f0254c7e..81de9f73ae 100644
 +		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
 +			"setenv ustate 2; saveenv; " \
 +		"fi;\0" \
+ 	"nfsroot=/srv/nfs/" CONFIG_SYS_BOARD "/rootfs\0" \
  	"netargs=setenv bootargs ${mcore_clk} console=${console} " \
  		"root=/dev/nfs ${cma_size} cma_name=linux,cma " \
- 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
-@@ -169,6 +173,7 @@
- 			"fi; " \
- 		"fi;\0" \
- 	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
+@@ -187,6 +191,7 @@
+ 		"if env exists mender_setup; then " \
+ 			"run mender_setup; " \
+ 		"fi; " \
 +		"run swupdate_test; " \
- 		"run ramsize_check; " \
  		"mmc dev ${mmcdev}; " \
- 		"if mmc rescan; then " \
+ 		"if test ${fdt_file} =~ *'m7.dtb'*; then " \
+ 			"run prepare_mcore; " \
