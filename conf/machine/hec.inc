@@ -14,7 +14,7 @@ MACHINEOVERRIDES =. "mx8mp:imx8mp-var-dart:hach-common:"
 IMAGE_MACHINE_SUFFIX = "-${PROJECT}"
 
 # Variscite BSP default providers
-PREFERRED_PROVIDER_virtual/kernel:${MACHINE} ?= "linux-variscite-imx"
+PREFERRED_PROVIDER_virtual/kernel:${MACHINE} ?= "linux-variscite-fslc-imx"
 PREFERRED_PROVIDER_u-boot:${MACHINE} ?= "u-boot-variscite"
 PREFERRED_PROVIDER_u-boot-fw-utils:${MACHINE} ?= "u-boot-fw-utils"
 PREFERRED_PROVIDER_virtual/bootloader:${MACHINE} ?= "u-boot-variscite"
