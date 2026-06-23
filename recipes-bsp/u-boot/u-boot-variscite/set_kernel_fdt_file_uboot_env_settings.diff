@@ -1,18 +1,12 @@
 diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 21e21ab3eed..fc9708e5572 100644
 --- a/include/configs/imx8mp_var_dart.h
 +++ b/include/configs/imx8mp_var_dart.h
-@@ -106,11 +106,11 @@
- 		"if test $fdt_file = undefined; then " \
- 			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
- 				"if test ${som_rev} -lt 2; then " \
--					"setenv fdt_file imx8mp-var-som-1.x-symphony.dtb; " \
-+					"setenv fdt_file hach_device.dtb; " \
- 				"elif test ${som_has_wbe} = 1; then " \
- 					"setenv fdt_file imx8mp-var-som-wbe-symphony.dtb; " \
- 				"else " \
--					"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
-+					"setenv fdt_file hach_device.dtb; " \
+@@ -130,7 +130,7 @@
+ 					"setenv fdt_suffix -wbe; " \
  				"fi; " \
- 			"else " \
- 				"if test ${som_rev} -lt 2; then " \
+ 			"fi; " \
+-			"setenv fdt_file ${module_name}${fdt_suffix}-${carrier_name}.dtb; " \
++			"setenv fdt_file hach_device.dtb; " \
+ 		"fi; \0" \
+ 	"loadfdt=run findfdt; " \
+ 		"echo fdt_file=${fdt_file}; " \
