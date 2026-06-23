@@ -4,13 +4,12 @@ AUTHOR = "William Roberts <william.c.roberts@intel.com>"
 LICENSE = "BSD-2-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=500b2e742befc3da00684d8a1d5fd9da"
 
-# SRC_URI = "https://files.pythonhosted.org/packages/0f/e7/1680ec28f41196fb8adc0a2b2dc1e16d383b25446402dc83d158f3191d8b/tpm2-pytss-2.1.0.tar.gz"
-SRC_URI[md5sum] = "a629a192cd5a42b8d1e7ffab391de231"
-SRC_URI[sha256sum] = "5b5b4b1456fdc1aeef3d2c3970beaa078c8f7f2648c97a69bcf60c5a2f95c897"
+SRC_URI[md5sum] = "069a02c99d3203fada940c3dd43b699c"
+SRC_URI[sha256sum] = "b8f15473422f377f59c7217dcd1479165cce62dfa33934ec976a278baf2e9efe"
 
 PYPI_PACKAGE = "tpm2-pytss"
 
-S = "${WORKDIR}/tpm2-pytss-2.1.0"
+S = "${WORKDIR}/tpm2-pytss-2.2.1"
 
 RDEPENDS_${PN} += ""
 DEPENDS += " \
