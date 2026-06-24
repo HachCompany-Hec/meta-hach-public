@@ -20,8 +20,14 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 ##       these patches in their base U-Boot recipe. So, we're adding them here for our need.
 #
 
+# Inherit deploy to pass the file out to the global deploy directory
+inherit deploy
+
 # Add dependency for mkimage tool
 DEPENDS += "u-boot-tools-native"
+
+# Enviroment image
+ENV_FILE_NAME = "u-boot-env-zero.bin"
 
 SRC_URI += "\
     file://set_kernel_fdt_file_uboot_env_settings.diff \
@@ -46,11 +52,21 @@ do_configure:append() {
     cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }
 
+do_compile:append() {
+    # Generate the file using dd inside the recipe's working directory
+    dd if=/dev/zero of=${B}/${ENV_FILE_NAME} bs=4096 count=4
+}
+
 do_mkimage() {
     mkimage -A arm -T script -C none -n 'Boot Script' -d ${WORKDIR}/boot.cmd ${WORKDIR}/boot.scr
 }
 
 addtask do_mkimage after do_compile before do_install
+
+do_deploy:append() {
+    install -d ${DEPLOYDIR}
+    install -m 0644 ${B}/${ENV_FILE_NAME} ${DEPLOYDIR}/${ENV_FILE_NAME}
+}
 
 do_install:append() {
     install -d ${D}/boot

@@ -2,6 +2,10 @@
 # Create a bootable i.mx image with two rootfs paritions, suitable for use with swupdate
 
 part u-boot --source rawcopy --sourceparams="file=imx-boot" --ondisk mmcblk --no-table --align ${IMX_BOOT_SEEK}
+
+# Force zeroing uboot environment variable space
+part u-boot-env --source rawcopy --sourceparams="file=u-boot-env-zero.bin" --ondisk mmcblk --align 7168 --no-table
+
 part / --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs1 --align 8192 --fixed-size 7400M
 part --ondisk mmcblk --fstype=ext4 --label rootfs2 --align 8192 --fixed-size 7400M
 
