@@ -1,0 +1,297 @@
+From: Hach <hec@hach.com>
+Date: Wed, 25 Jun 2026 14:00:00 +0000
+Subject: [PATCH] extcon: ptn5150: add sysfs role override and reset for testing
+
+Expose two sysfs attributes on the PTN5150 device for scripted USB role
+testing with a physical Type-C cable connected.
+
+'role' -- force the USB port role from userspace:
+  Writing "host", "device", or "none" writes the PTN5150 CONTROL register
+  PORT_SETTING field (changing the CC pin state in hardware: Rp/DFP for
+  host, Rd/UFP for device, DRP for none) and calls usb_role_switch_set_role()
+  to switch the DWC3 controller simultaneously.  While role_forced is set
+  the IRQ handler skips all usb_role_switch_set_role() calls so hardware
+  CC events cannot override the forced role.
+  Writing "auto" restores the boot-time CONTROL register value, clears
+  role_forced, and re-runs ptn5150_check_state() to pick up hardware state.
+
+'reset' -- trigger a PTN5150 software reset:
+  Writing any value resets the PTN5150 chip, causing it to restart CC
+  negotiation from scratch.  After reset the CONTROL register is
+  immediately restored (in case soft reset clears it to the default DFP
+  value) so the chip re-negotiates in the role that was previously forced.
+  Combined with the 'role' node this allows switching between host and
+  device mode while a cable is physically attached:
+
+    echo device > /sys/bus/i2c/devices/X-001d/role
+    echo 1      > /sys/bus/i2c/devices/X-001d/reset
+    # cable re-negotiates as UFP (device)
+
+    echo host   > /sys/bus/i2c/devices/X-001d/role
+    echo 1      > /sys/bus/i2c/devices/X-001d/reset
+    # cable re-negotiates as DFP (host)
+
+The chip resets to DFP mode (CONTROL bits[1:0]=00, Rp on CC), which is
+also what the irq-is-id-quirk relies on to detect UFP attachment.
+
+Signed-off-by: Hach <hec@hach.com>
+---
+diff --git a/drivers/extcon/extcon-ptn5150.c b/drivers/extcon/extcon-ptn5150.c
+index 38b04e52ad23..f9f270ccdaea 100644
+--- a/drivers/extcon/extcon-ptn5150.c
++++ b/drivers/extcon/extcon-ptn5150.c
+@@ -13,6 +13,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
++#include <linux/delay.h>
+ #include <linux/regmap.h>
+ #include <linux/slab.h>
+ #include <linux/extcon-provider.h>
+@@ -43,6 +44,15 @@
+ #define PTN5150_REG_INT_CABLE_ATTACH_MASK	BIT(0)
+ #define PTN5150_REG_INT_CABLE_DETACH_MASK	BIT(1)
+ 
++/* CONTROL register (0x02) PORT_SETTING bits [1:0].
++ * The chip resets to DFP mode (00), presenting Rp on CC so it can detect UFP
++ * attachment -- this is what the irq-is-id-quirk relies on.
++ */
++#define PTN5150_REG_CONTROL_PORT_SETTING	GENMASK(1, 0)
++#define PTN5150_PORT_DFP			0x0	/* host:   Rp on CC (reset default) */
++#define PTN5150_PORT_UFP			0x1	/* device: Rd on CC */
++#define PTN5150_PORT_DRP			0x2	/* auto-detect */
++
+ struct ptn5150_info {
+ 	struct device *dev;
+ 	struct extcon_dev *edev;
+@@ -55,6 +65,8 @@ struct ptn5150_info {
+ 	struct mutex mutex;
+ 	struct usb_role_switch *role_sw;
+ 	int irq_is_id;
++	bool role_forced;
++	u32 initial_control;
+ };
+ 
+ /* List of detectable cables */
+@@ -107,7 +119,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
+ 			extcon_set_state_sync(info->edev, EXTCON_USB_HOST, false);
+ 			gpiod_set_value_cansleep(info->vbus_gpiod, 0);
+ 			extcon_set_state_sync(info->edev, EXTCON_USB, true);
+-			if (info->role_sw) {
++			if (info->role_sw && !info->role_forced) {
+ 				ret = usb_role_switch_set_role(info->role_sw, USB_ROLE_DEVICE);
+ 				if (ret)
+ 					dev_err(info->dev, "PTN5150_DFP_ATTACHED failed to set default role: %d\n", ret);
+@@ -116,7 +128,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
+ 		break;
+ 	}
+ 
+-	if (usb_role) {
++	if (usb_role && !info->role_forced) {
+ 		ret = usb_role_switch_set_role(info->role_sw, usb_role);
+ 		if (ret)
+ 			dev_err(info->dev, "failed to set %s role: %d\n",
+@@ -159,12 +171,14 @@ static void ptn5150_irq_work(struct work_struct *work)
+ 					EXTCON_USB, false);
+ 			gpiod_set_value_cansleep(info->vbus_gpiod, 0);
+ 
+-			ret = usb_role_switch_set_role(info->role_sw,
+-						       USB_ROLE_NONE);
+-			if (ret)
+-				dev_err(info->dev,
+-					"failed to set none role: %d\n",
+-					ret);
++			if (!info->role_forced) {
++				ret = usb_role_switch_set_role(info->role_sw,
++							       USB_ROLE_NONE);
++				if (ret)
++					dev_err(info->dev,
++						"failed to set none role: %d\n",
++						ret);
++			}
+ 		}
+ 	}
+ 
+@@ -234,6 +248,158 @@ static void ptn5150_work_sync_and_put(void *data)
+ 	usb_role_switch_put(info->role_sw);
+ }
+ 
++static ssize_t role_show(struct device *dev,
++			 struct device_attribute *attr, char *buf)
++{
++	struct ptn5150_info *info = dev_get_drvdata(dev);
++	enum usb_role role = USB_ROLE_NONE;
++
++	if (info->role_sw)
++		role = usb_role_switch_get_role(info->role_sw);
++
++	return sysfs_emit(buf, "%s%s\n", usb_role_string(role),
++			  info->role_forced ? " (forced)" : "");
++}
++
++static ssize_t role_store(struct device *dev,
++			  struct device_attribute *attr,
++			  const char *buf, size_t size)
++{
++	struct ptn5150_info *info = dev_get_drvdata(dev);
++	static const char * const roles[] = { "none", "host", "device" };
++	int role;
++	u32 port_setting;
++	int ret;
++
++	if (sysfs_streq(buf, "auto")) {
++		mutex_lock(&info->mutex);
++		info->role_forced = false;
++		/* Restore the boot-time CONTROL value (DFP mode with original
++		 * RP_VALUE) so the chip resumes hardware CC detection.
++		 */
++		ret = regmap_write(info->regmap, PTN5150_REG_CONTROL,
++				   info->initial_control);
++		if (ret)
++			dev_warn(info->dev, "failed to restore CONTROL: %d\n", ret);
++		gpiod_set_value_cansleep(info->vbus_gpiod, 0);
++		ptn5150_check_state(info);
++		mutex_unlock(&info->mutex);
++		return size;
++	}
++
++	role = sysfs_match_string(roles, buf);
++	if (role < 0)
++		return role;
++
++	switch (role) {
++	case USB_ROLE_HOST:
++		port_setting = PTN5150_PORT_DFP;
++		break;
++	case USB_ROLE_DEVICE:
++		port_setting = PTN5150_PORT_UFP;
++		break;
++	default: /* USB_ROLE_NONE */
++		port_setting = PTN5150_PORT_DRP;
++		break;
++	}
++
++	mutex_lock(&info->mutex);
++	info->role_forced = true;
++
++	/* Write PTN5150 CONTROL register to set CC pin state in hardware */
++	ret = regmap_update_bits(info->regmap, PTN5150_REG_CONTROL,
++				 PTN5150_REG_CONTROL_PORT_SETTING,
++				 FIELD_PREP(PTN5150_REG_CONTROL_PORT_SETTING,
++					    port_setting));
++	if (ret) {
++		mutex_unlock(&info->mutex);
++		return ret;
++	}
++
++	/* Mirror VBUS: enable when we are the host (DFP), disable otherwise */
++	gpiod_set_value_cansleep(info->vbus_gpiod,
++				 role == USB_ROLE_HOST ? 1 : 0);
++
++	if (info->role_sw) {
++		int err = usb_role_switch_set_role(info->role_sw, role);
++
++		if (err) {
++			mutex_unlock(&info->mutex);
++			return err;
++		}
++	}
++	mutex_unlock(&info->mutex);
++
++	return size;
++}
++static DEVICE_ATTR_RW(role);
++
++static ssize_t reset_store(struct device *dev,
++			   struct device_attribute *attr,
++			   const char *buf, size_t size)
++{
++	struct ptn5150_info *info = dev_get_drvdata(dev);
++	u32 ctrl;
++	int ret;
++
++	/*
++	 * Determine the CONTROL value to restore after reset.  A soft reset
++	 * typically clears all registers to their defaults (DFP mode), so we
++	 * must re-write CONTROL immediately after reset completes so the chip
++	 * re-negotiates CC in the role we want.
++	 */
++	if (info->role_forced && info->role_sw) {
++		enum usb_role role = usb_role_switch_get_role(info->role_sw);
++		u32 port_setting;
++
++		switch (role) {
++		case USB_ROLE_HOST:
++			port_setting = PTN5150_PORT_DFP;
++			break;
++		case USB_ROLE_DEVICE:
++			port_setting = PTN5150_PORT_UFP;
++			break;
++		default:
++			port_setting = PTN5150_PORT_DRP;
++			break;
++		}
++		ctrl = (info->initial_control & ~PTN5150_REG_CONTROL_PORT_SETTING) |
++		       FIELD_PREP(PTN5150_REG_CONTROL_PORT_SETTING, port_setting);
++	} else {
++		ctrl = info->initial_control;
++	}
++
++	mutex_lock(&info->mutex);
++
++	ret = regmap_write(info->regmap, PTN5150_REG_RESET, 0x01);
++	if (ret) {
++		mutex_unlock(&info->mutex);
++		return ret;
++	}
++
++	/* Give the chip a moment to complete reset before re-configuring */
++	msleep(5);
++
++	ret = regmap_write(info->regmap, PTN5150_REG_CONTROL, ctrl);
++	if (ret)
++		dev_warn(info->dev, "failed to restore CONTROL after reset: %d\n", ret);
++
++	mutex_unlock(&info->mutex);
++
++	return size;
++}
++static DEVICE_ATTR_WO(reset);
++
++static struct attribute *ptn5150_attrs[] = {
++	&dev_attr_role.attr,
++	&dev_attr_reset.attr,
++	NULL,
++};
++
++static const struct attribute_group ptn5150_group = {
++	.attrs = ptn5150_attrs,
++};
++
+ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ {
+ 	struct device *dev = &i2c->dev;
+@@ -333,6 +499,12 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ 	if (ret)
+ 		return -EINVAL;
+ 
++	/* Save the boot-time CONTROL value so "auto" can restore it exactly */
++	ret = regmap_read(info->regmap, PTN5150_REG_CONTROL,
++			  &info->initial_control);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to read CONTROL register\n");
++
+ 	info->role_sw = usb_role_switch_get(info->dev);
+ 	if (IS_ERR(info->role_sw))
+ 		return dev_err_probe(info->dev, PTR_ERR(info->role_sw),
+@@ -350,6 +522,10 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ 	ptn5150_check_state(info);
+ 	mutex_unlock(&info->mutex);
+ 
++	ret = devm_device_add_group(dev, &ptn5150_group);
++	if (ret)
++		return ret;
++
+ 	return 0;
+ }
+ 

@@ -27,6 +27,10 @@ SRC_URI += "\
     file://0004-Reduce-unnecessary-resets-to-ksz-switch.patch \
     file://0005-allow_dsa_cpu_port_mirror.patch \
     file://0006-pca9450-swreset.patch \
+    file://0007-rtnetlink-guard-NULL-dev_name-and-bus-name-in-rtnl_fill_ifinfo.patch \
+    file://0008-dwc3-allow-userspace-usb-role-control-via-sysfs.patch \
+    file://0009-extcon-ptn5150-add-sysfs-role-override-for-testing.patch \
+    file://0010-usb-gadget-u_ether-fix-use-after-free-of-gadget-dev-on-role-switch.patch \
     \
     file://${BASE_DTSI} \
     file://${HACH_DTS_FILENAME} \

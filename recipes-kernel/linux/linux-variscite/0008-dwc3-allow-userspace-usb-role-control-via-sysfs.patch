@@ -1,0 +1,41 @@
+From: Hach <hec@hach.com>
+Date: Wed, 25 Jun 2026 13:00:00 +0000
+Subject: [PATCH] usb: dwc3: expose role-switch sysfs control on OTG ports
+
+Set allow_userspace_control on the DWC3 role switch descriptor so the
+kernel's USB role switch class exposes its 'role' attribute in sysfs:
+
+  /sys/class/usb_role/<port>-role-switch/role
+
+This allows userspace to read and write the USB port role ("host",
+"device", or "none") without requiring hardware connector events from
+the PTN5150 type-C controller, which is needed for scripted testing of
+repeated USB direction changes and CDC network gadget insertion/removal.
+
+Usage:
+  # Switch to device mode (e.g. to bring up a CDC gadget):
+  echo device > /sys/class/usb_role/ci_hdrc.0-role-switch/role
+
+  # Switch to host mode:
+  echo host > /sys/class/usb_role/ci_hdrc.0-role-switch/role
+
+  # Release control (let PTN5150 resume hardware detection):
+  echo none > /sys/class/usb_role/ci_hdrc.0-role-switch/role
+
+Note: the PTN5150 IRQ handler will still override the role when it
+detects CC pin transitions. Disconnect any Type-C cable before running
+automated role-switch tests to avoid races with hardware detection.
+---
+ drivers/usb/dwc3/drd.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+--- a/drivers/usb/dwc3/drd.c
++++ b/drivers/usb/dwc3/drd.c
+@@ -510,6 +510,7 @@
+ 	dwc3_role_switch.fwnode = dev_fwnode(dwc->dev);
+ 	dwc3_role_switch.set = dwc3_usb_role_switch_set;
+ 	dwc3_role_switch.get = dwc3_usb_role_switch_get;
+ 	dwc3_role_switch.driver_data = dwc;
++	dwc3_role_switch.allow_userspace_control = true;
+ 	dwc->role_sw = usb_role_switch_register(dwc->dev, &dwc3_role_switch);
+ 	if (IS_ERR(dwc->role_sw))
