@@ -48,6 +48,7 @@ TOOLCHAIN_TARGET_TASK:append = " \
     etl-dev \
     sqlitecpp-dev \
     sqlitecpp-staticdev \
+    libmodbus-dev \
 "
 
 # Include build-time dependencies for Hach software in the SDK
