@@ -1,9 +1,16 @@
 [Unit]
 Description=Avahi mDNS/DNS-SD Stack for just usb0
-After=systemd-resolved.service connman.service
+After=systemd-resolved.service connman.service netns_setup_usb.service
+Requires=netns_setup_usb.service
 
 [Service]
 Type=simple
+# Run in a dedicated network namespace containing only a macvlan clone of usb0.
+# This isolates avahi-daemon-usb from the main avahi-daemon on the shared mDNS
+# multicast group (UDP 5353); running two avahi-daemons in the same namespace
+# makes each detect the other as a "competing" mDNS stack, causing hostname
+# renaming and suppressed additional records (SRV/TXT/AAAA) in mDNS responses.
+NetworkNamespacePath=/var/run/netns/avahi_usb
 ExecStart=/usr/sbin/avahi-daemon -s -f /etc/avahi/avahi-daemon-usb.conf
 NotifyAccess=main
 TemporaryFileSystem=/run/avahi-daemon

@@ -1,0 +1,11 @@
+[Unit]
+Description=Set up isolated network namespace for avahi-daemon-usb
+StopWhenUnneeded=yes
+DefaultDependencies=no
+After=sys-subsystem-net-devices-usb0.device
+Requires=sys-subsystem-net-devices-usb0.device
+ConditionPathExists=!/var/run/netns/avahi_usb
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hach/bin/netns_setup_usb.sh
