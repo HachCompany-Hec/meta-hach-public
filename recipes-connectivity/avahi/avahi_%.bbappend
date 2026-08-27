@@ -5,7 +5,9 @@ SRC_URI += "file://avahi-daemon.conf \
             file://avahi-daemon-usb.conf \
             file://netns_setup_usb.sh \
             file://netns_setup_usb.service \
-            file://avahi-daemon-wait-for-bridge.conf"
+            file://avahi-conflict-watchdog.sh \
+            file://avahi-conflict-watchdog.service \
+            file://avahi-daemon-start-watchdog.conf"
 
 # nm-handle-usb-alias requires bash, not having it here will trigger a Yocto QA issue
 RDEPENDS:avahi-daemon += " bash"
@@ -32,16 +34,36 @@ do_install:append () {
     install -m 0755 "${WORKDIR}/netns_setup_usb.sh" "${D}/opt/hach/bin/netns_setup_usb.sh"
     install -D -m 0644 "${WORKDIR}/netns_setup_usb.service" "${D}${systemd_unitdir}/system/netns_setup_usb.service"
 
-    # Install a drop-in ordering avahi-daemon after if_cdi_bridge.service, with a
-    # settle delay, to avoid a boot-time false hostname-conflict race (see HEC ticket
-    # / comment in the drop-in file for details).
+    # Install a watchdog that restarts avahi-daemon whenever it logs a
+    # "Host name conflict" mangled-hostname message. This works around a
+    # known, still-open upstream avahi bug
+    # (https://github.com/avahi/avahi/issues/117): avahi can withdraw an
+    # address record (e.g. an IPv6 link-local address, when a global address
+    # arrives via SLAAC on if_pri) right as its own outgoing mDNS probe for
+    # that address is looped back by the kernel's own multicast loopback,
+    # causing avahi to mistake its own looped-back probe for a real external
+    # conflict and permanently mangle its hostname with a "-2"/"-3"/...
+    # suffix. avahi-daemon does not persist the mangled hostname anywhere, so
+    # a plain restart is sufficient to recover.
+    #
+    # The watchdog is bound directly to avahi-daemon.service (via a
+    # Wants=/BindsTo= pair) rather than multi-user.target, because
+    # avahi-daemon is socket-activated and can start well before
+    # multi-user.target is reached; a multi-user.target-gated watchdog can
+    # miss a conflict that occurs in that early window.
+    install -d "${D}/opt/hach/bin"
+    install -m 0755 "${WORKDIR}/avahi-conflict-watchdog.sh" "${D}/opt/hach/bin/avahi-conflict-watchdog.sh"
+    install -D -m 0644 "${WORKDIR}/avahi-conflict-watchdog.service" \
+        "${D}${systemd_unitdir}/system/avahi-conflict-watchdog.service"
     install -d "${D}${systemd_unitdir}/system/avahi-daemon.service.d"
-    install -m 0644 "${WORKDIR}/avahi-daemon-wait-for-bridge.conf" \
-        "${D}${systemd_unitdir}/system/avahi-daemon.service.d/avahi-daemon-wait-for-bridge.conf"
+    install -m 0644 "${WORKDIR}/avahi-daemon-start-watchdog.conf" \
+        "${D}${systemd_unitdir}/system/avahi-daemon.service.d/avahi-daemon-start-watchdog.conf"
 }
 
 FILES:avahi-daemon =+ "${systemd_unitdir}/system/avahi-daemon-usb.service \
                        ${systemd_unitdir}/system/netns_setup_usb.service \
-                       ${systemd_unitdir}/system/avahi-daemon.service.d/avahi-daemon-wait-for-bridge.conf \
+                       ${systemd_unitdir}/system/avahi-conflict-watchdog.service \
+                       ${systemd_unitdir}/system/avahi-daemon.service.d/avahi-daemon-start-watchdog.conf \
                        ${sysconfdir}/avahi/avahi-daemon-usb.conf \
-                       /opt/hach/bin/netns_setup_usb.sh"
+                       /opt/hach/bin/netns_setup_usb.sh \
+                       /opt/hach/bin/avahi-conflict-watchdog.sh"

@@ -1,0 +1,15 @@
+[Unit]
+Description=Watchdog: restart avahi-daemon on spurious hostname-conflict mangling
+Documentation=https://github.com/avahi/avahi/issues/117
+# Bound tightly to avahi-daemon.service itself (not multi-user.target) so it
+# starts immediately whenever avahi-daemon starts, however early in boot that
+# may be (avahi-daemon can be socket-activated well before multi-user.target
+# is reached), and stops/restarts together with it.
+BindsTo=avahi-daemon.service
+After=avahi-daemon.service
+
+[Service]
+Type=simple
+ExecStart=/opt/hach/bin/avahi-conflict-watchdog.sh
+Restart=always
+RestartSec=1
