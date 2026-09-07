@@ -5,7 +5,7 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=bc85abda8360c599e3d6106d6eec792e"
 
 SRC_URI = "git://github.com/HachCompany-Common/thread-pool.git;protocol=https;branch=master"
-SRCREV = "aa3fbfbe80762fe3ac90e2bf05e153b92536277a"
+SRCREV = "bd4533f1f70c2b975cbd5769a60d8eaaea1d2233"
 
 S = "${WORKDIR}/git"
 
