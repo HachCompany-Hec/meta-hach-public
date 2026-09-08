@@ -78,9 +78,9 @@ IMAGE_INSTALL += " \
     quota \
     \
     vim \
+    evtest \
 "
 
-IMAGE_INSTALL:append = " evtest"
 
 # QEMU does not use u-boot
 IMAGE_INSTALL:remove:qemuall = " u-boot-variscite"
