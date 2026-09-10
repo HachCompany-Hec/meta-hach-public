@@ -2,6 +2,7 @@
 Description=Avahi mDNS/DNS-SD Stack for just usb0
 After=systemd-resolved.service connman.service netns_setup_usb.service
 Requires=netns_setup_usb.service
+ConditionVirtualization=!qemu
 
 [Service]
 Type=simple
