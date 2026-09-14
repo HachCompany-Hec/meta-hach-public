@@ -5,6 +5,9 @@ SRC_URI += "file://avahi-daemon.conf \
             file://avahi-daemon-usb.conf \
             file://netns_setup_usb.sh \
             file://netns_setup_usb.service \
+            file://update_avahi_usb_hosts.sh \
+            file://avahi-usb-hosts-update.service \
+            file://90-usb0-avahi-hosts.rules \
             file://avahi-conflict-watchdog.sh \
             file://avahi-conflict-watchdog.service \
             file://avahi-daemon-start-watchdog.conf"
@@ -34,6 +37,15 @@ do_install:append () {
     install -m 0755 "${WORKDIR}/netns_setup_usb.sh" "${D}/opt/hach/bin/netns_setup_usb.sh"
     install -D -m 0644 "${WORKDIR}/netns_setup_usb.service" "${D}${systemd_unitdir}/system/netns_setup_usb.service"
 
+    # Install the script (and its udev-triggered service/rule) that keeps
+    # avahi-daemon-usb's static hosts entry pointing at usb0's current
+    # address. netns_setup_usb.service only runs once at boot and may run
+    # before usb0 has a carrier/address (e.g. no USB cable connected yet), so
+    # udev re-invokes this logic whenever usb0 is later added or changes.
+    install -m 0755 "${WORKDIR}/update_avahi_usb_hosts.sh" "${D}/opt/hach/bin/update_avahi_usb_hosts.sh"
+    install -D -m 0644 "${WORKDIR}/avahi-usb-hosts-update.service" "${D}${systemd_unitdir}/system/avahi-usb-hosts-update.service"
+    install -D -m 0644 "${WORKDIR}/90-usb0-avahi-hosts.rules" "${D}${sysconfdir}/udev/rules.d/90-usb0-avahi-hosts.rules"
+
     # Install a watchdog that restarts avahi-daemon whenever it logs a
     # "Host name conflict" mangled-hostname message. This works around a
     # known, still-open upstream avahi bug
@@ -62,8 +74,11 @@ do_install:append () {
 
 FILES:avahi-daemon =+ "${systemd_unitdir}/system/avahi-daemon-usb.service \
                        ${systemd_unitdir}/system/netns_setup_usb.service \
+                       ${systemd_unitdir}/system/avahi-usb-hosts-update.service \
                        ${systemd_unitdir}/system/avahi-conflict-watchdog.service \
                        ${systemd_unitdir}/system/avahi-daemon.service.d/avahi-daemon-start-watchdog.conf \
                        ${sysconfdir}/avahi/avahi-daemon-usb.conf \
+                       ${sysconfdir}/udev/rules.d/90-usb0-avahi-hosts.rules \
                        /opt/hach/bin/netns_setup_usb.sh \
+                       /opt/hach/bin/update_avahi_usb_hosts.sh \
                        /opt/hach/bin/avahi-conflict-watchdog.sh"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Regenerate avahi-daemon-usb's static hosts entry for the real usb0 address
+# Triggered by udev (see 90-usb0-avahi-hosts.rules) whenever usb0 is added or
+# changes, e.g. a USB cable is plugged in after boot. netns_setup_usb.service
+# only runs once at boot and may run before usb0 has a carrier/address, so
+# this unit re-runs the same logic any time udev sees a relevant change.
+After=netns_setup_usb.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hach/bin/update_avahi_usb_hosts.sh

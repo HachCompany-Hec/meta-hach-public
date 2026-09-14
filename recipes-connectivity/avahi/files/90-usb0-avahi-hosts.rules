@@ -1,0 +1,5 @@
+# Re-run avahi-usb-hosts-update.service whenever usb0 is added or changes
+# (e.g. a USB cable is plugged in after boot), so the hostname
+# avahi-daemon-usb advertises keeps pointing at usb0's current address. See
+# update_avahi_usb_hosts.sh for details.
+ACTION=="add|change", SUBSYSTEM=="net", KERNEL=="usb0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="avahi-usb-hosts-update.service"
