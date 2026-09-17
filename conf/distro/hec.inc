@@ -97,6 +97,15 @@ FORTRAN:forcevariable = ",fortran"
 RUNTIMETARGET:append:pn-gcc-runtime = " libquadmath"
 HOSTTOOLS += "gfortran"
 
+# SBOM (Software Bill of Materials) generation [https://github.com/HachCompany-Common/meta-cyclonedx/tree/scarthgap]
+INHERIT += "cyclonedx-export"
+CYCLONEDX_EXPORT_DIR = "${DEPLOY_DIR}/${PN}/cyclonedx-export"
+CYCLONEDX_SPEC_VERSION = "1.6"
+CYCLONEDX_RUNTIME_PACKAGES_ONLY = "1"
+CYCLONEDX_ADD_VULN_TIMESTAMPS = "0"
+CYCLONEDX_ADD_COMPONENT_SCOPES = "0"
+CYCLONEDX_ADD_COMPONENT_LICENSES = "1"
+
 # Bitbake command line variables to allow CI to control the build parameters.
 BLOGIC_BRANCH ??= "develop"
 BLOGIC_COMMIT ??= "${AUTOREV}"
