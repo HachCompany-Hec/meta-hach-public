@@ -8,7 +8,7 @@ SRC_URI:append:qemuall = " file://99-qemu-device-default-timeout.conf"
 
 do_install:append:qemuall() {
     install -d ${D}${sysconfdir}/systemd/system.conf.d
-    install -m 0644 ${WORKDIR}/99-qemu-device-default-timeout.conf ${D}${sysconfdir}/systemd/system.conf.d/
+    install -m 0644 ${UNPACKDIR}/99-qemu-device-default-timeout.conf ${D}${sysconfdir}/systemd/system.conf.d/
 }
 
 FILES:${PN}:append:qemuall = " \

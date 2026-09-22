@@ -16,7 +16,7 @@ SRC_URI += " \
 
 do_install:append() {
     install -d ${D}${sysconfdir}/avahi/services
-    install -m 0644 ${WORKDIR}/chrony.service ${D}${sysconfdir}/avahi/services/chrony.service
+    install -m 0644 ${UNPACKDIR}/chrony.service ${D}${sysconfdir}/avahi/services/chrony.service
 
     # This command will wait for chrony to create the unix socket for IPC, then adjust permissions so CdiMgr can access
     # the socket. First, it checks if chronyd.sock exists, and if it doesn't it uses inotify to wait for it to be

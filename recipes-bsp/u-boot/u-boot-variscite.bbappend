@@ -55,10 +55,10 @@ SRC_URI += "\
 
 # Install HACH's generic device trees into the uboot source tree.
 do_configure:append() {
-    cp ${WORKDIR}/hec.dts ${S}/arch/arm/dts
-    cp ${WORKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
-    cp ${WORKDIR}/hec_rev_4.dtsi ${S}/arch/arm/dts
-    cp ${WORKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
+    cp ${UNPACKDIR}/hec.dts ${S}/arch/arm/dts
+    cp ${UNPACKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
+    cp ${UNPACKDIR}/hec_rev_4.dtsi ${S}/arch/arm/dts
+    cp ${UNPACKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
 }
 
 do_compile:append() {
@@ -67,7 +67,7 @@ do_compile:append() {
 }
 
 do_mkimage() {
-    mkimage -A arm -T script -C none -n 'Boot Script' -d ${WORKDIR}/boot.cmd ${WORKDIR}/boot.scr
+    mkimage -A arm -T script -C none -n 'Boot Script' -d ${UNPACKDIR}/boot.cmd ${WORKDIR}/boot.scr
 }
 
 addtask do_mkimage after do_compile before do_install

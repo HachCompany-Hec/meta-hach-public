@@ -38,13 +38,13 @@ SRC_URI += "\
 "
 
 do_configure:append() {
-    cp ${WORKDIR}/${BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/${BOOT_SPLASH_FILENAME} ${S}/drivers/video/logo/logo_variscite_clut224.ppm
+    cp ${UNPACKDIR}/${BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${UNPACKDIR}/${HACH_DTS_FILENAME} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${UNPACKDIR}/${BOOT_SPLASH_FILENAME} ${S}/drivers/video/logo/logo_variscite_clut224.ppm
 
     # TODO: To be obsolete & remove...
-    cp ${WORKDIR}/${REV_3_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
-    cp ${WORKDIR}/${REV_4_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${UNPACKDIR}/${REV_3_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
+    cp ${UNPACKDIR}/${REV_4_BASE_DTSI} ${S}/${DTS_KERNEL_SRC_LOCATION}
 }
 
 # Add these TPM kernel module to auto load.
