@@ -1,18 +1,13 @@
-diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 21e21ab3eed..fc9708e5572 100644
---- a/include/configs/imx8mp_var_dart.h
-+++ b/include/configs/imx8mp_var_dart.h
-@@ -106,11 +106,11 @@
- 		"if test $fdt_file = undefined; then " \
- 			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
- 				"if test ${som_rev} -lt 2; then " \
--					"setenv fdt_file imx8mp-var-som-1.x-symphony.dtb; " \
-+					"setenv fdt_file hach_device.dtb; " \
- 				"elif test ${som_has_wbe} = 1; then " \
- 					"setenv fdt_file imx8mp-var-som-wbe-symphony.dtb; " \
- 				"else " \
--					"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
-+					"setenv fdt_file hach_device.dtb; " \
- 				"fi; " \
- 			"else " \
- 				"if test ${som_rev} -lt 2; then " \
+diff --git a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
+index ddc32c1d7a..79e4facb4c 100644
+--- a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
++++ b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
+@@ -46,7 +46,7 @@ bootscript=echo Running bootscript from mmc ...; source
+ loadbootenv=load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bootdir}/${bootenv}
+ importbootenv=echo Importing environment from mmc ...; env import -t -r $loadaddr $filesize
+ loadimage=load mmc ${mmcdev}:${mmcpart} ${img_addr} ${bootdir}/${image}; unzip ${img_addr} ${loadaddr}
+-findfdt=if test ${fdt_file} = undefined; then if test ${board_name} = VAR-SOM-MX8M-PLUS; then setenv module_name imx8mp-var-som; setenv carrier_default symphony; elif test ${board_name} = DART-MX8M-PLUS; then setenv module_name imx8mp-var-dart; setenv carrier_default sonata; else setenv module_name imx8mp-var-smarc; setenv carrier_default echo; fi; if test ${carrier_name} = undefined; then setenv carrier_name ${carrier_default}; fi; setenv fdt_suffix ""; if test ${som_rev} -lt 2; then if test ${board_name} != VAR-SMARC-MX8M-PLUS; then setenv fdt_suffix -1.x; fi; elif test ${som_has_wbe} = 1; then setenv fdt_suffix -wbe; fi; setenv fdt_file ${module_name}${fdt_suffix}-${carrier_name}.dtb; fi;
++findfdt=if test ${fdt_file} = undefined; then if test ${board_name} = VAR-SOM-MX8M-PLUS; then setenv fdt_file hach_device.dtb; else if test ${board_name} = DART-MX8M-PLUS; then setenv module_name imx8mp-var-dart; setenv carrier_default sonata; else setenv module_name imx8mp-var-smarc; setenv carrier_default echo; fi; if test ${carrier_name} = undefined; then setenv carrier_name ${carrier_default}; fi; setenv fdt_suffix ""; if test ${som_rev} -lt 2; then if test ${board_name} != VAR-SMARC-MX8M-PLUS; then setenv fdt_suffix -1.x; fi; elif test ${som_has_wbe} = 1; then setenv fdt_suffix -wbe; fi; setenv fdt_file ${module_name}${fdt_suffix}-${carrier_name}.dtb; fi; fi;
+ loadfdt=run findfdt; echo fdt_file=${fdt_file}; load mmc ${mmcdev}:${mmcpart} ${fdt_addr} ${bootdir}/${fdt_file}
+ ramsize_check=if test $sdram_size -le 512; then setenv cma_size cma=64M; elif test $sdram_size -le 1024; then setenv cma_size cma=320M; elif test $sdram_size -le 2048; then setenv cma_size cma=384M; else setenv cma_size cma=704M; fi
+ mmcboot=echo Booting from mmc ...; run ramsize_check; run mmcargs; run optargs; if test ${boot_fit} = yes || test ${boot_fit} = try; then bootm ${loadaddr}; else if run loadfdt; then booti ${loadaddr} - ${fdt_addr_r}; else echo WARN: Cannot load the DT; fi; fi;

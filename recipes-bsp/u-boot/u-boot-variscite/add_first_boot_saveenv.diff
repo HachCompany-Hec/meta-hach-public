@@ -1,32 +1,21 @@
-diff --git a/include/configs/imx8mp_var_dart.h b/include/configs/imx8mp_var_dart.h
-index 25f84bd6b6a..c7653c3470c 100644
---- a/include/configs/imx8mp_var_dart.h
-+++ b/include/configs/imx8mp_var_dart.h
-@@ -77,6 +77,7 @@
- 	"m7_bin=hello_world.bin\0" \
- 	"use_m7=no\0" \
- 	"dfu_alt_info=mmc 2=1 raw 0x40 0x1000 mmcpart\0" \
-+	"first_boot=1\0" \
- 	"loadm7bin=" \
- 				"load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bootdir}/${m7_bin} && " \
- 				"cp.b ${loadaddr} ${m7_addr} ${filesize}; " \
-@@ -151,6 +152,11 @@
- 		"if test -n \"${ustate}\" -a ${ustate} = 1; then " \
- 			"setenv ustate 2; saveenv; " \
- 		"fi;\0" \
-+	"first_boot_test=" \
-+		"if test -n \"${first_boot}\" -a ${first_boot} = 1; then " \
-+			"echo Saving initial u-boot environment to flash...;" \
-+			"setenv first_boot; saveenv; " \
-+		"fi;\0" \
- 	"netargs=setenv bootargs ${mcore_clk} console=${console} " \
- 		"root=/dev/nfs ${cma_size} cma_name=linux,cma " \
- 		"ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
-@@ -175,6 +181,7 @@
-			"fi; " \
-		"fi;\0" \
-	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
-+		"run first_boot_test; " \
-		"run swupdate_test; " \
-		"run ramsize_check; " \
-		"mmc dev ${mmcdev}; " \
+diff --git a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
+index 56fb3d877b..1ed7fdaac7 100644
+--- a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
++++ b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
+@@ -35,8 +35,10 @@ mmcautodetect=yes
+ m7_addr=0x7e0000
+ m7_bin=hello_world.bin
+ use_m7=no
++first_boot=1
+ dfu_alt_info=mmc 2=1 raw 0x40 0x1000 mmcpart
+ swupdate_test=if test -n "${ustate}" -a ${ustate} = 1; then setenv ustate 2; saveenv; fi;
++first_boot_test=if test -n "${first_boot}" -a ${first_boot} = 1; then echo Saving initial u-boot environment to flash...; setenv first_boot; saveenv; fi;
+ loadm7bin=load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bootdir}/${m7_bin} && cp.b ${loadaddr} ${m7_addr} ${filesize}; echo Init rsc_table region memory; mw.b 400ff000 0 10
+ runm7bin=if test ${m7_addr} = 0x7e0000; then echo Booting M7 from TCM; else echo Booting M7 from DRAM; dcache flush; fi; bootaux ${m7_addr};
+ optargs=setenv bootargs ${bootargs} ${kernelargs};
+@@ -54,4 +56,4 @@ mmcboot=echo Booting from mmc ...; run ramsize_check; run mmcargs; run optargs;
+ nfsroot=/srv/nfs/CONFIG_SYS_BOARD/rootfs
+ netargs=setenv bootargs ${mcore_clk} console=${console} root=/dev/nfs ${cma_size} cma_name=linux,cma ip=dhcp nfsroot=${serverip}:${nfsroot},v3,tcp
+ netboot=echo Booting from net ...; run ramsize_check; run netargs; run optargs; if test ${ip_dyn} = yes; then setenv get_cmd dhcp; else setenv get_cmd tftp; fi; ${get_cmd} ${img_addr} ${image}; unzip ${img_addr} ${loadaddr}; if test ${boot_fit} = yes || test ${boot_fit} = try; then bootm ${loadaddr}; else run findfdt; echo fdt_file=${fdt_file}; if ${get_cmd} ${fdt_addr} ${fdt_file}; then booti ${loadaddr} - ${fdt_addr_r}; else echo WARN: Cannot load the DT; fi; fi;
+-bsp_bootcmd=echo Running BSP bootcmd ...; run swupdate_test; if env exists mender_setup; then run mender_setup; fi; mmc dev ${mmcdev}; if test "${fdt_file}" =~ 'm7[.]dtb'; then run prepare_mcore; fi; if mmc rescan; then if test ${use_m7} = yes && run loadm7bin; then run runm7bin; fi; if run loadbootscript; then run bootscript; else if run loadbootenv; then echo Loaded environment from ${bootenv}; run importbootenv; fi; if run loadimage; then run mmcboot; else run netboot; fi; fi; fi;
++bsp_bootcmd=echo Running BSP bootcmd ...; run first_boot_test; run swupdate_test; if env exists mender_setup; then run mender_setup; fi; mmc dev ${mmcdev}; if test "${fdt_file}" =~ 'm7[.]dtb'; then run prepare_mcore; fi; if mmc rescan; then if test ${use_m7} = yes && run loadm7bin; then run runm7bin; fi; if run loadbootscript; then run bootscript; else if run loadbootenv; then echo Loaded environment from ${bootenv}; run importbootenv; fi; if run loadimage; then run mmcboot; else run netboot; fi; fi; fi;

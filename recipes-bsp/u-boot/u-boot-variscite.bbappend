@@ -18,6 +18,15 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 ## Add files related to patch/diff.
 ## NOTE: All of the "000[1:5]-ABC.patch" files are defined at Variscite/NXP level base U-Boot recipe. They've not applied
 ##       these patches in their base U-Boot recipe. So, we're adding them here for our need.
+##
+## NOTE (wrynose/v2026.04 upgrade): the old header-macro based U-Boot environment
+##       (include/configs/imx8mp_var_dart.h CONFIG_EXTRA_ENV_SETTINGS) was replaced
+##       upstream by a plain-text env file (board/variscite/imx8mp_var_dart/imx8mp_var_dart.env),
+##       so set_kernel_fdt_file_uboot_env_settings.diff, add_swupdate_test.diff, and
+##       add_first_boot_saveenv.diff were rewritten to target that file instead.
+##       remove_pinctrl_node.diff still applies (content shrunk to just bootph-pre-ram
+##       but the referenced pinctrl_reg_usdhc2_vmmc label remains undefined for HEC's
+##       own carrier board, so it must still be deleted).
 #
 
 # Inherit deploy to pass the file out to the global deploy directory

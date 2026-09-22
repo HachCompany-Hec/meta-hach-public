@@ -1,14 +1,13 @@
 diff --git a/arch/arm/dts/imx8mp-var-common-u-boot.dtsi b/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
-index 561e41c0a63..dd1bf1d2d4e 100644
+index 69335e02ee..79e33541da 100644
 --- a/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
 +++ b/arch/arm/dts/imx8mp-var-common-u-boot.dtsi
-@@ -77,11 +77,6 @@
+@@ -77,10 +77,6 @@
  	bootph-all;
  };
  
 -&pinctrl_reg_usdhc2_vmmc {
 -	bootph-pre-ram;
--	u-boot,off-on-delay-us = <20000>;
 -};
 -
  &pinctrl_usdhc2_gpio {
