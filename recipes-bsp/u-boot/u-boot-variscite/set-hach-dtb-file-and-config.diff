@@ -1,3 +1,4 @@
+Upstream-Status: Inappropriate [not author]
 diff --git a/configs/imx8mp_var_dart_defconfig b/configs/imx8mp_var_dart_defconfig
 index 37815bc876..4e51615861 100644
 --- a/configs/imx8mp_var_dart_defconfig

@@ -1,3 +1,4 @@
+Upstream-Status: Inappropriate [not author]
 diff --git a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env b/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
 index 56fb3d877b..1ed7fdaac7 100644
 --- a/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env

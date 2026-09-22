@@ -1,3 +1,4 @@
+Upstream-Status: Inappropriate [embedded specific]
 diff --git a/iothub_client/CMakeLists.txt b/iothub_client/CMakeLists.txt
 index f53940ba9..cd0b262ec 100644
 --- a/iothub_client/CMakeLists.txt
