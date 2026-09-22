@@ -1,0 +1,58 @@
+Upstream-Status: Pending [not yet submitted to HachCompany-Common/ProtobufJson upstream]
+Signed-off-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Fix build against newer protobuf C++ API:
+- FileDescriptor::package()/name() and Descriptor::name() now return
+  absl::string_view instead of std::string, so concatenation and
+  std::string assignment need explicit conversion.
+- MultiFileErrorCollector::AddError() was renamed/changed to
+  RecordError(absl::string_view, int, int, absl::string_view), a pure
+  virtual; the old AddError override no longer satisfies the abstract
+  base class.
+- JsonPrintOptions::always_print_primitive_fields was renamed to
+  always_print_fields_with_no_presence.
+
+--- a/ProtobufJson.cc
++++ b/ProtobufJson.cc
+@@ -294,13 +294,13 @@
+  */
+ void importFileDescriptor(const FileDescriptor* fd,
+     std::map<std::string, const Descriptor*>& messageDescriptors) {
+-  std::string packageName = fd->package();
++  std::string packageName(fd->package());
+   if (!packageName.empty()) {
+     packageName += ".";
+   }
+   for (int i = 0; i < fd->message_type_count(); i++) {
+     const Descriptor* messageDescriptor = fd->message_type(i);
+-    std::string messageDescriptorFullName = packageName + messageDescriptor->name();
++    std::string messageDescriptorFullName = packageName + std::string(messageDescriptor->name());
+     messageDescriptors[messageDescriptorFullName] = messageDescriptor;
+ 
+     // Add nested messages with a BFS.
+@@ -1451,7 +1451,7 @@
+ 
+   class ErrorReporter: public MultiFileErrorCollector {
+     public:
+-      virtual void AddError(const std::string & filename, int line, int column, const std::string & message) {
++      virtual void RecordError(absl::string_view filename, int line, int column, absl::string_view message) override {
+         std::cerr << "Error occured for " << filename << ":" << line << ":" <<
+           column  << " " << message << std::endl;
+       }
+@@ -1572,7 +1572,7 @@
+     std::string jsonOutput;
+     JsonPrintOptions printOptions;
+     printOptions.preserve_proto_field_names = true;
+-    printOptions.always_print_primitive_fields = false;
++    printOptions.always_print_fields_with_no_presence = false;
+     printOptions.add_whitespace = true;
+     printOptions.always_print_enums_as_ints = false;
+     conversionStatus = MessageToJsonString(*message, &jsonOutput, printOptions);
+@@ -1990,6 +1990,6 @@
+   // Give a hint about a different command that would run faster next time.
+   if (options.protoFiles.empty() && !options.protoPaths.empty()) {
+     fprintf(stderr, "For faster conversion of this message, add \e[1m-P %s\e[m to the command invocation.\n",
+-       messageDescriptor->file()->name().c_str());
++       std::string(messageDescriptor->file()->name()).c_str());
+   }
+ }

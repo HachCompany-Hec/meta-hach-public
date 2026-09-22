@@ -9,7 +9,9 @@ DEPENDS += "protobuf"
 # created with the commit hash.
 inherit gitsha
 
-SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${PROTOBUF_JSON_BRANCH};protocol=https"
+SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${PROTOBUF_JSON_BRANCH};protocol=https \
+    file://0001-fix-newer-protobuf-api-compat.patch \
+"
 SRCREV = "${PROTOBUF_JSON_COMMIT}"
 
 # Source directory where the code will be placed.
