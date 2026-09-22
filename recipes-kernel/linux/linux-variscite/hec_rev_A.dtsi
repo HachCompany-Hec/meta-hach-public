@@ -61,7 +61,7 @@
 };
 
 // Disable wireless device and peripheral.
-&iw612_pwrseq{
+&iw61x_pwrseq{
     status = "disabled";
 };
 &usdhc1 {
@@ -226,15 +226,7 @@
 &hdmi_blk_ctrl {
     status = "disabled";
 };
-&hdmi_pavi {
-    status = "disabled";
-};
-&hdmi {
-    status = "disabled";
-};
-&hdmiphy {
-    status = "disabled";
-};
+/* hdmi/hdmi_pavi/hdmiphy nodes moved to imx8mp-nxp-display.dtsi upstream and are not included by default; they no longer exist in this build, so no explicit disable is needed. */
 
 &lcdif1 {
     status = "disabled";
