@@ -27,9 +27,9 @@ PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 
 INIT_MANAGER = "systemd"
 
-# Use latest libgpiod version 2.1.% instead of 1.6.4, which is default set by Variscite.
-PREFERRED_VERSION_libgpiod:qemuall = "2.1.1"
-PREFERRED_VERSION_libgpiod:var-som = "2.1.1"
+# Use latest libgpiod version 2.2.% instead of 1.6.4, which is default set by Variscite.
+PREFERRED_VERSION_libgpiod:qemuall = "2.2.4"
+PREFERRED_VERSION_libgpiod:var-som = "2.2.4"
 
 # Use the non-imx version of QEMU, since the imx one fails to build on the host
 PREFERRED_VERSION_qemu-system-native:qemuall = "8.2.1"
