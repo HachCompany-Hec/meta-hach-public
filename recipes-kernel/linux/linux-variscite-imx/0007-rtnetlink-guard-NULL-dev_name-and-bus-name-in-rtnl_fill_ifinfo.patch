@@ -1,55 +1,20 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Hach <hec@hach.com>
-Date: Thu, 25 Jun 2026 14:00:00 +0000
-Subject: [PATCH] net: rtnetlink: guard parent dev string access with nofault
- copies
+From 1b4554f58af25a552024297329997675a5a594cd Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 22 Sep 2026 09:02:27 -0600
+Subject: [PATCH] 0007: rtnetlink NULL/UAF guard for parent dev/bus name
+ (rebased for 6.18)
 
-rtnl_fill_ifinfo() accesses dev->dev.parent to fill IFLA_PARENT_DEV_NAME
-and IFLA_PARENT_DEV_BUS_NAME.  On systems that switch the USB controller
-between host and device mode (DWC3 role switch), four distinct failure
-modes are observed:
-
-  1. kref==0 (UAF, parent kobject freed):
-       -> strlen(NULL) crash in nla_put_string
-
-  2. parent->bus garbage (UAF, reused memory with non-zero data):
-       -> fault inside the bus pointer dereference
-
-  3. state_initialized==0, kobject_put() WARN:
-       -> kobject_get_unless_zero() passes on a partially-set-up kobject,
-          then kobject_put() WARNs (and the WARN may itself crash when
-          formatting a NULL kobject name with %s in vsnprintf)
-
-  4. kobj->name or bus->name contain garbage non-kernel-mapped pointer
-     values: the bytes of recycled memory at those struct offsets look like
-     ASCII uevent strings (e.g. "SYSTEM=usb_interface") which are non-zero
-     (pass the null check) but point outside the kernel virtual address
-     space; strlen() then takes a translation fault.
-
-The fix applies four defensive layers:
-
-  a) Check parent->kobj.state_initialized (transitions 0->1 once in
-     kobject_init() and never regresses while kref>0) before other fields.
-
-  b) kobject_get_unless_zero() acquires a reference only if kref>0.
-
-  c) strncpy_from_kernel_nofault() reads the device name; returns -EFAULT
-     if the pointer is unmapped (failure mode 4 for kobj->name).
-
-  d) copy_from_kernel_nofault() reads the bus->name pointer, then
-     strncpy_from_kernel_nofault() reads the string (failure modes 2+4
-     for bus / bus->name).
-
-Signed-off-by: Hach <hec@hach.com>
 ---
- net/core/rtnetlink.c | 63 ++++++++++++++++++++++++++++++++++++--------
- 1 file changed, 52 insertions(+), 11 deletions(-)
+ net/core/rtnetlink.c | 71 +++++++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 63 insertions(+), 8 deletions(-)
 
+diff --git a/net/core/rtnetlink.c b/net/core/rtnetlink.c
+index c0dfa54af35e..e29789c37bb8 100644
 --- a/net/core/rtnetlink.c
 +++ b/net/core/rtnetlink.c
-@@ -1903,15 +1903,70 @@
- 	if (rtnl_fill_prop_list(skb, dev))
- 		goto nla_put_failure;
+@@ -2165,15 +2165,70 @@ static int rtnl_fill_ifinfo(struct sk_buff *skb,
+ 		goto nla_put_failure_rcu;
+ 	rcu_read_unlock();
  
 -	if (dev->dev.parent &&
 -	    nla_put_string(skb, IFLA_PARENT_DEV_NAME,
@@ -126,3 +91,6 @@ Signed-off-by: Hach <hec@hach.com>
  
  	if (rtnl_fill_devlink_port(skb, dev))
  		goto nla_put_failure;
+-- 
+2.43.0
+

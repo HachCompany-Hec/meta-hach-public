@@ -1,28 +1,18 @@
-diff --git a/drivers/net/dsa/microchip/ksz8795.c b/drivers/net/dsa/microchip/ksz8795.c
-index 28d7ada3ec06..567248c96b53 100644
---- a/drivers/net/dsa/microchip/ksz8795.c
-+++ b/drivers/net/dsa/microchip/ksz8795.c
-@@ -60,7 +60,14 @@ static int ksz8_ind_write8(struct ksz_device *dev, u8 table, u16 addr, u8 data)
- 
- int ksz8_reset_switch(struct ksz_device *dev)
- {
--	if (ksz_is_ksz88x3(dev)) {
-+	int ret;
-+	if (dev->reset_gpio) {
-+		gpiod_set_value_cansleep(dev->reset_gpio, 1);
-+		usleep_range(10000, 12000);
-+		gpiod_set_value_cansleep(dev->reset_gpio, 0);
-+		msleep(100);
-+		dev_info(dev->dev,"ksz8_reset_switch used GPIO reset with 100ms recovery delay");
-+	} else if (ksz_is_ksz88x3(dev)) {
- 		/* reset switch */
- 		ksz_cfg(dev, KSZ8863_REG_SW_RESET,
- 			KSZ8863_GLOBAL_SOFTWARE_RESET | KSZ8863_PCS_RESET, true);
+From 138eba3575c9fb68bd468bc0a97a028fbac3da9d Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 22 Sep 2026 08:59:19 -0600
+Subject: [PATCH] 0004: reduce unnecessary resets to ksz switch (rebased for
+ 6.18)
+
+---
+ drivers/net/dsa/microchip/ksz_common.c | 24 ++++++++++++++++++------
+ 1 file changed, 18 insertions(+), 6 deletions(-)
+
 diff --git a/drivers/net/dsa/microchip/ksz_common.c b/drivers/net/dsa/microchip/ksz_common.c
-index 286e20f340e5..34aa1a1ad49a 100644
+index 0c10351fe5eb..43cbb09bcf2d 100644
 --- a/drivers/net/dsa/microchip/ksz_common.c
 +++ b/drivers/net/dsa/microchip/ksz_common.c
-@@ -2118,17 +2118,26 @@ static int ksz_setup(struct dsa_switch *ds)
+@@ -2976,10 +2976,17 @@ static int ksz_setup(struct dsa_switch *ds)
  	if (!dev->vlan_cache)
  		return -ENOMEM;
  
@@ -43,18 +33,20 @@ index 286e20f340e5..34aa1a1ad49a 100644
 +		dev_info(dev->dev, "GPIO reset assumed, skipping reset during setup");
  	}
  
- 	/* set broadcast storm protection 10% rate */
+ 	ret = ksz_parse_drive_strength(dev);
+@@ -2999,8 +3006,10 @@ static int ksz_setup(struct dsa_switch *ds)
+ 		storm_mask = swab16(storm_mask);
+ 		storm_rate = swab16(storm_rate);
+ 	}
 -	regmap_update_bits(ksz_regmap_16(dev), regs[S_BROADCAST_CTRL],
 +	ret = regmap_update_bits(ksz_regmap_16(dev), regs[S_BROADCAST_CTRL],
- 			   BROADCAST_STORM_RATE,
- 			   (BROADCAST_STORM_VALUE *
- 			   BROADCAST_STORM_PROT_RATE) / 100);
+ 			   storm_mask, storm_rate);
 +	if (ret)
 +		return ret;
  
  	dev->dev_ops->config_cpu_port(ds);
  
-@@ -2136,8 +2145,10 @@ static int ksz_setup(struct dsa_switch *ds)
+@@ -3008,8 +3017,10 @@ static int ksz_setup(struct dsa_switch *ds)
  
  	ds->num_tx_queues = dev->info->num_tx_queues;
  
@@ -66,7 +58,7 @@ index 286e20f340e5..34aa1a1ad49a 100644
  
  	ksz_init_mib_timer(dev);
  
-@@ -3046,6 +3057,7 @@ static int ksz_switch_detect(struct ksz_device *dev)
+@@ -3988,6 +3999,7 @@ static int ksz_switch_detect(struct ksz_device *dev)
  	ret = ksz_read16(dev, REG_CHIP_ID0, &id16);
  	if (ret)
  		return ret;
@@ -74,3 +66,6 @@ index 286e20f340e5..34aa1a1ad49a 100644
  
  	id1 = FIELD_GET(SW_FAMILY_ID_M, id16);
  	id2 = FIELD_GET(SW_CHIP_ID_M, id16);
+-- 
+2.43.0
+

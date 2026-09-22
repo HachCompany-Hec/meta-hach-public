@@ -1,0 +1,43 @@
+From 3e3694e037872dd1a602a90e477a7f66f4ae0d07 Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 22 Sep 2026 09:01:39 -0600
+Subject: [PATCH] 0006: pca9450 warm/cold reset on restart (rebased for 6.18)
+
+---
+ drivers/regulator/pca9450-regulator.c | 6 ++++--
+ include/linux/regulator/pca9450.h     | 3 +++
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/regulator/pca9450-regulator.c b/drivers/regulator/pca9450-regulator.c
+index d82db111bbdc..9b971df12e18 100644
+--- a/drivers/regulator/pca9450-regulator.c
++++ b/drivers/regulator/pca9450-regulator.c
+@@ -1103,9 +1103,11 @@ static int pca9450_i2c_restart_handler(struct sys_off_data *data)
+ {
+ 	struct pca9450 *pca9450 = data->cb_data;
+ 	struct i2c_client *i2c = container_of(pca9450->dev, struct i2c_client, dev);
++	u8 swrst_cmd = data->mode == REBOOT_WARM ? SWRST_WARM_RESET : SW_RST_COMMAND;
+ 
+-	dev_dbg(&i2c->dev, "Restarting device..\n");
+-	if (i2c_smbus_write_byte_data(i2c, PCA9450_REG_SWRST, SW_RST_COMMAND) == 0) {
++	dev_dbg(&i2c->dev, "Restarting device (%s)..\n",
++		data->mode == REBOOT_WARM ? "warm" : "cold");
++	if (i2c_smbus_write_byte_data(i2c, PCA9450_REG_SWRST, swrst_cmd) == 0) {
+ 		/* tRESTART is 250ms, so 300 should be enough to make sure it happened */
+ 		mdelay(300);
+ 		/* When we get here, the PMIC didn't power cycle for some reason. so warn.*/
+diff --git a/include/linux/regulator/pca9450.h b/include/linux/regulator/pca9450.h
+index 0df8b3c48082..dd32ff1e4077 100644
+--- a/include/linux/regulator/pca9450.h
++++ b/include/linux/regulator/pca9450.h
+@@ -272,4 +272,7 @@ enum {
+ /* PCA9450_REG_SW_RST command */
+ #define SW_RST_COMMAND			0x14
+ 
++/* PCA9450_REG_SWRST bits */
++#define SWRST_WARM_RESET		0x35
++
+ #endif /* __LINUX_REG_PCA9450_H__ */
+-- 
+2.43.0
+

@@ -1,54 +1,26 @@
-From: Hach <hec@hach.com>
-Date: Wed, 25 Jun 2026 14:00:00 +0000
-Subject: [PATCH] extcon: ptn5150: add sysfs role override and reset for testing
+From 753b93e5e2403579ab87ea994f448cefe89b170b Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 22 Sep 2026 09:05:08 -0600
+Subject: [PATCH] 0009: extcon-ptn5150 sysfs role override and reset for
+ testing (rebased for 6.18)
 
-Expose two sysfs attributes on the PTN5150 device for scripted USB role
-testing with a physical Type-C cable connected.
-
-'role' -- force the USB port role from userspace:
-  Writing "host", "device", or "none" writes the PTN5150 CONTROL register
-  PORT_SETTING field (changing the CC pin state in hardware: Rp/DFP for
-  host, Rd/UFP for device, DRP for none) and calls usb_role_switch_set_role()
-  to switch the DWC3 controller simultaneously.  While role_forced is set
-  the IRQ handler skips all usb_role_switch_set_role() calls so hardware
-  CC events cannot override the forced role.
-  Writing "auto" restores the boot-time CONTROL register value, clears
-  role_forced, and re-runs ptn5150_check_state() to pick up hardware state.
-
-'reset' -- trigger a PTN5150 software reset:
-  Writing any value resets the PTN5150 chip, causing it to restart CC
-  negotiation from scratch.  After reset the CONTROL register is
-  immediately restored (in case soft reset clears it to the default DFP
-  value) so the chip re-negotiates in the role that was previously forced.
-  Combined with the 'role' node this allows switching between host and
-  device mode while a cable is physically attached:
-
-    echo device > /sys/bus/i2c/devices/X-001d/role
-    echo 1      > /sys/bus/i2c/devices/X-001d/reset
-    # cable re-negotiates as UFP (device)
-
-    echo host   > /sys/bus/i2c/devices/X-001d/role
-    echo 1      > /sys/bus/i2c/devices/X-001d/reset
-    # cable re-negotiates as DFP (host)
-
-The chip resets to DFP mode (CONTROL bits[1:0]=00, Rp on CC), which is
-also what the irq-is-id-quirk relies on to detect UFP attachment.
-
-Signed-off-by: Hach <hec@hach.com>
 ---
+ drivers/extcon/extcon-ptn5150.c | 192 ++++++++++++++++++++++++++++++--
+ 1 file changed, 184 insertions(+), 8 deletions(-)
+
 diff --git a/drivers/extcon/extcon-ptn5150.c b/drivers/extcon/extcon-ptn5150.c
-index 38b04e52ad23..f9f270ccdaea 100644
+index e87a6d2e21e3..544deea31add 100644
 --- a/drivers/extcon/extcon-ptn5150.c
 +++ b/drivers/extcon/extcon-ptn5150.c
-@@ -13,6 +13,7 @@
- #include <linux/interrupt.h>
- #include <linux/kernel.h>
- #include <linux/module.h>
+@@ -8,6 +8,7 @@
+ // Copyright (c) 2020 Krzysztof Kozlowski <krzk@kernel.org>
+ 
+ #include <linux/bitfield.h>
 +#include <linux/delay.h>
- #include <linux/regmap.h>
- #include <linux/slab.h>
- #include <linux/extcon-provider.h>
-@@ -43,6 +44,15 @@
+ #include <linux/err.h>
+ #include <linux/i2c.h>
+ #include <linux/interrupt.h>
+@@ -48,6 +49,15 @@
  #define PTN5150_REG_INT_CABLE_ATTACH_MASK	BIT(0)
  #define PTN5150_REG_INT_CABLE_DETACH_MASK	BIT(1)
  
@@ -64,8 +36,8 @@ index 38b04e52ad23..f9f270ccdaea 100644
  struct ptn5150_info {
  	struct device *dev;
  	struct extcon_dev *edev;
-@@ -55,6 +65,8 @@ struct ptn5150_info {
- 	struct mutex mutex;
+@@ -61,6 +71,8 @@ struct ptn5150_info {
+ 	struct typec_switch *orient_sw;
  	struct usb_role_switch *role_sw;
  	int irq_is_id;
 +	bool role_forced;
@@ -73,7 +45,7 @@ index 38b04e52ad23..f9f270ccdaea 100644
  };
  
  /* List of detectable cables */
-@@ -107,7 +119,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
+@@ -131,7 +143,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
  			extcon_set_state_sync(info->edev, EXTCON_USB_HOST, false);
  			gpiod_set_value_cansleep(info->vbus_gpiod, 0);
  			extcon_set_state_sync(info->edev, EXTCON_USB, true);
@@ -82,7 +54,7 @@ index 38b04e52ad23..f9f270ccdaea 100644
  				ret = usb_role_switch_set_role(info->role_sw, USB_ROLE_DEVICE);
  				if (ret)
  					dev_err(info->dev, "PTN5150_DFP_ATTACHED failed to set default role: %d\n", ret);
-@@ -116,7 +128,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
+@@ -140,7 +152,7 @@ static void ptn5150_check_state(struct ptn5150_info *info)
  		break;
  	}
  
@@ -91,7 +63,7 @@ index 38b04e52ad23..f9f270ccdaea 100644
  		ret = usb_role_switch_set_role(info->role_sw, usb_role);
  		if (ret)
  			dev_err(info->dev, "failed to set %s role: %d\n",
-@@ -159,12 +171,14 @@ static void ptn5150_irq_work(struct work_struct *work)
+@@ -183,12 +195,14 @@ static void ptn5150_irq_work(struct work_struct *work)
  					EXTCON_USB, false);
  			gpiod_set_value_cansleep(info->vbus_gpiod, 0);
  
@@ -109,11 +81,11 @@ index 38b04e52ad23..f9f270ccdaea 100644
 +						"failed to set none role: %d\n",
 +						ret);
 +			}
- 		}
- 	}
  
-@@ -234,6 +248,158 @@ static void ptn5150_work_sync_and_put(void *data)
- 	usb_role_switch_put(info->role_sw);
+ 			ret = typec_switch_set(info->orient_sw,
+ 					       TYPEC_ORIENTATION_NONE);
+@@ -265,6 +279,158 @@ static void ptn5150_work_sync_and_put(void *data)
+ 	typec_switch_put(info->orient_sw);
  }
  
 +static ssize_t role_show(struct device *dev,
@@ -271,9 +243,9 @@ index 38b04e52ad23..f9f270ccdaea 100644
  static int ptn5150_i2c_probe(struct i2c_client *i2c)
  {
  	struct device *dev = &i2c->dev;
-@@ -333,6 +499,12 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
- 	if (ret)
- 		return -EINVAL;
+@@ -380,6 +546,12 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ 		return dev_err_probe(info->dev, PTR_ERR(info->role_sw),
+ 				     "failed to get role switch\n");
  
 +	/* Save the boot-time CONTROL value so "auto" can restore it exactly */
 +	ret = regmap_read(info->regmap, PTN5150_REG_CONTROL,
@@ -281,10 +253,10 @@ index 38b04e52ad23..f9f270ccdaea 100644
 +	if (ret)
 +		return dev_err_probe(dev, ret, "failed to read CONTROL register\n");
 +
- 	info->role_sw = usb_role_switch_get(info->dev);
- 	if (IS_ERR(info->role_sw))
- 		return dev_err_probe(info->dev, PTR_ERR(info->role_sw),
-@@ -350,6 +522,10 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
+ 	ret = devm_add_action_or_reset(dev, ptn5150_work_sync_and_put, info);
+ 	if (ret)
+ 		return ret;
+@@ -392,6 +564,10 @@ static int ptn5150_i2c_probe(struct i2c_client *i2c)
  	ptn5150_check_state(info);
  	mutex_unlock(&info->mutex);
  
@@ -295,3 +267,6 @@ index 38b04e52ad23..f9f270ccdaea 100644
  	return 0;
  }
  
+-- 
+2.43.0
+

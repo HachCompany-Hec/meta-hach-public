@@ -21,11 +21,8 @@ DTS_KERNEL_SRC_LOCATION:mx8-nxp-bsp = "arch/arm64/boot/dts/freescale"
 SRC_URI += "\
     file://defconfig \
     \
-    file://0001-RND-2193-imx8mp-var-dart-Move-gpu_reserved-below-1GB.patch \
-    file://0002-imx8mp_var_dart-Delete-linux-cma-node.patch \
     file://0003-Add_HACH_Machine_Custom_Device_tree.patch \
     file://0004-Reduce-unnecessary-resets-to-ksz-switch.patch \
-    file://0005-allow_dsa_cpu_port_mirror.patch \
     file://0006-pca9450-swreset.patch \
     file://0007-rtnetlink-guard-NULL-dev_name-and-bus-name-in-rtnl_fill_ifinfo.patch \
     file://0008-dwc3-allow-userspace-usb-role-control-via-sysfs.patch \

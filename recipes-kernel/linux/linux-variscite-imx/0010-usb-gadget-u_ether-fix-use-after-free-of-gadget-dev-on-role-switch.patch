@@ -1,0 +1,65 @@
+From 24024640ad33c469a0bc9686495b8f23bf27270a Mon Sep 17 00:00:00 2001
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Date: Tue, 22 Sep 2026 09:06:44 -0600
+Subject: [PATCH] 0010: u_ether/f_ncm reparent-on-bind race hardening (upstream
+ device_move fix already merged; add WRITE_ONCE/READ_ONCE ordering +
+ device_move failure handling)
+
+---
+ drivers/usb/gadget/function/u_ether.c | 29 +++++++++++++++++++++------
+ 1 file changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/usb/gadget/function/u_ether.c b/drivers/usb/gadget/function/u_ether.c
+index 84ae09331f32..7d7b42981256 100644
+--- a/drivers/usb/gadget/function/u_ether.c
++++ b/drivers/usb/gadget/function/u_ether.c
+@@ -109,13 +109,15 @@ static inline int qlen(struct usb_gadget *gadget, unsigned qmult)
+ static void eth_get_drvinfo(struct net_device *net, struct ethtool_drvinfo *p)
+ {
+ 	struct eth_dev *dev = netdev_priv(net);
++	struct usb_gadget *gadget;
+ 
+ 	strscpy(p->driver, "g_ether", sizeof(p->driver));
+ 	strscpy(p->version, UETH__VERSION, sizeof(p->version));
+-	if (dev->gadget) {
+-		strscpy(p->fw_version, dev->gadget->name, sizeof(p->fw_version));
+-		strscpy(p->bus_info, dev_name(&dev->gadget->dev), sizeof(p->bus_info));
+-	}
++	gadget = READ_ONCE(dev->gadget);
++	if (!gadget)
++		return;
++	strscpy(p->fw_version, gadget->name, sizeof(p->fw_version));
++	strscpy(p->bus_info, dev_name(&gadget->dev), sizeof(p->bus_info));
+ }
+ 
+ /* REVISIT can also support:
+@@ -914,9 +916,24 @@ EXPORT_SYMBOL_GPL(gether_attach_gadget);
+ void gether_detach_gadget(struct net_device *net)
+ {
+ 	struct eth_dev *dev = netdev_priv(net);
++	struct device *old_parent;
++	int ret;
+ 
+-	device_move(&net->dev, NULL, DPM_ORDER_NONE);
+-	dev->gadget = NULL;
++	/* Clear gadget pointer first so concurrent ethtool calls see NULL
++	 * rather than a stale pointer to a freed gadget.
++	 */
++	WRITE_ONCE(dev->gadget, NULL);
++	old_parent = net->dev.parent;
++	ret = device_move(&net->dev, NULL, DPM_ORDER_NONE);
++	if (ret && old_parent) {
++		/* device_move failed; forcibly clear parent to prevent UAF
++		 * when the gadget device is freed after unbind.
++		 */
++		dev_warn(&net->dev,
++			 "device_move failed (%d), forcing parent clear\n", ret);
++		net->dev.parent = NULL;
++		put_device(old_parent);
++	}
+ }
+ EXPORT_SYMBOL_GPL(gether_detach_gadget);
+ 
+-- 
+2.43.0
+
