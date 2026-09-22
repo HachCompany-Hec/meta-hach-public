@@ -1,0 +1,23 @@
+Upstream-Status: Inappropriate [embedded specific]
+
+The mqtt_dm sample hardcodes /usr/include/azureiot and
+/usr/include/azureiot/inc as extra include directories, presumably
+as a fallback for distro-packaged installs. This build always uses
+use_installed_dependencies with a proper sysroot, so these unqualified
+absolute host paths are never needed and are also unused (the sample
+links against the iothub_client target, which already exports its own
+proper include directories). GCC's poison-system-directories check
+(-Werror=poison-system-directories) now hard-fails on any bare
+/usr/include reference during cross-compilation, so drop them.
+
+--- a/iothub_client/samples/iothub_client_sample_mqtt_dm/CMakeLists.txt
++++ b/iothub_client/samples/iothub_client_sample_mqtt_dm/CMakeLists.txt
+@@ -23,7 +23,7 @@
+ 
+ if(LINUX)
+ 
+-    set(AZUREIOT_INC_FOLDER "pi_device" "../../../serializer/inc" "." "/usr/include/azureiot" "/usr/include/azureiot/inc")
++    set(AZUREIOT_INC_FOLDER "pi_device" "../../../serializer/inc" ".")
+ 
+     include_directories(${AZUREIOT_INC_FOLDER})
+ 
