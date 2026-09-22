@@ -63,6 +63,7 @@ rpc:x:999:
 weston:x:1000:
 nm-openvpn:x:1001:
 systemd-coredump:x:1002:
+seat:x:1003:
 pwm:x:2000:
 spi:x:2001:
 i2c:x:2002:
