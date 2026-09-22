@@ -652,6 +652,10 @@ CONFIG_DRM_IMX_SEC_DSIM=y
 CONFIG_DRM_IMX_DCNANO=y
 CONFIG_DRM_IMX_DCSS=y
 CONFIG_DRM_IMX_CDNS_MHDP=y
+# DRM_IMX_CDNS_MHDP selects DRM_CDNS_HDMI, whose cdns-hdmi-core.c
+# unconditionally calls into cdns-mhdp-cec.c; without this, the kernel
+# fails to link (undefined reference to cdns_mhdp_unregister_cec_driver).
+CONFIG_DRM_CDNS_HDMI_CEC=y
 CONFIG_DRM_ETNAVIV=m
 CONFIG_DRM_HISI_HIBMC=m
 CONFIG_DRM_HISI_KIRIN=m
