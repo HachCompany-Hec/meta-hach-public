@@ -192,12 +192,15 @@ main(){
     fi
 
     FIRST_TIME=0
-    cd ${WDIR}/sources/poky
+    # NOTE (wrynose upgrade): Poky was split upstream into separate bitbake,
+    # openembedded-core, and meta-yocto repos; oe-init-build-env now lives in
+    # openembedded-core instead of poky.
+    cd ${WDIR}/sources/openembedded-core
     if [ ! -f ${BUILDDIR}/conf/local.conf ]; then
         FIRST_TIME=1
     fi
 
-    # Source Poky Yocto Oe-Init script.
+    # Source Oe-Init script.
     . ./oe-init-build-env ${BUILDDIR} >/dev/null
 
 

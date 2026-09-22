@@ -1,11 +1,11 @@
 {
     "python.autoComplete.extraPaths": [
-        "${workspaceFolder}/sources/poky/bitbake/lib",
-        "${workspaceFolder}/sources/poky/meta/lib"
+        "${workspaceFolder}/sources/bitbake/lib",
+        "${workspaceFolder}/sources/openembedded-core/meta/lib"
     ],
     "python.analysis.extraPaths": [
-        "${workspaceFolder}/sources/poky/bitbake/lib",
-        "${workspaceFolder}/sources/poky/meta/lib"
+        "${workspaceFolder}/sources/bitbake/lib",
+        "${workspaceFolder}/sources/openembedded-core/meta/lib"
     ],
     "files.associations": {
         "*.conf": "bitbake",
