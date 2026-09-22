@@ -11,7 +11,6 @@ SRCREV = "691cc4b2a4bc08ef35528da2af47d434160409d9"
 inherit gitsha pkgconfig cmake
 DEPENDS += "cmake"
 
-S = "${WORKDIR}/git"
 
 EXTRA_OECMAKE += "\
     -DMAGIC_ENUM_OPT_INSTALL=ON \

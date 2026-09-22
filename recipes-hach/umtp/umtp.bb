@@ -24,7 +24,6 @@ SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 SYSTEMD_AUTO_ENABLE:${PN}:qemuall = "disable"
 
 # Source directory where the code will be placed.
-S = "${WORKDIR}/git"
 
 inherit pkgconfig
 

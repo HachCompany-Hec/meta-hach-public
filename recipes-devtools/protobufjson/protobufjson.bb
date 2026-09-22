@@ -13,7 +13,6 @@ SRC_URI = "git://github.com/HachCompany-Common/ProtobufJson.git;branch=${PROTOBU
 SRCREV = "${PROTOBUF_JSON_COMMIT}"
 
 # Source directory where the code will be placed.
-S = "${WORKDIR}/git"
 
 do_install() {
     # Install compiled files to usr/bin

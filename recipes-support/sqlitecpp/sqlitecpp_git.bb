@@ -13,7 +13,6 @@ SRCREV = "d66a92a53dc4c333e8491584a8ca452dc058c977"
 # Use the actual version from SHA used above for sqlite3
 PV = "3.51.3+git${SRCPV}"
 
-S = "${WORKDIR}/git"
 
 inherit cmake pkgconfig
 
