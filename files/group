@@ -66,6 +66,7 @@ systemd-coredump:x:1002:
 seat:x:1003:
 pipewire:x:1004:
 empower:x:1005:
+lpadmin:x:1006:
 pwm:x:2000:
 spi:x:2001:
 i2c:x:2002:
