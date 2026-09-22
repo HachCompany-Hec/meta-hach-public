@@ -11,7 +11,7 @@ SRC_URI = " \
     file://COPYING \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 # Instruct the 'insane' class (which does sanity checking) not to check for stripped binaries in debug builds. This
 # kernel module should always be stripped, because that will remove the signature and should prevent it from being
