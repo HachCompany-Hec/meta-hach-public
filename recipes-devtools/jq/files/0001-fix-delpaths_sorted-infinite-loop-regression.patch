@@ -1,0 +1,41 @@
+From: Hach BSP Team <bsp@hach.com>
+Subject: [PATCH] Fix infinite loop regression introduced by CVE-2026-47770 fix
+
+The CVE-2026-47770 backport patch (guard deep structural equality and
+comparison recursion) accidentally dropped the `j++` increment from
+delpaths_sorted()'s inner while loop while rewriting the loop
+condition, turning:
+
+    while (cond)
+      j++;
+
+into:
+
+    while (cond);
+
+Since `j` is never incremented, the loop spins forever (CPU pegged at
+100%) whenever `del()`/`delpaths()` is asked to delete two or more
+paths that share a common prefix at the current depth - e.g.
+`del(..|objects|.someField)` on any document containing more than one
+matching object. This is a straightforward correctness bug in the
+security patch itself, unrelated to the CVE it was fixing.
+
+Restore the missing `j++` so the loop terminates as originally
+intended.
+
+Upstream-Status: Pending [not yet reported upstream]
+
+diff --git a/src/jv_aux.c b/src/jv_aux.c
+index 594a21f..eca5899 100644
+--- a/src/jv_aux.c
++++ b/src/jv_aux.c
+@@ -489,7 +489,8 @@ static jv delpaths_sorted(jv object, jv paths, int start) {
+     int delkey = jv_array_length(jv_array_get(jv_copy(paths), i)) == start + 1;
+     jv key = jv_array_get(jv_array_get(jv_copy(paths), i), start);
+     while (j < jv_array_length(jv_copy(paths)) &&
+-           jv_equal(jv_copy(key), jv_array_get(jv_array_get(jv_copy(paths), j), start)) == 1);
++           jv_equal(jv_copy(key), jv_array_get(jv_array_get(jv_copy(paths), j), start)) == 1)
++      j++;
+     // if i <= entry < j, then entry starts with key
+     if (delkey) {
+       // deleting this entire key, we don't care about any more specific deletions
