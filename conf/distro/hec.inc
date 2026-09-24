@@ -16,6 +16,13 @@ DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g"
 
+# ptest was added to oe-core's DISTRO_FEATURES_DEFAULTS as part of the
+# wrynose upgrade. We don't ship ptest packages/infrastructure on this
+# production controller image, and enabling it surfaces upstream recipe
+# ptest-build issues (e.g. curl-8.19.0's do_compile_ptest_base fails to
+# link) that are unrelated to what we actually build/ship, so opt out.
+DISTRO_FEATURES:remove = " ptest"
+
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
 IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"
