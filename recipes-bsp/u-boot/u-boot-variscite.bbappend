@@ -44,6 +44,7 @@ SRC_URI += "\
     file://remove_pinctrl_node.diff \
     file://set-hach-dtb-file-and-config.diff \
     file://add_first_boot_saveenv.diff \
+    file://enable-mmc-reg-command.diff \
     \
     file://hec.dts \
     file://hec_rev_3.dtsi \

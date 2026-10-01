@@ -1,0 +1,21 @@
+Upstream-Status: Inappropriate [not author]
+
+Enable the "mmc reg" subcommand so EXT_CSD fields (e.g. BOOT_SIZE_MULT,
+offset 226) can be read from the UUU .clst flashing script. This lets
+the script compute the real eMMC boot1/boot2 hwpart size at flash time
+instead of relying on an oversized sentinel block count, which no
+longer erases small boot hwparts correctly after the mmc_berase()
+single-call batching change upstream.
+
+diff --git a/configs/imx8mp_var_dart_defconfig b/configs/imx8mp_var_dart_defconfig
+index 1111111..2222222 100644
+--- a/configs/imx8mp_var_dart_defconfig
++++ b/configs/imx8mp_var_dart_defconfig
+@@ -86,6 +86,7 @@ CONFIG_CMD_FUSE=y
+ CONFIG_CMD_GPIO=y
+ CONFIG_CMD_I2C=y
+ CONFIG_CMD_MMC=y
++CONFIG_CMD_MMC_REG=y
+ CONFIG_CMD_POWEROFF=y
+ CONFIG_CMD_USB=y
+ CONFIG_CMD_USB_SDP=y
