@@ -656,7 +656,6 @@ CONFIG_DRM_IMX_CDNS_MHDP=y
 # unconditionally calls into cdns-mhdp-cec.c; without this, the kernel
 # fails to link (undefined reference to cdns_mhdp_unregister_cec_driver).
 CONFIG_DRM_CDNS_HDMI_CEC=y
-CONFIG_DRM_ETNAVIV=m
 CONFIG_DRM_HISI_HIBMC=m
 CONFIG_DRM_HISI_KIRIN=m
 CONFIG_DRM_MXSFB=y
@@ -1037,6 +1036,7 @@ CONFIG_CUSE=m
 CONFIG_OVERLAY_FS=m
 CONFIG_VFAT_FS=y
 CONFIG_EXFAT_FS=y
+CONFIG_TMPFS=y
 CONFIG_TMPFS_POSIX_ACL=y
 CONFIG_HUGETLBFS=y
 CONFIG_EFIVAR_FS=y
