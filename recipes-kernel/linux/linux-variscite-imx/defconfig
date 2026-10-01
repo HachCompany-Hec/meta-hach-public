@@ -667,6 +667,13 @@ CONFIG_FB=y
 CONFIG_FB_ARMCLCD=y
 CONFIG_FB_EFI=y
 CONFIG_FB_MXC_EINK_V2_PANEL=y
+# Force builtin: without this explicit =y, Kconfig resolves
+# BACKLIGHT_CLASS_DEVICE to =m, which then caps BACKLIGHT_PWM and
+# DRM_PANEL_LVDS (both requested =y below) down to =m too. As loadable
+# modules they only load late via udev's serialized kmod loading
+# (~10s+ into boot), so the backlight/panel never come up for kernel
+# splash and take a long time to appear at all.
+CONFIG_BACKLIGHT_CLASS_DEVICE=y
 CONFIG_BACKLIGHT_PWM=y
 CONFIG_BACKLIGHT_LP855X=m
 CONFIG_BACKLIGHT_GPIO=y
