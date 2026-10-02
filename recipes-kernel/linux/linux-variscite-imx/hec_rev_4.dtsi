@@ -26,7 +26,27 @@
     chosen {
         stdout-path = &uart2;
     };
+};
 
+// LDO5 on the PCA9450 PMIC is the SOM-level adjustable 1.8V-3.3V I/O rail that feeds
+// (via board-level wiring not otherwise modeled in DT) the Ethernet PHY VDDIO and the
+// SD-card voltage-switch regulators below. It's the only PMIC regulator in
+// imx8mp-var-som.dtsi without regulator-boot-on/regulator-always-on (every sibling
+// BUCK/LDO has both). Since nothing in our DT declares it as a consumer supply, with a
+// valid root "compatible" property (needed for the EEPROM/display-sensor regulator fix
+// and correct CPU OPP/DVFS tables) the kernel's standard 30-second-delayed "disable
+// unused regulators" cleanup (drivers/regulator/core.c:regulator_init_complete) now
+// actually runs and shuts LDO5 off ~30-33s after boot, since it has no known consumers
+// -- killing power to if_pri (Ethernet PHY) and the external SD card simultaneously.
+// Previously this was masked by a regulator-core warning ("incomplete constraints,
+// leaving on") rather than an actual disable, because the missing compatible string
+// made the kernel distrust its own constraint info and skip the cleanup entirely.
+&ldo5 {
+    regulator-boot-on;
+    regulator-always-on;
+};
+
+/ {
     // Voltage regulator specification for SD card.
     reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
         compatible = "regulator-fixed";
@@ -49,6 +69,23 @@
         gpios-states = <1>;
         states = <3300000 0
                   1800000 1>;
+    };
+
+    // Board-level 3.3V rail powering the HEC-derived boards' identification/config EEPROMs
+    // (adapter, main board, display board). There is no software control over this supply -
+    // it is always on whenever the board is powered - so this is a declarative fixed-regulator
+    // with no gpio property, used solely to satisfy the at24 driver's mandatory vcc regulator
+    // lookup (see reg_fec_phy in hach_device.dts for the same pattern). Without this, the
+    // regulator core treats "vcc" as an unsatisfiable supply and the at24 driver's probe fails,
+    // so /sys/.../eeprom (and the udev-created /dev/hec/eeprom/* symlinks' eeprom attribute)
+    // never appear.
+    reg_eeprom_vcc: regulator-eeprom-vcc {
+        compatible = "regulator-fixed";
+        regulator-name = "EEPROM_VCC";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-boot-on;
+        regulator-always-on;
     };
 
 };
@@ -98,6 +135,7 @@
         reg = <0x50>;
         label = "ABrd: Serial EEPROM 4Kbits (512 x 8)";
         pagesize = <16>;
+        vcc-supply = <&reg_eeprom_vcc>;
 
         // NOTE: We can't use it for Revision 3 since WP line is active high signal and it is pulled high to VCC intern
         //       EEPROM is by-default in WP mode. 

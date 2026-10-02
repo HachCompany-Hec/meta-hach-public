@@ -13,6 +13,10 @@
 
 / {
     model = "HACH generic device tree.";
+    // See r2103-hw/hach_device.dts for the detailed explanation of why this is required:
+    // a missing root "compatible" makes of_have_populated_dt() return false, which causes
+    // widespread "incomplete constraints, dummy supplies not allowed" regulator failures.
+    compatible = "hach,generic-device", "variscite,var-som-mx8mp", "fsl,imx8mp";
 
     aliases {
         ethernet0 = &eqos;
