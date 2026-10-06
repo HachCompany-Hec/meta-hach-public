@@ -1,0 +1,11 @@
+[Unit]
+Description=Generate Weston RDP screen-share TLS certificate and NLA credentials
+Before=weston.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/hec-rdp-keygen.sh
+
+[Install]
+WantedBy=multi-user.target

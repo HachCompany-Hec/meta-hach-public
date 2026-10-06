@@ -13,7 +13,7 @@ DISTROOVERRIDES:append = ":${DISTRO}"
 # standard :qemuall override.
 DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
 
-DISTRO_FEATURES:append = " tpm virtualization"
+DISTRO_FEATURES:append = " tpm virtualization rdp"
 DISTRO_FEATURES:remove = " 3g"
 
 # ptest was added to oe-core's DISTRO_FEATURES_DEFAULTS as part of the
