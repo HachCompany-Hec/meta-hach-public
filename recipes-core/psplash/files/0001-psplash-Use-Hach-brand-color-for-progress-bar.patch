@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hach <support@hach.com>
+Date: Mon, 5 Oct 2026 00:00:00 -0600
+Subject: [PATCH] psplash: Use Hach brand color for progress bar
+
+meta-variscite-sdk-common's psplash_git.bbappend unconditionally patches
+psplash-colors.h to Variscite's own teal/green branding (0x00,0xe4,0x92),
+even though we display our own Hach logo instead of theirs. Override the
+progress bar fill color to Hach blue (#004B87) to match our branding.
+
+Upstream-Status: Inappropriate
+Signed-off-by: Hach <support@hach.com>
+---
+ psplash-colors.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/psplash-colors.h b/psplash-colors.h
+index 049d8d9..1234567 100644
+--- a/psplash-colors.h
++++ b/psplash-colors.h
+@@ -22,7 +22,7 @@
+ #define PSPLASH_TEXT_COLOR 0x1d,0x1d,0x1d
+ 
+ /* This is the color of the progress bar indicator */
+-#define PSPLASH_BAR_COLOR 0x00,0xe4,0x92
++#define PSPLASH_BAR_COLOR 0x00,0x4b,0x87
+ 
+ /* This is the color of the progress bar background */
+ #define PSPLASH_BAR_BACKGROUND_COLOR 0xff,0xff,0xff
+-- 
+2.34.1
