@@ -1,5 +1,5 @@
 #!/bin/bash -e
-. /usr/bin/echos.sh
+. /usr/sbin/echos.sh
 
 # This script is mostly the same as the Variscite mx8_install_yocto.sh script, but with modifications
 # to install the bootloader into the boot partition of the eMMC, matching how UUU installs via USB
