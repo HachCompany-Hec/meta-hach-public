@@ -15,6 +15,7 @@ QEMU_BUILD="false"
 
 SYNC_REPO="false"
 SYNC_DETACH="false"
+MANIFEST_BRANCH="develop"
 
 # Array: TARGETS
 # Description: Contains the list of valid project targets with their descriptions.
@@ -63,6 +64,7 @@ usage() {
     echo -e "${TB}-o \t\t\t\tbuild the open source public layer only"
     echo -e "${TB}-s \t\t\t\trepo init/sync Yocto metadata for project"
     echo -e "${TB}-d \t\t\t\trepo sync with detach HEAD (-d) option"
+    echo -e "${TB}-b [branch] \t\t\tmanifest branch to repo init/sync (with -s/-d), default: \"${CW}${MANIFEST_BRANCH}${CE}\". Ensures the manifest repo and its platform submodule are both checked out on this branch before syncing."
 
     echo -e "${LF}"
     echo -e "Example, ${CW}First time setup ${CE}\"${CYBUL}source export -m r2102${CE}\""
@@ -108,6 +110,32 @@ add_npd_layer() {
     done
 }
 
+# Function: ensure_on_branch
+# Description: Fetches and force-checks-out the given branch in a git working
+#              directory, so repo sync pulls from the intended manifest
+#              branch instead of whatever commit/branch happened to be
+#              checked out there previously (e.g. a stale "develop" checkout
+#              left over from an earlier sync).
+# Parameters:
+#   $1 - path to the git working directory (relative to cwd or absolute)
+#   $2 - branch name to check out
+# Returns: None (prints a warning if the branch can't be checked out)
+ensure_on_branch() {
+    local repo_dir="$1"
+    local branch="$2"
+
+    if [ ! -d "${repo_dir}" ]; then
+        return 0
+    fi
+
+    if ( cd "${repo_dir}" && git fetch origin "${branch}" 2>/dev/null \
+            && git checkout -B "${branch}" "origin/${branch}" 2>/dev/null ); then
+        echo -e "${CG}${repo_dir}${CE} is on branch ${CG}${branch}${CE}."
+    else
+        echo -e "${CY}WARNING: Could not switch ${repo_dir} to branch ${branch} (branch may not exist on its origin remote).${CE}"
+    fi
+}
+
 # Function: main
 # Description: Prepare the Layer for Yocto build system readiness.
 # Parameters: None
@@ -140,6 +168,14 @@ main(){
             -o) LAYER="public" ;;
             -s) SYNC_REPO="true" ;;
             -d) SYNC_REPO="true" ; SYNC_DETACH="true" ;;
+            -b) if [[ "$2" == "" ]]; then
+                        echo -e "${CRBFL}ERROR: When using the \"-b\" option, a manifest branch name is required.${CE}"
+                        usage
+                        return 1
+                fi
+                MANIFEST_BRANCH="$2"
+                shift
+                ;;
              *) usage
                  return 1
         esac
@@ -181,7 +217,15 @@ main(){
             echo -e "${CRBFL}ERROR: Yocto metadata repo not initialized, please run \"repo init\" manually first.${CE}"
             return 1
         fi
-        repo init --submodules -b develop ${MANIFEST_URL[$PROJECT_NAME]}
+        repo init --submodules -b ${MANIFEST_BRANCH} ${MANIFEST_URL[$PROJECT_NAME]}
+
+        # Make sure both the manifest repo and its platform submodule are
+        # actually sitting on MANIFEST_BRANCH before syncing projects, so
+        # repo sync pulls project revisions from the intended manifest
+        # branch instead of whatever commit was previously checked out.
+        ensure_on_branch ".repo/manifests" "${MANIFEST_BRANCH}"
+        ensure_on_branch ".repo/manifests/platform" "${MANIFEST_BRANCH}"
+
         if [[ "$SYNC_DETACH" == "true" ]]; then
             echo -e "${CW}Syncing Yocto metadata with detach HEAD option...${CE}"
             repo sync --detach
