@@ -66,6 +66,9 @@ TOOLCHAIN_HOST_TASK:append = " \
     nativesdk-protobuf-dev \
     nativesdk-protobuf-compiler \
     nativesdk-magic_enum-dev \
+    nativesdk-clang-tools \
+    nativesdk-clang-format \
+    nativesdk-clang-tidy \
 "
 
 # Add static user/group ID files for the specific product distro we are building
