@@ -75,7 +75,10 @@ USERADD_GID_TABLES:append = " files/${DISTRO}/group files/${DISTRO}/private_grou
 # Build extra mesa drivers in the native recipe, so they end up in the SDK. gallium-llvm builds most newer nvidia/radeon
 # drivers, but call out r600 and virtual GL too. Without these, running QEMU from the SDK with graphics will fall back
 # to limited software rendering.
-PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm r600 virgl"
+# Note: as of the mesa version in this wrynose-based release, the standalone "r600"/"virgl" PACKAGECONFIG
+# options no longer exist - the r600 and virgl gallium drivers are now pulled in via the "amd" and "virtio"
+# PACKAGECONFIG options instead (see GALLIUMDRIVERS in mesa.inc).
+PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm amd virtio"
 
 # Disable x11 support in vim - it causes a build fail since gtk is set up for wayland and does not install gdk/gdkx.h
 PACKAGECONFIG:remove:pn-vim = " x11 "
