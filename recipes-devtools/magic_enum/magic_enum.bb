@@ -2,15 +2,14 @@ SUMMARY = "Header-only C++17 library provides static reflection for enums."
 DESCRIPTION = "Static reflection for enums in C++17, work with any enum type without any macro or boilerplate code."
 
 LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=7e7717cf723eb72f57e80fdb651cb318"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=4469d371e1d5d751c951131f736253c3"
 
 PN = "magic_enum"
 SRC_URI = "git://github.com/HachCompany-Common/magic_enum.git;branch=master;protocol=https"
-SRCREV = "691cc4b2a4bc08ef35528da2af47d434160409d9"
+SRCREV = "ccb76393f9abecc2cbcd47f8b2d2f6760a3d9a4a"
 
 inherit gitsha pkgconfig cmake
 DEPENDS += "cmake"
-
 
 EXTRA_OECMAKE += "\
     -DMAGIC_ENUM_OPT_INSTALL=ON \
