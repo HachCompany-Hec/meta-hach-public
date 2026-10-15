@@ -1,0 +1,29 @@
+Upstream-Status: Pending
+Subject: [PATCH] net: dsa: microchip: don't set up port IRQs on chips without port_nirqs
+
+On KSZ8795 (and other KSZ8 parts without port_nirqs) a DT interrupt makes
+ksz_setup() create the girq/pirq handlers. Unmasking them writes the
+KSZ9477-style port interrupt mask register (port offset 0x1F), which on
+KSZ8795 is Port Status 3. The write sets PHY loopback/isolate on the
+first user port, so it never gets link.
+
+Before the 8-bit mask write rework this write was a misaligned 32-bit
+regmap access that failed harmlessly, hiding the bug.
+
+--- a/drivers/net/dsa/microchip/ksz_common.c	2026-10-15 13:56:26.873493940 -0600
++++ b/drivers/net/dsa/microchip/ksz_common.c	2026-10-15 13:56:26.884493890 -0600
+@@ -5439,6 +5439,14 @@
+ 
+ 	dev->dev_ops = dev->info->ops;
+ 
++	/* The global/port interrupt setup in ksz_setup() programs KSZ9477-style
++	 * interrupt mask registers. Chips without port interrupt support
++	 * (e.g. KSZ8795) have unrelated registers at those addresses; for
++	 * example port reg 0x1F is Port Status 3, whose bit 7 is PHY loopback.
++	 */
++	if (!dev->info->port_nirqs)
++		dev->irq = 0;
++
+ 	ret = dev->dev_ops->init(dev);
+ 	if (ret)
+ 		return ret;
