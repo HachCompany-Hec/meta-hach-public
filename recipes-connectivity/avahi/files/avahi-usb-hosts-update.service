@@ -8,4 +8,7 @@ After=netns_setup_usb.service
 
 [Service]
 Type=oneshot
+# The script waits for usb0 to get an address; bound that wait so systemd
+# kills it rather than leaving it polling forever if no cable is connected.
+TimeoutStartSec=5min
 ExecStart=/opt/hach/bin/update_avahi_usb_hosts.sh

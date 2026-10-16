@@ -14,17 +14,24 @@
 
 STATIC_HOSTS_FILE=/run/avahi-daemon-usb.hosts
 
-# Nothing to do until the isolated netns/macvlan clone has actually been set up.
-[ -e /run/netns/avahi_usb ] || exit 0
-
 AVAHI_USB_HOSTNAME="$(sed -n 's/^host-name=//p' /etc/avahi/avahi-daemon-usb.conf | head -n1)"
-REAL_ADDR="$(ip -6 -o addr show dev usb0 scope link 2>/dev/null | grep -v tentative | awk '{print $4}' | cut -d/ -f1 | head -n1)"
+[ -n "$AVAHI_USB_HOSTNAME" ] || exit 0
 
-if [ -z "$REAL_ADDR" ] || [ -z "$AVAHI_USB_HOSTNAME" ]; then
-    # usb0 doesn't have a usable address yet (e.g. cable not connected). Leave
-    # whatever is there alone; we'll be invoked again by udev once it does.
-    exit 0
-fi
+# udev fires "add" for usb0 as soon as the gadget interface is created, which
+# is typically well before the host connects (carrier up) and before the
+# link-local address has finished DAD (tentative). Address assignment itself
+# generates no udev event, so we can't rely on being re-triggered: wait here
+# for both the netns (created by netns_setup_usb.service, which may still be
+# running) and a usable, non-tentative address. The service's
+# TimeoutStartSec= bounds the wait; if it expires, systemd kills this script.
+REAL_ADDR=
+while :; do
+    if [ -e /run/netns/avahi_usb ]; then
+        REAL_ADDR="$(ip -6 -o addr show dev usb0 scope link 2>/dev/null | grep -v -E 'tentative|dadfailed' | awk '{print $4}' | cut -d/ -f1 | head -n1)"
+        [ -n "$REAL_ADDR" ] && break
+    fi
+    sleep 1
+done
 
 NEW_ENTRY="$REAL_ADDR $AVAHI_USB_HOSTNAME.local"
 OLD_ENTRY="$(cat "$STATIC_HOSTS_FILE" 2>/dev/null)"

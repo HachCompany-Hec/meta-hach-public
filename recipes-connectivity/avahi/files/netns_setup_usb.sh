@@ -36,9 +36,9 @@ ip netns exec avahi_usb ip link set usb0 up
 # still works even though the reply is sent from the macvlan clone.
 #
 # usb0 may not have an address yet at this point (e.g. no cable connected at
-# boot), so this is only a best-effort attempt: udev re-runs the same logic
+# boot), so this only queues a non-blocking, waiting run of the update service: udev re-runs the same logic
 # later via avahi-usb-hosts-update.service whenever usb0 is added or changes
 # (see 90-usb0-avahi-hosts.rules), which is what actually picks up the address
 # once it becomes available.
-/opt/hach/bin/update_avahi_usb_hosts.sh || true
+systemctl start --no-block avahi-usb-hosts-update.service || true
 
