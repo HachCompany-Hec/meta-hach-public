@@ -2,7 +2,7 @@ SUMMARY = "BS::thread_pool - A fast, lightweight C++17/20/23 thread pool library
 DESCRIPTION = "Header-only thread pool library for high-performance computing."
 HOMEPAGE = "https://github.com/HachCompany-Common/thread-pool"
 LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=bc85abda8360c599e3d6106d6eec792e"
+LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=47ca9b80e8129537a2b9e401c5d9f3fe"
 
 SRC_URI = "git://github.com/HachCompany-Common/thread-pool.git;protocol=https;branch=master"
 SRCREV = "bd4533f1f70c2b975cbd5769a60d8eaaea1d2233"
