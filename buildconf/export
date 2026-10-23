@@ -283,6 +283,14 @@ main(){
     if [[ ! -z "$PREMIRROR_URL" ]]; then
         sed -e "s,SOURCE_MIRROR_URL.*,SOURCE_MIRROR_URL = \"$PREMIRROR_URL\"," -i conf/local.conf
     fi
+
+    # Fill in the (still commented-out) HAB certs repo placeholders from the secrets file
+    if [[ ! -z "$CST_CERTS_REV" ]]; then
+        sed -e "s|^#CST_CERTS_REV = .*|#CST_CERTS_REV = \"$CST_CERTS_REV\"|" -i conf/local.conf
+    fi
+    if [[ ! -z "$CST_CERTS_URI" ]]; then
+        sed -e "s|^#CST_CERTS_URI = .*|#CST_CERTS_URI = \"$CST_CERTS_URI\"|" -i conf/local.conf
+    fi
 }
 
 main "$@"
