@@ -1,5 +1,7 @@
 [Unit]
 Description=Generate Weston RDP screen-share TLS certificate and NLA credentials
+# The keys persist on the SD card, which formatsd mounts at /opt/hach/data (if present in the image).
+After=formatsd.service
 Before=weston.service
 
 [Service]

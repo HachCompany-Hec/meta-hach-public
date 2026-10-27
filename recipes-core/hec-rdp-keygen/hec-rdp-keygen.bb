@@ -22,9 +22,12 @@ do_install() {
     install -D -m 0755 ${UNPACKDIR}/hec-rdp-keygen.sh ${D}${bindir}/hec-rdp-keygen.sh
     install -D -m 0644 ${UNPACKDIR}/hec-rdp-keygen.service \
                        ${D}${systemd_system_unitdir}/hec-rdp-keygen.service
+
+    # Mount point for the persistent key store bind-mounted at boot (the rootfs is read-only).
+    install -d -m 0700 ${D}${sysconfdir}/freerdp/keys
 }
 
-FILES:${PN} += "${bindir}/hec-rdp-keygen.sh"
+FILES:${PN} += "${bindir}/hec-rdp-keygen.sh ${sysconfdir}/freerdp"
 
 # winpr-makecert/winpr-hash are shipped by the freerdp package (already pulled in transitively by
 # weston's own RDEPENDS once its "rdp" PACKAGECONFIG is enabled, but declared explicitly here since
