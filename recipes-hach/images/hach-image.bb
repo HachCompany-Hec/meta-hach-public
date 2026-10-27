@@ -24,6 +24,7 @@ IMAGE_FEATURES += " \
 "
 
 IMAGE_INSTALL += " \
+    hec-preinit \
     cpufrequtils \
     openssh-sftp-server \
     ca-certificates \
@@ -39,6 +40,21 @@ IMAGE_INSTALL += " \
     \
     u-boot-variscite \
 "
+
+# Mount / read-only. Anything that must be written at runtime has to live on tmpfs (/var/volatile,
+# /run), the data partition (/opt/hach/data), or be generated at build time. With this feature,
+# do_rootfs fails if any package has an on-target postinst that is not delayed to first boot.
+IMAGE_FEATURES += "read-only-rootfs"
+
+# hec-preinit mounts a tmpfs overlay over the read-only rootfs and then execs the real init, so it takes
+# the place of /sbin/init with the original kept as /sbin/init.orig. The root fstab entry is dropped so
+# systemd doesn't remount the overlay read-only.
+ROOTFS_POSTPROCESS_COMMAND += "hec_install_preinit;"
+hec_install_preinit() {
+    mv ${IMAGE_ROOTFS}${base_sbindir}/init ${IMAGE_ROOTFS}${base_sbindir}/init.orig
+    mv ${IMAGE_ROOTFS}${base_sbindir}/hec-preinit ${IMAGE_ROOTFS}${base_sbindir}/init
+    sed -i -e '\|^[^#[:space:]]\+[[:space:]]\+/[[:space:]]|d' ${IMAGE_ROOTFS}${sysconfdir}/fstab
+}
 
 # Add extra Yocto image features useful for debugging
 IMAGE_FEATURES += " \
