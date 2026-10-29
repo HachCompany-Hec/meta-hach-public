@@ -45,6 +45,7 @@ SRC_URI += "\
     file://set-hach-dtb-file-and-config.diff \
     file://add_first_boot_saveenv.diff \
     file://enable-mmc-reg-command.diff \
+    file://squashfs.cfg \
     \
     file://hec.dts \
     file://hec_rev_3.dtsi \

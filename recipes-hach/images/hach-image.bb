@@ -46,6 +46,11 @@ IMAGE_INSTALL += " \
 # do_rootfs fails if any package has an on-target postinst that is not delayed to first boot.
 IMAGE_FEATURES += "read-only-rootfs"
 
+# Ship the rootfs as a zstd-compressed squashfs. It is flashed raw into the rootfs partition (wic and
+# swupdate), and u-boot and the kernel both need zstd squashfs support to read it.
+IMAGE_FSTYPES += "squashfs-zst"
+EXTRA_IMAGECMD:squashfs-zst = "-Xcompression-level 19"
+
 # hec-preinit mounts a tmpfs overlay over the read-only rootfs and then execs the real init, so it takes
 # the place of /sbin/init with the original kept as /sbin/init.orig. The root fstab entry is dropped so
 # systemd doesn't remount the overlay read-only.
@@ -126,6 +131,7 @@ IMAGE_POSTPROCESS_COMMAND += "fix_filename"
 
 fix_filename(){
     ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.rootfs.tar.zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.rootfs.tar.zst
+    ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.rootfs.squashfs-zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.rootfs.squashfs-zst
 }
 
 # Monkey patch in our own version of sdk.populate to allow shipping libGL. This is just a copy of the real

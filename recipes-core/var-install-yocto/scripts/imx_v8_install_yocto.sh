@@ -6,7 +6,7 @@
 # operate.
 
 readonly TARBALL_BASENAME="rootfs"
-readonly TARBALL_FMT="tar.zst"
+readonly TARBALL_FMT="squashfs-zst"
 IMGS_PATH=/opt/images/Yocto
 UBOOT_IMAGE=imx-boot-sd.bin
 UBOOT_IMAGE_MX8MQ_DP=imx-boot-imx8mq-var-dart-sd.bin-flash_dp_evk
@@ -161,11 +161,8 @@ format_emmc_parts()
 	echo
 	blue_underlined_bold_echo "Formatting partitions"
 
-	if [[ $swupdate == 0 ]] ; then
-		mkfs.ext4 /dev/${BLOCK}${PART}${ROOTFSPART} -L rootfs
-	elif [[ $swupdate == 1 ]] ; then
-		mkfs.ext4 /dev/${BLOCK}${PART}${ROOTFSPART}  -L rootfs1
-		mkfs.ext4 /dev/${BLOCK}${PART}${ROOTFS2PART} -L rootfs2
+	# Neither rootfs partition is formatted: the squashfs image is written raw, now by dd and later by swupdate.
+	if [[ $swupdate == 1 ]] ; then
 		mkfs.ext4 /dev/${BLOCK}${PART}${DATAPART}    -L data
 	fi
 	sync; sleep 1
@@ -194,41 +191,12 @@ install_rootfs_to_emmc()
 	echo
 	blue_underlined_bold_echo "Installing rootfs"
 
-	MOUNTDIR=/run/media/${BLOCK}${PART}${ROOTFSPART}
-	mkdir -p ${MOUNTDIR}
-	mount /dev/${BLOCK}${PART}${ROOTFSPART} ${MOUNTDIR}
-
-	printf "Extracting files"
-	tar --warning=no-timestamp -xpf ${IMGS_PATH}/${ROOTFS_IMAGE} -C ${MOUNTDIR} --checkpoint=.1200
-
-	if [[ ${BOARD} = "imx8mq-var-dart" ]]; then
-		# Create DTB symlink
-		(cd ${MOUNTDIR}/${BOOTDIR}; ln -fs ${DTB_PREFIX}-wifi-${DISPLAY}.dtb ${DTB_PREFIX}.dtb)
-
-		# Update variscite-blacklist.conf
-		echo "blacklist fec" >> ${MOUNTDIR}/etc/modprobe.d/variscite-blacklist.conf
-	fi
-
-	if [[ ${BOARD} = "imx8qxp-var-som" ]]; then
-		# Create DTB symlink
-		(cd ${MOUNTDIR}/${BOOTDIR}; ln -fs ${DTB_PREFIX}-wifi.dtb ${DTB_PREFIX}.dtb)
-	fi
-
-	if [[ ${BOARD} = "imx8qm-var-som" ]]; then
-		# Create DTB symlinks
-		(cd ${MOUNTDIR}/${BOOTDIR}; ln -fs ${DTB_PREFIX}-${DISPLAY}.dtb ${DTB_PREFIX}.dtb)
-		(cd ${MOUNTDIR}/${BOOTDIR}; ln -fs imx8qm-var-spear-sp8customboard-${DISPLAY}.dtb imx8qm-var-spear-sp8customboard.dtb)
-	fi
-
-	# Adjust u-boot-fw-utils for eMMC on the installed rootfs
-	if [ -f ${MOUNTDIR}/etc/fw_env.config ]; then
-		sed -i "s/\/dev\/mmcblk./\/dev\/${BLOCK}/" ${MOUNTDIR}/etc/fw_env.config
-	fi
+	# The rootfs is a read-only squashfs image, so it is written raw to the partition instead of extracted.
+	# Any per-board fixups have to be part of the image itself.
+	dd if=${IMGS_PATH}/${ROOTFS_IMAGE} of=/dev/${BLOCK}${PART}${ROOTFSPART} bs=4M conv=fsync status=progress
 
 	echo
 	sync
-
-	umount ${MOUNTDIR}
 }
 
 stop_udev()

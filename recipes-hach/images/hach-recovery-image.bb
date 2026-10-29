@@ -6,6 +6,9 @@ VAR_RECOVERY_SD_IMAGE = "recipes-hach/images/hach-image.bb"
 # Set the name of the rootfs image
 VAR_RECOVERY_TARGET_ROOTFS = "hach-image"
 
+# The target rootfs is installed as a raw squashfs image instead of a tarball
+VAR_RECOVERY_TARGET_ROOTFS_TYPES = ".squashfs-zst"
+
 # We need imx-boot so the SD recovery script can install it
 VAR_RECOVERY_DEPENDS = "\
    imx-boot \
