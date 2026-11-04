@@ -19,7 +19,9 @@
     model = "HEC adapter board R4";
 
     aliases {
+        // rtc0 - External battery-backed PCF2131 (primary); rtc1 - internal SNVS
         rtc0 = &pcf2131_rtc;
+        rtc1 = &snvs_rtc;
     };
 
     // Specify the device to use for console output.
