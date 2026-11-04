@@ -76,6 +76,18 @@ HACH_PKGS = " \
     libgpiod \
     libgpiod-tools \
     libusb1 \
+    noto-sans-hinted-regular \
+    noto-sans-hinted-bold \
+    noto-sans-thai-regular \
+    noto-sans-thai-bold \
+    noto-sans-symbols-regular \
+    noto-sans-symbols-bold \
+    noto-sans-sc-regular \
+    noto-sans-sc-bold \
+    noto-sans-jp-regular \
+    noto-sans-jp-bold \
+    noto-sans-kr-regular \
+    noto-sans-kr-bold \
     \
     ${MFG_PKGS} \
 "
