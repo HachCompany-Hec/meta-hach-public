@@ -30,7 +30,16 @@
     chosen {
         stdout-path = &uart2;
     };
+};
 
+// LDO5 is the SOM adjustable I/O rail feeding the Ethernet PHY VDDIO and SD card voltage switch. It has no
+// declared consumers, so without this the kernel disables it ~30s after boot, killing the PHY and SD card.
+&ldo5 {
+    regulator-boot-on;
+    regulator-always-on;
+};
+
+/ {
     // Voltage regulator specification for SD card.
     reg_usdhc2_vmmc: regulator-usdhc2-vmmc {
         compatible = "regulator-fixed";
@@ -56,6 +65,17 @@
         gpios-states = <1>;
         states = <3300000 0
                   1800000 1>;
+    };
+
+    // Board-level always-on 3.3V rail for the identification/config EEPROMs. Satisfies the at24 driver's
+    // mandatory vcc supply lookup (also referenced by hach_device.dts).
+    reg_eeprom_vcc: regulator-eeprom-vcc {
+        compatible = "regulator-fixed";
+        regulator-name = "EEPROM_VCC";
+        regulator-min-microvolt = <3300000>;
+        regulator-max-microvolt = <3300000>;
+        regulator-boot-on;
+        regulator-always-on;
     };
 
 };
@@ -110,6 +130,7 @@
         reg = <0x50>;
         label = "ABrd: Serial EEPROM 4Kbits (512 x 8)";
         pagesize = <16>;
+        vcc-supply = <&reg_eeprom_vcc>;
 
         // NOTE: We can't use it for Revision A since WP line is active high signal and it is pulled high to VCC intern
         //       EEPROM is by-default in WP mode. It can be made permanently to write enabled either by setting HOG Pin 
