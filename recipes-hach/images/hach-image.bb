@@ -13,6 +13,10 @@ CORE_IMAGE_EXTRA_INSTALL += " \
         bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
 "
 
+# Root always has a password; allowing empty passwords makes sshd try an empty
+# password through PAM on every login, adding a ~1-2s fail delay.
+EXTRA_IMAGE_FEATURES:remove = "allow-empty-password"
+
 IMAGE_FEATURES += " \
     package-management \
     splash \
