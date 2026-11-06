@@ -3,14 +3,17 @@ DESCRIPTION = "Hach Image with ONLY OSS (Open Source Software)."
 
 inherit core-image
 
+# The Weston compositor and its X11 extras are only installed when the kiosk browser needs them (HACH_WESTON, derived
+# from HACH_BROWSER in meta-hach-public/conf/distro/hec.inc). With HACH_BROWSER = "wpewebkit", hach-kiosk drives the
+# display itself through DRM/KMS.
 CORE_IMAGE_EXTRA_INSTALL += " \
     \
     packagegroup-hach \
     \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', \
-        bb.utils.contains('DISTRO_FEATURES', 'x11', '', '', d), d)} \
+    ${@oe.utils.conditional('HACH_WESTON', '1', \
+        bb.utils.contains('DISTRO_FEATURES', 'x11', 'xterm', '', d) + ' ' + \
+        bb.utils.contains('DISTRO_FEATURES', 'x11 wayland', 'weston-xwayland', '', d) + ' ' + \
+        bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston-init', '', d), '', d)} \
 "
 
 # Root always has a password; allowing empty passwords makes sshd try an empty
@@ -23,8 +26,9 @@ IMAGE_FEATURES += " \
     ssh-server-openssh \
     hwcodecs \
     allow-root-login \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
-        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', '', d), d)} \
+    ${@oe.utils.conditional('HACH_WESTON', '1', \
+        bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
+            bb.utils.contains('DISTRO_FEATURES', 'x11', 'x11-base x11-sato', '', d), d), '', d)} \
 "
 
 IMAGE_INSTALL += " \

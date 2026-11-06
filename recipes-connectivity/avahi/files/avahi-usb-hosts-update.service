@@ -7,8 +7,7 @@ Description=Regenerate avahi-daemon-usb's static hosts entry for the real usb0 a
 After=netns_setup_usb.service
 
 [Service]
-Type=oneshot
-# The script waits for usb0 to get an address; bound that wait so systemd
-# kills it rather than leaving it polling forever if no cable is connected.
-TimeoutStartSec=5min
+# simple, not oneshot: the script waits for usb0's address, which never comes
+# without a USB cable, and a oneshot would hold up boot and then fail.
+Type=simple
 ExecStart=/opt/hach/bin/update_avahi_usb_hosts.sh
