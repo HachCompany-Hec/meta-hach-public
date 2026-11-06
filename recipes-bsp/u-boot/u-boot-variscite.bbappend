@@ -61,6 +61,12 @@ do_configure:append() {
     cp ${UNPACKDIR}/hec_rev_3.dtsi ${S}/arch/arm/dts
     cp ${UNPACKDIR}/hec_rev_4.dtsi ${S}/arch/arm/dts
     cp ${UNPACKDIR}/hec-u-boot.dtsi ${S}/arch/arm/dts
+
+    # Default to warm reboots: a PMIC cold reset can leave the TPM (which nothing else resets) in failure mode.
+    # Done in optargs so it survives hec-pin-machine-id.sh overwriting kernelargs.
+    envfile=${S}/board/variscite/imx8mp_var_dart/imx8mp_var_dart.env
+    sed -i 's/^optargs=setenv bootargs ${bootargs} ${kernelargs};/optargs=setenv bootargs ${bootargs} reboot=warm ${kernelargs};/' $envfile
+    grep -q 'reboot=warm' $envfile || bbfatal "failed to add reboot=warm to optargs"
 }
 
 do_compile:append() {
