@@ -1,0 +1,15 @@
+# Same as r2102.wks.in, but the rootfs slots are shrunk to make room for the data (/opt/hach/data) and
+# MTP data (/opt/hach/mtpdata) partitions on the eMMC. Selected by the "emmc-data" DISTRO_FEATURE.
+# formatsd.sh expects these to be partitions 3 and 4, labelled userdata and mtpdata.
+
+part u-boot --source rawcopy --sourceparams="file=imx-boot.tagged" --ondisk mmcblk --no-table --align ${IMX_BOOT_SEEK}
+
+# Force zeroing uboot environment variable space
+part u-boot-env --source rawcopy --sourceparams="file=u-boot-env-zero.bin" --ondisk mmcblk --align 7168 --no-table
+
+part / --source rootfs --ondisk mmcblk --fstype=squashfs --mkfs-extraopts="-noappend -comp zstd -Xcompression-level 19" --align 8192 --fixed-size 4096M
+part --ondisk mmcblk --fstype=ext4 --label rootfs2 --align 8192 --fixed-size 4096M
+part --ondisk mmcblk --fstype=ext4 --label userdata --align 8192 --fixed-size 5000M
+part --ondisk mmcblk --fstype=ext4 --label mtpdata --align 8192 --fixed-size 1000M
+
+bootloader --ptable msdos
