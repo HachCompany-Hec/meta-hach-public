@@ -23,6 +23,30 @@ DISTRO_FEATURES:remove = " 3g"
 # link) that are unrelated to what we actually build/ship, so opt out.
 DISTRO_FEATURES:remove = " ptest"
 
+# Kiosk browser for the local UI; remote clients are unaffected. One of:
+#   "chromium"  - Chromium on Weston (default). Weston also provides the optional RDP screen share.
+#   "wpewebkit" - WPE WebKit (hach-kiosk, WPE Platform API) drawing through DRM/KMS; no Weston, so no RDP.
+#   "none"      - no local browser, Weston kept.
+# Product (NPD) layers set their default with "?=" in their layer.conf; local.conf can force one. The "nochrome"
+# DISTRO_FEATURE maps to "none".
+HACH_BROWSER ??= "${@bb.utils.contains('DISTRO_FEATURES', 'nochrome', 'none', 'chromium', d)}"
+
+# Packages that implement HACH_BROWSER; product packagegroups add ${HACH_BROWSER_PKGS} to their image.
+HACH_BROWSER_PKGS = "${@{'chromium': 'chromium-ozone-wayland', \
+                         'wpewebkit': 'hach-kiosk'}.get(d.getVar('HACH_BROWSER'), '')}"
+
+# systemd unit of the HACH_BROWSER kiosk, empty for "none". hec-supervisory supervises it and records it as
+# KIOSK_SERVICE in /etc/default/hach-browser for scripts that start the kiosk; blogic skips it in device mode.
+HACH_BROWSER_SERVICE = "${@{'chromium': 'chromium.service', \
+                            'wpewebkit': 'hach-kiosk.service'}.get(d.getVar('HACH_BROWSER'), '')}"
+
+# "1" when the image has Weston. Image recipes gate Weston and its X11/RDP extras on this, not on the "wayland"
+# DISTRO_FEATURE, which must stay: WPE WebKit uses Wayland between its own processes.
+HACH_WESTON = "${@'0' if d.getVar('HACH_BROWSER') == 'wpewebkit' else '1'}"
+
+# meta-webkit's bubblewrap 0.8.0 (the WPE sandbox) shadows meta-oe's 0.11.2 and fails under GCC 15's C23 default.
+PREFERRED_VERSION_bubblewrap ?= "0.11.%"
+
 # Packages added to all images (including core-image-minimal)
 IMAGE_INSTALL:append = " modemmanager networkmanager"
 IMAGE_INSTALL:remove = " ofono connman connman-gnome connman-client"

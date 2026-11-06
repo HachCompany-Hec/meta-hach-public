@@ -35,3 +35,16 @@ PACKAGECONFIG_REMOVE:imx-generic-bsp = ""
 # quit until our unit's job completes, boot hangs forever (see
 # meta-hach-r2103/recipes-graphics/wayland/weston-init.bbappend, which instead has weston itself
 # tell psplash to quit directly once it's ready, avoiding this cycle entirely).
+
+# The kiosk always ends psplash with SIGKILL (see files/psplash-killed-ok.conf). The drop-in marks that kill as success,
+# so psplash-start@fb0.service is not reported as failed on every boot.
+SRC_URI:append = " file://psplash-killed-ok.conf"
+
+do_install:append() {
+    if [ "${@bb.utils.filter('DISTRO_FEATURES', 'systemd', d)}" ]; then
+        install -Dm 0644 ${UNPACKDIR}/psplash-killed-ok.conf \
+            ${D}${systemd_system_unitdir}/psplash-start@.service.d/psplash-killed-ok.conf
+    fi
+}
+
+FILES:${PN}:append = " ${systemd_system_unitdir}/psplash-start@.service.d"

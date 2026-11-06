@@ -22,15 +22,17 @@ AVAHI_USB_HOSTNAME="$(sed -n 's/^host-name=//p' /etc/avahi/avahi-daemon-usb.conf
 # link-local address has finished DAD (tentative). Address assignment itself
 # generates no udev event, so we can't rely on being re-triggered: wait here
 # for both the netns (created by netns_setup_usb.service, which may still be
-# running) and a usable, non-tentative address. The service's
-# TimeoutStartSec= bounds the wait; if it expires, systemd kills this script.
+# running) and a usable, non-tentative address. Without a cable that never
+# comes, so the unit is Type=simple and the wait sleeps on address events.
 REAL_ADDR=
 while :; do
     if [ -e /run/netns/avahi_usb ]; then
         REAL_ADDR="$(ip -6 -o addr show dev usb0 scope link 2>/dev/null | grep -v -E 'tentative|dadfailed' | awk '{print $4}' | cut -d/ -f1 | head -n1)"
         [ -n "$REAL_ADDR" ] && break
     fi
-    sleep 1
+    # Wake on usb0 address changes (added, then DAD done); the timeout covers an
+    # event missed before the monitor started and the netns appearing.
+    timeout 30 ip -6 monitor address dev usb0 | head -n 1 >/dev/null
 done
 
 NEW_ENTRY="$REAL_ADDR $AVAHI_USB_HOSTNAME.local"
