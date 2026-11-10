@@ -84,6 +84,8 @@ HACH_PKGS = " \
     noto-sans-symbols-bold \
     noto-sans-sc-regular \
     noto-sans-sc-bold \
+    noto-sans-tc-regular \
+    noto-sans-tc-bold \
     noto-sans-jp-regular \
     noto-sans-jp-bold \
     noto-sans-kr-regular \
