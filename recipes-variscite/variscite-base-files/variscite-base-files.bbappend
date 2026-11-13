@@ -1,4 +1,4 @@
-# Variscite's resize-last-partition-on-first-boot service. Our r2102.wks.in (shared by r2102 and
+# Variscite's resize-last-partition-on-first-boot service. Our hec.wks.in (shared by r2102 and
 # r2103) already fixes both rootfs partitions at --fixed-size, filling the whole eMMC with nothing
 # left over (confirmed on r2103-hw: parted reports 0 free space after the last partition), so this
 # service has nothing to do. Harmless on our hardware today (parted's resizepart 100% is a no-op

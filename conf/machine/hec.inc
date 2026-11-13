@@ -114,7 +114,7 @@ UBOOT_DTB_EXTRA = ""
 
 # Set WKS file to configure image partitioning
 # With the "emmc-data" MACHINE_FEATURE, /opt/hach/data and /opt/hach/mtpdata live on eMMC partitions instead of the SD card
-WKS_FILE:mx8-nxp-bsp = "${@bb.utils.contains('MACHINE_FEATURES', 'emmc-data', 'r2102-emmc-data.wks.in', 'r2102.wks.in', d)}"
+WKS_FILE:mx8-nxp-bsp = "${@bb.utils.contains('MACHINE_FEATURES', 'emmc-data', 'hec-emmc-data.wks.in', 'hec.wks.in', d)}"
 
 # Add wic bitmap, for more efficient flashing. This file maps which blocks are actually used in the .wic image.
 IMAGE_FSTYPES += " wic.bmap"
