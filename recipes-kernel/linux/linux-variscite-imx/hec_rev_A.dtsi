@@ -116,6 +116,14 @@
     status = "okay";
 };
 
+&i2c1 {
+    pmic@25 {
+        // A watchdog reset (WDOG_B) is a warm PMIC reset (POR_B pulse, rails stay up), matching reboot=warm.
+        // A cold reset can leave the TPM, which nothing else resets, in failure mode.
+        nxp,wdog_b-warm-reset;
+    };
+};
+
 &i2c3 {
     clock-frequency = <400000>;
     pinctrl-names = "default", "gpio";
