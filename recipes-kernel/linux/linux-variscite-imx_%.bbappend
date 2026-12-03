@@ -29,6 +29,7 @@ SRC_URI += "\
     file://0009-extcon-ptn5150-add-sysfs-role-override-for-testing.patch \
     file://0010-usb-gadget-u_ether-fix-use-after-free-of-gadget-dev-on-role-switch.patch \
     file://0011-net-dsa-microchip-no-port-irq-without-port_nirqs.patch \
+    file://0012-iio-opt3001-retry-probe-on-eagain.patch \
     \
     file://${BASE_DTSI} \
     file://${HACH_DTS_FILENAME} \

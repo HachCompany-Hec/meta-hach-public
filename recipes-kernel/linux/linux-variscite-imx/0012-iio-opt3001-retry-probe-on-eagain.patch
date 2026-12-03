@@ -1,0 +1,50 @@
+Upstream-Status: Inappropriate [workaround for HEC-3941]
+From: Nathan Sullivan <nathan.sullivan@hach.com>
+Subject: [PATCH] 0013: iio: opt3001: retry probe I2C accesses on -EAGAIN
+
+The opt3001 on i2c-3 intermittently fails to probe on a cold boot because i2c-imx reports arbitration lost
+(-EAGAIN) on a single-master bus. The condition is transient (the touchscreen probe on the same bus recovers),
+so retry the ID read and configuration a few times before giving up.
+
+---
+--- a/drivers/iio/light/opt3001.c
++++ b/drivers/iio/light/opt3001.c
+@@ -859,14 +859,34 @@
+ 	i2c_set_clientdata(client, iio);
+ 
+ 	if (opt->chip_info->has_id) {
+-		ret = opt3001_read_id(opt);
++		/*
++		 * The i2c-imx controller can spuriously report arbitration
++		 * lost (-EAGAIN) on a single-master bus at boot; retry.
++		 */
++		int tries = 5;
++
++		do {
++			ret = opt3001_read_id(opt);
++			if (ret != -EAGAIN)
++				break;
++			msleep(20);
++		} while (--tries);
+ 		if (ret)
+ 			return ret;
+ 	}
+ 
+-	ret = opt3001_configure(opt);
+-	if (ret)
+-		return ret;
++	{
++		int tries = 5;
++
++		do {
++			ret = opt3001_configure(opt);
++			if (ret != -EAGAIN)
++				break;
++			msleep(20);
++		} while (--tries);
++		if (ret)
++			return ret;
++	}
+ 
+ 	iio->name = client->name;
+ 	iio->channels = *opt->chip_info->channels;
