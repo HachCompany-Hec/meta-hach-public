@@ -7,9 +7,6 @@ SRC_URI:append = "\
 
 SPLASH_IMAGES = "file://psplash-hach.png;outsuffix=default"
 
-# diable psplash on qemu images
-SYSTEMD_AUTO_ENABLE:${PN}:qemuall = "disable"
-
 # files/psplash-systemd.service is an unmodified copy of oe-core's version. This works around an
 # upstream Variscite bug (meta-variscite-bsp-imx commit f8ea74c, "fix psplash startup on i.MX6UL"):
 # its psplash_git.bbappend does an unconditional (not machine-scoped) FILESEXTRAPATHS:prepend that

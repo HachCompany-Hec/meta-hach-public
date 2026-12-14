@@ -109,9 +109,6 @@ IMAGE_INSTALL += " \
     vim \
 "
 
-# QEMU does not use u-boot
-IMAGE_INSTALL:remove:qemuall = " u-boot-variscite"
-
 # Disable syslog, since we are using systemd-journald
 IMAGE_INSTALL:remove = " sysklogd busybox-syslogd rsyslog syslog-ng"
 
@@ -128,53 +125,11 @@ systemd_disable_vt () {
 
 IMAGE_PREPROCESS_COMMAND:append = " ${@ 'systemd_disable_vt;' if bb.utils.contains('DISTRO_FEATURES', 'systemd', True, False, d) and bb.utils.contains('USE_VT', '0', True, False, d) else ''} "
 
-COMPATIBLE_MACHINE = "(qemuall|imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp)"
-
-# add extra debugging support to qemu debug images
-INHIBIT_PACKAGE_DEBUG_SPLIT:qemuall = "1"
-INHIBIT_PACKAGE_STRIP:qemuall = "1"
-EXTRA_IMAGE_FEATURES:qemuall:append = " dbg-pkgs src-pkgs"
+COMPATIBLE_MACHINE = "(imx8mp-var-dart|mx8-nxp-bsp|mx9-nxp-bsp)"
 
 IMAGE_POSTPROCESS_COMMAND += "fix_filename"
 
 fix_filename(){
     ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.rootfs.tar.zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.rootfs.tar.zst
     ln -f -s ${DEPLOY_DIR_IMAGE}/${PN}-${PROJECT}.rootfs.squashfs-zst ${DEPLOY_DIR_IMAGE}/${PN}-${MACHINE}.rootfs.squashfs-zst
-}
-
-# Monkey patch in our own version of sdk.populate to allow shipping libGL. This is just a copy of the real
-# thing from poky/meta/lib/oe/sdk.py but with the lines removing libGL commented out. We need to ship libGL
-# so the SDK can run QEMU with graphics enabled.
-
-fakeroot python do_populate_sdk:prepend() {
-    def hach_populate(self):
-        bb.warn("Using the Hach override of sdk.populate")
-
-        self.mkdirhier(self.sdk_output)
-
-        # call backend dependent implementation
-        self._populate()
-
-        # Don't ship any libGL in the SDK
-        #self.remove(os.path.join(self.sdk_output, self.sdk_native_path,
-        #                 self.d.getVar('libdir_nativesdk').strip('/'),
-        #                 "libGL*"))
-
-        # Fix or remove broken .la files
-        self.remove(os.path.join(self.sdk_output, self.sdk_native_path,
-                                 self.d.getVar('libdir_nativesdk').strip('/'),
-                                 "*.la"))
-
-        # Link the ld.so.cache file into the hosts filesystem
-        link_name = os.path.join(self.sdk_output, self.sdk_native_path,
-                                 self.sysconfdir, "ld.so.cache")
-        self.mkdirhier(os.path.dirname(link_name))
-        os.symlink("/etc/ld.so.cache", link_name)
-
-        execute_pre_post_process(self.d, self.d.getVar('SDK_POSTPROCESS_COMMAND'))
-
-    import oe.sdk
-    from oe.utils import execute_pre_post_process
-
-    oe.sdk.Sdk.populate = hach_populate
 }

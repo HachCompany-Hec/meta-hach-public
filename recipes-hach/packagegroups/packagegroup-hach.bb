@@ -13,7 +13,6 @@ USE_GSTREAMER_TOOLS = " \
     packagegroup-fsl-gstreamer1.0 \
     packagegroup-fsl-gstreamer1.0-full \
 "
-USE_GSTREAMER_TOOLS:qemuall = ""
 
 # Install minimal parts of packagegroup-core-full-cmdline. net-tools for the hostname script blogic.bb needs for its
 # setup script. Also gdb for

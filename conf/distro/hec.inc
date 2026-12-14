@@ -7,12 +7,6 @@ MACHINEOVERRIDES =. "hach-common:"
 # the freescale layer removes the default DISTROOVERRIDES, so we need to add it back here
 DISTROOVERRIDES:append = ":${DISTRO}"
 
-# This qemuall override was used to force qemu overrides (a MACHINEOVERRIDE) to take priority over the distro override.
-# By default, yocto gives priority to the distro override. Now that we have split the NPD-specific recipes and bbappends
-# into their own layers, the distro overrides are no longer needed and we might be able to revert this and use the
-# standard :qemuall override.
-DISTROOVERRIDES:append:qemuall = ":${DISTRO}-qemu"
-
 DISTRO_FEATURES:append = " tpm virtualization"
 DISTRO_FEATURES:remove = " 3g"
 
@@ -62,11 +56,7 @@ PACKAGECONFIG:remove:pn-systemd = "timesyncd"
 INIT_MANAGER = "systemd"
 
 # Use latest libgpiod version 2.2.% instead of 1.6.4, which is default set by Variscite.
-PREFERRED_VERSION_libgpiod:qemuall = "2.2.4"
 PREFERRED_VERSION_libgpiod:var-som = "2.2.4"
-
-# Use the non-imx version of QEMU, since the imx one fails to build on the host
-PREFERRED_VERSION_qemu-system-native:qemuall = "8.2.1"
 
 # Disable fallback DNS servers, which can cause performance issues when public internet access is not available and may
 # not be desired on a user network. Also enable SystemD core dump handling.
@@ -101,14 +91,6 @@ TOOLCHAIN_HOST_TASK:append = " \
 # Add static user/group ID files for the specific product distro we are building
 USERADD_UID_TABLES:append = " files/${DISTRO}/passwd files/${DISTRO}/private_passwd"
 USERADD_GID_TABLES:append = " files/${DISTRO}/group files/${DISTRO}/private_group"
-
-# Build extra mesa drivers in the native recipe, so they end up in the SDK. gallium-llvm builds most newer nvidia/radeon
-# drivers, but call out r600 and virtual GL too. Without these, running QEMU from the SDK with graphics will fall back
-# to limited software rendering.
-# Note: as of the mesa version in this wrynose-based release, the standalone "r600"/"virgl" PACKAGECONFIG
-# options no longer exist - the r600 and virgl gallium drivers are now pulled in via the "amd" and "virtio"
-# PACKAGECONFIG options instead (see GALLIUMDRIVERS in mesa.inc).
-PACKAGECONFIG:append:pn-nativesdk-mesa = " gallium-llvm amd virtio"
 
 # Disable x11 support in vim - it causes a build fail since gtk is set up for wayland and does not install gdk/gdkx.h
 PACKAGECONFIG:remove:pn-vim = " x11 "
